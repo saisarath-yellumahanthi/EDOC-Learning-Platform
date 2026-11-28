@@ -792,18 +792,24 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
             </div>
           ) : activeSection === 'languages' ? (
             <ProgrammingLanguagesView
+              userId={user.uid}
               onAwardXp={handleAwardXp}
               onOpenInTerminal={handleOpenInTerminal}
+              onCompleteTopic={onMarkTopicCompleted}
             />
           ) : activeSection === 'webdev' ? (
             <WebDevView
+              userId={user.uid}
               onAwardXp={handleAwardXp}
               onOpenInTerminal={handleOpenInTerminal}
+              onCompleteTopic={onMarkTopicCompleted}
             />
           ) : activeSection === 'sql' ? (
             <SqlWorkbenchView
+              userId={user.uid}
               onAwardXp={handleAwardXp}
               onOpenInTerminal={handleOpenInTerminal}
+              onCompleteTopic={onMarkTopicCompleted}
             />
           ) : activeSection === 'terminal' ? (
             <TerminalSandboxView

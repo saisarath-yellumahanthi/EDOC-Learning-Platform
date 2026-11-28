@@ -1,0 +1,261 @@
+[
+  {
+    "language": "SQL",
+    "module": "1. Unit 1: SQL Basics",
+    "topics": "1.1 Introduction to SQL & Relational Databases",
+    "explanation": "SQL (Structured Query Language) is the standard domain-specific language used to manage, query, and manipulate data held in Relational Database Management Systems (RDBMS). Data in an RDBMS is stored in structured two-dimensional tables consisting of rows (tuples) and columns (attributes). Relational databases adhere to Codd's 12 rules and maintain data integrity through mathematical set operations and relational algebra.\n* Real-World Context: Enterprise applications—such as core banking engines, healthcare record systems, and e-commerce platforms—depend on RDBMS engines (e.g., PostgreSQL, MySQL, SQL Server, Oracle) to execute millions of reliable transactions per second.",
+    "code example": "-- Querying system metadata to inspect database engine version\nSELECT VERSION();"
+  },
+  {
+    "language": "SQL",
+    "module": "1. Unit 1: SQL Basics",
+    "topics": "1.2 SQL Data Types",
+    "explanation": "Data types enforce data integrity by defining what kind of value a column can store, its byte storage footprint, and supported operational functions.\n* Numeric Types: INT (4 bytes), BIGINT (8 bytes), DECIMAL(p, s) / NUMERIC(p, s) (exact precision for financial calculations), FLOAT / REAL (approximate floating-point).\n* Character/String Types: CHAR(n) (fixed-length), VARCHAR(n) (variable-length string up to limit n), TEXT (large block text).\n* Date/Time Types: DATE (YYYY-MM-DD), TIME (HH:MM:SS), DATETIME / TIMESTAMP (includes timezone offset and sub-second precision).\n* Boolean Type: BOOLEAN (TRUE, FALSE, or NULL).\n* Real-World Context: Financial ledgers strictly require DECIMAL(15, 2) for account balances to prevent floating-point rounding errors that occur with FLOAT.",
+    "code example": "-- Demonstrating column data type declarations\nCREATE TABLE product_inventory (\n    product_id INT,\n    product_name VARCHAR(100),\n    unit_price DECIMAL(10, 2),\n    is_available BOOLEAN,\n    last_restocked TIMESTAMP\n);"
+  },
+  {
+    "language": "SQL",
+    "module": "1. Unit 1: SQL Basics",
+    "topics": "1.3 Operators Overview",
+    "explanation": "SQL operators perform arithmetic calculations, comparisons, and conditional filtering on scalar values or column expressions.\n* Arithmetic: +, -, *, /, % (modulo).\n* Comparison: =, != (or <>), >, <, >=, <=.\n* Logical: AND, OR, NOT.\n* Real-World Context: Calculating net profit margins by applying arithmetic operators directly to revenue and expense columns in analytical reports.",
+    "code example": "-- Calculating net item value using arithmetic operators\nSELECT\n    product_name,\n    unit_price,\n    stock_quantity,\n    (unit_price * stock_quantity) AS total_inventory_value\nFROM product_inventory;"
+  },
+  {
+    "language": "SQL",
+    "module": "1. Unit 1: SQL Basics",
+    "topics": "1.4 SQL Command Categories",
+    "explanation": "SQL commands are categorized based on their operational purpose within the database engine:\n1. DDL (Data Definition Language): Defines and alters database structures (CREATE, ALTER, DROP, TRUNCATE).\n2. DML (Data Manipulation Language): Modifies row records (INSERT, UPDATE, DELETE).\n3. DQL (Data Query Language): Retrieves records (SELECT).\n4. DCL (Data Control Language): Manages permissions (GRANT, REVOKE).\n5. TCL (Transaction Control Language): Manages transactional boundaries (COMMIT, ROLLBACK, SAVEPOINT).\n* Real-World Context: Database Administrators (DBAs) restrict DDL permissions to automated CI/CD migration scripts while granting DQL rights to reporting tools.",
+    "code example": "-- DCL Example: Granting read-only query access to a reporting user\nGRANT SELECT ON product_inventory TO reporting_user;"
+  },
+  {
+    "language": "SQL",
+    "module": "1. Unit 1: SQL Basics",
+    "topics": "1.5 Comments in SQL",
+    "explanation": "Comments document complex SQL logic, query optimization notes, or temporarily disable statements during debugging. They are ignored by the SQL parser.\n* Single-line: Indicated by --.\n* Multi-line: Enclosed within /* ... */.",
+    "code example": "-- Single-line comment: Filter active users only\nSELECT * FROM users WHERE status = 'ACTIVE';\n\n/*\n  Multi-line comment:\n  Author: Data Engineering Team\n  Purpose: Quarterly Sales Aggregation Query\n*/\nSELECT SUM(total_amount) FROM sales_orders;"
+  },
+  {
+    "language": "SQL",
+    "module": "1. Unit 1: SQL Basics",
+    "topics": "1.6 Wildcard Operators",
+    "explanation": "Wildcard operators are used in conjunction with the LIKE clause to search for character patterns within text strings.\n* %: Represents zero, one, or multiple characters.\n* _: Represents exactly one single character.\n* Real-World Context: Customer support teams search for account records using partial user inputs or postal codes.",
+    "code example": "-- Find all customers whose last name starts with 'Sm' and ends with any characters\nSELECT * FROM customers WHERE last_name LIKE 'Sm%';\n\n-- Find product codes matching specific 5-character format where 3rd character is 'X'\nSELECT * FROM products WHERE product_code LIKE '__X__';"
+  },
+  {
+    "language": "SQL",
+    "module": "1. Unit 1: SQL Basics",
+    "topics": "1.7 Applications & Career Paths in SQL",
+    "explanation": "* Applications: Data warehousing, OLTP online banking, backend web microservices, business intelligence reporting, machine learning pipeline feature stores.\n* Career Paths: Database Administrator (DBA), Data Engineer, Data Analyst, BI Developer, Backend Software Engineer, Database Architect.",
+    "code example": ""
+  },
+  {
+    "language": "SQL",
+    "module": "2. Unit 2: SQL Database Management",
+    "topics": "2.1 Database Operations: CREATE, SELECT, RENAME, DROP",
+    "explanation": "Managing the top-level database container involves creating database instances, setting the active database context, renaming instances, and destroying databases.\n* CREATE DATABASE: Initializes a new physical or logical database container.\n* SELECT / USE DATABASE: Switches the session execution context to the specified database.\n* RENAME DATABASE: Updates the metadata name of the database container.\n* DROP DATABASE: Permanently deletes the database container along with all contained schemas, tables, and data.\n* Real-World Context: Automated deployment scripts spin up isolated test databases during integration testing and drop them upon completion.",
+    "code example": "-- Step 1: Create a new logical database container\nCREATE DATABASE enterprise_crm;\n\n-- Step 2: Set the current active execution context\nUSE enterprise_crm;\n\n-- Step 3: Rename database (Engine specific syntax e.g., SQL Server / PostgreSQL)\nALTER DATABASE enterprise_crm MODIFY NAME = corporate_crm;\n\n-- Step 4: Drop the database (DANGER: Permanent destruction)\nDROP DATABASE corporate_crm;"
+  },
+  {
+    "language": "SQL",
+    "module": "3. Unit 3: SQL Tables & Schema Structure",
+    "topics": "3.1 DDL Operations: CREATE, DROP, RENAME, TRUNCATE, COPY, TEMP, ALTER",
+    "explanation": "Tables organize data into columns and rows. Managing table lifecycle requires specific DDL constructs.\n* CREATE TABLE: Defines column names, data types, and integrity constraints.\n* DROP TABLE: Deletes table structure and all data rows.\n* RENAME TABLE: Renames table object.\n* TRUNCATE TABLE: Removes all rows instantly by deallocating data pages; significantly faster than DELETE and resets identity counters.\n* COPY TABLE: Duplicates table structure and optionally populates it using CREATE TABLE ... AS SELECT.\n* TEMP TABLE: Session-scoped temporary table automatically destroyed when the session terminates.\n* ALTER TABLE: Modifies existing schema (adding, modifying, or dropping columns and constraints).",
+    "code example": "-- Creating a main table\nCREATE TABLE employees (\n    employee_id INT PRIMARY KEY,\n    first_name VARCHAR(50),\n    last_name VARCHAR(50),\n    salary DECIMAL(10, 2)\n);\n\n-- Copying structure and data into a new table\nCREATE TABLE employees_backup AS\nSELECT * FROM employees;\n\n-- Creating a Temporary Table for intermediate processing\nCREATE TEMPORARY TABLE temp_active_projects (\n    project_id INT,\n    project_name VARCHAR(100)\n);\n\n-- Altering table schema: Adding a new column\nALTER TABLE employees ADD COLUMN department_id INT;\n\n-- Truncating table data\nTRUNCATE TABLE employees_backup;\n\n-- Dropping table\nDROP TABLE employees_backup;"
+  },
+  {
+    "language": "SQL",
+    "module": "3. Unit 3: SQL Tables & Schema Structure",
+    "topics": "3.2 Auto Increment & Sequences",
+    "explanation": "Auto Increment automatically generates sequential numeric primary keys upon row insertion.\n* AUTO_INCREMENT (MySQL) / IDENTITY (SQL Server) / SERIAL (PostgreSQL): Column-bound sequential generator.\n* SEQUENCE: Independent database object that generates numeric sequences according to specified rules (START WITH, INCREMENT BY).\n* Real-World Context: Generating unique order numbers or customer identifiers without requiring client applications to track lock states.",
+    "code example": "-- PostgreSQL / ANSI Standard Sequence Creation\nCREATE SEQUENCE order_id_seq\n    START WITH 1000\n    INCREMENT BY 1;\n\n-- Table utilizing the sequence\nCREATE TABLE customer_orders (\n    order_id INT DEFAULT NEXTVAL('order_id_seq') PRIMARY KEY,\n    customer_id INT,\n    order_date DATE\n);"
+  },
+  {
+    "language": "SQL",
+    "module": "3. Unit 3: SQL Tables & Schema Structure",
+    "topics": "3.3 Project Context: Student Management System",
+    "explanation": "* Scenario: Design a schema for a university to store student profiles, course catalogs, and enrollment records.",
+    "code example": "-- Student Management System Schema Definition\nCREATE TABLE students (\n    student_id INT AUTO_INCREMENT PRIMARY KEY,\n    first_name VARCHAR(50) NOT NULL,\n    last_name VARCHAR(50) NOT NULL,\n    email VARCHAR(100) UNIQUE,\n    enrollment_date DATE DEFAULT CURRENT_DATE\n);\n\nCREATE TABLE courses (\n    course_id INT AUTO_INCREMENT PRIMARY KEY,\n    course_code VARCHAR(10) UNIQUE NOT NULL,\n    course_title VARCHAR(100) NOT NULL,\n    credits INT CHECK (credits > 0)\n);"
+  },
+  {
+    "language": "SQL",
+    "module": "4. Unit 4: Data Constraints & Integrity",
+    "topics": "4.1 Integrity Constraints Breakdown",
+    "explanation": "Constraints enforce data quality rules at the schema level, preventing invalid, orphan, or corrupted data from entering tables.\n1. NOT NULL: Ensures a column cannot contain NULL values.\n2. PRIMARY KEY: Uniquely identifies each row; implicitly NOT NULL and UNIQUE. Only one Primary Key permitted per table.\n3. FOREIGN KEY: Establishes referential integrity between tables, matching a column to a Primary Key in another table. Supports cascading actions (ON DELETE CASCADE, ON UPDATE CASCADE).\n4. COMPOSITE KEY: Primary Key consisting of two or more columns combined to ensure uniqueness across the tuple.\n5. UNIQUE: Ensures all values in a column or column combination are distinct (permits one NULL in standard SQL).\n6. ALTERNATE KEY: A candidate key not chosen as the Primary Key.\n7. CHECK: Validates that column values satisfy a boolean logical expression.\n8. DEFAULT: Assigns a fallback value if no explicit value is supplied during INSERT.",
+    "code example": "-- Schema demonstrating multiple constraint definitions\nCREATE TABLE customer_accounts (\n    account_id INT PRIMARY KEY,                       -- Primary Key\n    account_number VARCHAR(20) UNIQUE NOT NULL,        -- Unique & Not Null\n    customer_id INT NOT NULL,\n    account_type VARCHAR(20) DEFAULT 'SAVINGS',       -- Default\n    balance DECIMAL(15, 2) CHECK (balance >= 0.00),    -- Check constraint\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);"
+  },
+  {
+    "language": "SQL",
+    "module": "4. Unit 4: Data Constraints & Integrity",
+    "topics": "4.2 Project Context: Banking Database System",
+    "explanation": "* Scenario: Build a compliant banking table establishing referential integrity between customer accounts and transaction logs.",
+    "code example": "-- Core Banking Schema with Foreign Key and Composite Constraints\nCREATE TABLE bank_customers (\n    customer_id INT PRIMARY KEY,\n    tax_id VARCHAR(15) UNIQUE NOT NULL,\n    full_name VARCHAR(100) NOT NULL\n);\n\nCREATE TABLE account_transactions (\n    transaction_id INT PRIMARY KEY,\n    account_id INT NOT NULL,\n    transaction_type VARCHAR(10) CHECK (transaction_type IN ('DEPOSIT', 'WITHDRAWAL', 'TRANSFER')),\n    amount DECIMAL(12, 2) CHECK (amount > 0),\n    transaction_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n    CONSTRAINT fk_account_link FOREIGN KEY (account_id)\n        REFERENCES customer_accounts(account_id)\n        ON DELETE RESTRICT\n);"
+  },
+  {
+    "language": "SQL",
+    "module": "5. Unit 5: SQL Queries & Data Manipulation",
+    "topics": "5.1 Basic Data Operations: SELECT, INSERT, UPDATE, DELETE",
+    "explanation": "Data Manipulation Language (DML) statements manage row-level data lifecycle.\n* SELECT: Retrieves data rows from one or more tables.\n* INSERT INTO: Adds single or multiple new records into a table.\n* UPDATE: Modifies existing data attributes in matching rows. Must always be used with a restrictive WHERE clause in production to avoid updating all rows.\n* DELETE: Removes matching rows from a table.",
+    "code example": "-- Insert single record\nINSERT INTO employees (employee_id, first_name, last_name, salary)\nVALUES (101, 'Alice', 'Walker', 75000.00);\n\n-- Bulk Insert multiple rows\nINSERT INTO employees (employee_id, first_name, last_name, salary) VALUES\n(102, 'Bob', 'Miller', 68000.00),\n(103, 'Charlie', 'Davis', 82000.00);\n\n-- Update record with explicit safety filter\nUPDATE employees\nSET salary = salary * 1.10\nWHERE employee_id = 101;\n\n-- Delete record\nDELETE FROM employees WHERE employee_id = 102;"
+  },
+  {
+    "language": "SQL",
+    "module": "5. Unit 5: SQL Queries & Data Manipulation",
+    "topics": "5.2 Deleting Duplicate Rows & Dynamic SQL",
+    "explanation": "* Deleting Duplicates: Duplicate rows are identified using Window Functions (ROW_NUMBER()) inside a CTE to target duplicate tuples beyond the first occurrence.\n* Dynamic SQL: SQL code constructed and executed dynamically as a text string at runtime. Useful for dynamic reporting filters and administrative scripts.",
+    "code example": "-- Deleting Duplicate Rows using CTE and ROW_NUMBER()\nWITH DuplicateCTE AS (\n    SELECT\n        employee_id,\n        first_name,\n        last_name,\n        ROW_NUMBER() OVER (\n            PARTITION BY first_name, last_name\n            ORDER BY employee_id\n        ) AS row_num\n    FROM employees\n)\nDELETE FROM DuplicateCTE WHERE row_num > 1;\n\n-- Dynamic SQL Example (PostgreSQL / PL-pgSQL style)\nEXECUTE 'SELECT * FROM employees WHERE salary > ' || 70000;"
+  },
+  {
+    "language": "SQL",
+    "module": "5. Unit 5: SQL Queries & Data Manipulation",
+    "topics": "5.3 Project Context: Employee Data Analysis",
+    "explanation": "* Scenario: Analyze employee compensation and clean up duplicate records in human resources data stores.",
+    "code example": ""
+  },
+  {
+    "language": "SQL",
+    "module": "6. Unit 6: SQL Clauses & Result Filtering",
+    "topics": "6.1 SQL Clauses Deep-Dive",
+    "explanation": "SQL clauses filter, transform, group, and paginate query result sets.\n* WHERE: Filters individual raw rows before grouping or aggregation occurs.\n* WITH (Common Table Expression - CTE): Constructs named temporary result sets for improved query readability and modular design.\n* GROUP BY: Collapses groups of rows sharing identical values in specified columns into summary rows.\n* HAVING: Filters aggregated group summaries after GROUP BY execution.\n* ORDER BY: Sorts result sets in ascending (ASC) or descending (DESC) sequence.\n* LIMIT / OFFSET: Restricts the maximum number of returned rows and specifies row starting points for pagination.\n* DISTINCT: Eliminates duplicate result rows from output.\n* Aliases (AS): Assigns temporary labels to columns or table expressions.",
+    "code example": "-- Complex filtering and grouping query using CTE, GROUP BY, HAVING, and ORDER BY\nWITH DepartmentSalaries AS (\n    SELECT\n        department_id,\n        salary,\n        employee_id\n    FROM employees\n    WHERE salary IS NOT NULL\n)\nSELECT\n    department_id AS dept_code,\n    COUNT(employee_id) AS total_staff,\n    AVG(salary) AS avg_salary\nFROM DepartmentSalaries\nGROUP BY department_id\nHAVING AVG(salary) > 65000.00\nORDER BY avg_salary DESC\nLIMIT 5 OFFSET 0;"
+  },
+  {
+    "language": "SQL",
+    "module": "6. Unit 6: SQL Clauses & Result Filtering",
+    "topics": "6.2 Project Context: Social Media Data Analysis",
+    "explanation": "* Scenario: Identify top trending posts with over 1,000 likes from active user accounts, paginated for API transmission.",
+    "code example": "SELECT\n    post_id,\n    user_id,\n    like_count,\n    comment_count\nFROM social_posts\nWHERE is_published = TRUE AND created_at >= '2026-01-01'\nGROUP BY post_id, user_id, like_count, comment_count\nHAVING like_count > 1000\nORDER BY like_count DESC\nLIMIT 10 OFFSET 0;"
+  },
+  {
+    "language": "SQL",
+    "module": "7. Unit 7: SQL Operators & Conditional Logic",
+    "topics": "7.1 Operator Catalog & Conditional Expressions",
+    "explanation": "* Logical: AND (both conditions true), OR (either condition true), NOT (inverts condition).\n* Pattern Matching: LIKE 'A%' (starts with A), NOT LIKE '%xyz'.\n* Set Matching: IN (val1, val2) / NOT IN (...).\n* Range Comparison: BETWEEN min AND max (inclusive).\n* Null Evaluation: IS NULL / IS NOT NULL (used because NULL = NULL evaluates to UNKNOWN).\n* Subquery Quantifiers: ALL (true if all subquery values match), ANY / SOME (true if at least one matches), EXISTS (true if subquery returns \\ge 1 row).\n* CASE Expression: Evaluates IF-THEN-ELSE conditional chains inline.",
+    "code example": "-- Evaluated conditional logic using CASE, IN, BETWEEN, and EXISTS\nSELECT\n    customer_id,\n    total_spent,\n    CASE\n        WHEN total_spent >= 10000 THEN 'PLATINUM'\n        WHEN total_spent BETWEEN 5000 AND 9999 THEN 'GOLD'\n        ELSE 'STANDARD'\n    END AS tier_classification\nFROM customer_metrics c\nWHERE status IN ('ACTIVE', 'PENDING')\n  AND EXISTS (\n      SELECT 1 FROM orders o\n      WHERE o.customer_id = c.customer_id\n        AND o.order_date >= '2026-01-01'\n  );"
+  },
+  {
+    "language": "SQL",
+    "module": "7. Unit 7: SQL Operators & Conditional Logic",
+    "topics": "7.2 Set Operators: UNION, UNION ALL, EXCEPT, INTERSECT",
+    "explanation": "Set operators combine output datasets from two or more SELECT queries. Both queries must match in column count, position, and compatible data types.\n* UNION: Combines result sets and eliminates duplicates.\n* UNION ALL: Combines result sets preserving all duplicate rows (significantly higher performance).\n* EXCEPT / MINUS: Returns rows from the first query that are not present in the second query.\n* INTERSECT: Returns only rows present in both result sets.",
+    "code example": "-- Combining active web customers and mobile app customers (excluding duplicates)\nSELECT email FROM web_users\nUNION\nSELECT email FROM mobile_users;\n\n-- Identifying web users who have NEVER logged into the mobile app\nSELECT email FROM web_users\nEXCEPT\nSELECT email FROM mobile_users;"
+  },
+  {
+    "language": "SQL",
+    "module": "7. Unit 7: SQL Operators & Conditional Logic",
+    "topics": "7.3 Project Context: E-Commerce Customer Analysis",
+    "explanation": "* Scenario: Segment customers into pricing tiers and identify churn risk based on transaction history.",
+    "code example": ""
+  },
+  {
+    "language": "SQL",
+    "module": "8. Unit 8: Built-in SQL Functions",
+    "topics": "8.1 SQL Function Categories",
+    "explanation": "Built-in SQL functions transform data elements or calculate aggregate values over row groups.\n1. String Functions:\n* CONCAT(str1, str2): Joins strings.\n* SUBSTRING(str, pos, len): Extracts substring.\n* LENGTH(str): Character count.\n* UPPER(str) / LOWER(str): Case conversion.\n* LTRIM(str) / RTRIM(str) / TRIM(str): Removes leading/trailing whitespace.\n2. Numeric Functions:\n* ROUND(val, decimals): Rounds numeric value.\n* ABS(val): Absolute positive value.\n* CEIL(val) / FLOOR(val): Smallest integer greater / largest integer smaller.\n3. Date & Time Functions:\n* CURRENT_DATE, CURRENT_TIMESTAMP.\n* DATEDIFF(end, start): Difference between dates.\n* DATE_ADD(date, INTERVAL expr unit): Increments date.\n* EXTRACT(part FROM date): Extracts year, month, or day.\n4. Aggregate Functions: SUM(), AVG(), COUNT(), MIN(), MAX().\n5. JSON & Advanced Functions:\n* JSON_EXTRACT(json_doc, path): Extracts JSON attributes.\n* CAST(expr AS target_type): Explicit data type conversion.\n* REGEXP_LIKE(str, pattern): Matches regular expressions.",
+    "code example": "-- Applying string, numeric, date, and conversion functions\nSELECT\n    UPPER(CONCAT(first_name, ' ', last_name)) AS full_name_upper,\n    ROUND(salary, -3) AS rounded_salary,\n    EXTRACT(YEAR FROM hire_date) AS hire_year,\n    CAST(created_at AS DATE) AS registration_date,\n    TRIM(email) AS clean_email\nFROM staff_members\nWHERE REGEXP_LIKE(email, '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$');"
+  },
+  {
+    "language": "SQL",
+    "module": "8. Unit 8: Built-in SQL Functions",
+    "topics": "8.2 Project Context: Online Bookstore Analysis",
+    "explanation": "* Scenario: Format catalog book titles, parse JSON metadata attributes, and calculate monthly sales totals.",
+    "code example": "SELECT\n    book_id,\n    UPPER(title) AS formatted_title,\n    JSON_EXTRACT(metadata, '$.author.name') AS author_name,\n    SUM(quantity * unit_price) AS monthly_revenue\nFROM bookstore_sales\nGROUP BY book_id, title, metadata;"
+  },
+  {
+    "language": "SQL",
+    "module": "9. Unit 9: SQL Joins & Multi-Table Operations",
+    "topics": "9.1 Relational Join Types",
+    "explanation": "Joins correlate data across multiple tables using foreign key relationships or logical predicate conditions.\n* INNER JOIN: Returns only matching tuples present in both tables.\n* LEFT (OUTER) JOIN: Returns all rows from the left table, plus matched rows from the right table (NULL if no match).\n* RIGHT (OUTER) JOIN: Returns all rows from the right table, plus matched rows from the left table (NULL if no match).\n* FULL (OUTER) JOIN: Returns all rows from both tables, filling unmatched sides with NULL.\n* CROSS JOIN: Produces the Cartesian product of both tables (M \times N total rows).\n* SELF JOIN: Joins a table to itself using table aliases; used for organizational hierarchies or graph networks.\n* DML Joins: UPDATE or DELETE statements executed across joined table structures.\n* Recursive CTE / Join: Evaluates hierarchical parent-child trees (e.g., organizational structures or bill of materials).",
+    "code example": "-- Demonstrating INNER, LEFT, SELF, and CROSS Joins\n-- 1. Inner Join\nSELECT e.employee_id, e.last_name, d.department_name\nFROM employees e\nINNER JOIN departments d ON e.department_id = d.department_id;\n\n-- 2. Left Outer Join\nSELECT c.customer_id, c.customer_name, o.order_id\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id;\n\n-- 3. Self Join (Employee to Manager Hierarchy)\nSELECT\n    emp.last_name AS employee_name,\n    mgr.last_name AS manager_name\nFROM employees emp\nLEFT JOIN employees mgr ON emp.manager_id = mgr.employee_id;\n\n-- 4. Recursive CTE (Hierarchical Graph Traversal)\nWITH RECURSIVE OrgChart AS (\n    SELECT employee_id, manager_id, last_name, 1 AS depth\n    FROM employees WHERE manager_id IS NULL\n    UNION ALL\n    SELECT e.employee_id, e.manager_id, e.last_name, o.depth + 1\n    FROM employees e\n    INNER JOIN OrgChart o ON e.manager_id = o.employee_id\n)\nSELECT * FROM OrgChart;"
+  },
+  {
+    "language": "SQL",
+    "module": "9. Unit 9: SQL Joins & Multi-Table Operations",
+    "topics": "9.2 Project Context: Healthcare Data Analysis",
+    "explanation": "* Scenario: Correlate patient intake records, attending physician profiles, and diagnostic logs to produce patient care summaries.",
+    "code example": "SELECT\n    p.patient_id,\n    p.full_name AS patient_name,\n    v.visit_date,\n    d.doctor_name,\n    diag.diagnosis_code\nFROM patients p\nINNER JOIN medical_visits v ON p.patient_id = v.patient_id\nLEFT JOIN physicians d ON v.attending_physician_id = d.doctor_id\nLEFT JOIN diagnoses diag ON v.visit_id = diag.visit_id\nWHERE v.visit_date >= '2026-01-01';"
+  },
+  {
+    "language": "SQL",
+    "module": "10. Unit 10: SQL Views",
+    "topics": "10.1 View Management: CREATE, UPDATE, RENAME, DROP",
+    "explanation": "A View is a virtual saved query table object that does not store physical data on disk (unless materialized). Views abstract complex query logic and restrict data exposure for security compliance.\n* CREATE VIEW: Defines virtual view query.\n* UPDATE / ALTER VIEW: Modifies underlying view query definition.\n* RENAME VIEW: Updates view metadata identifier.\n* DROP VIEW: Destroys virtual view definition without affecting underlying base tables.\n* Real-World Context: Masking sensitive Personally Identifiable Information (PII) like Social Security Numbers from customer service representatives.",
+    "code example": "-- Creating a secure view excluding sensitive salary information\nCREATE VIEW view_public_employee_directory AS\nSELECT\n    employee_id,\n    first_name,\n    last_name,\n    department_id\nFROM employees;\n\n-- Altering the view definition\nCREATE OR REPLACE VIEW view_public_employee_directory AS\nSELECT\n    employee_id,\n    first_name,\n    last_name,\n    department_id,\n    'CONFIDENTIAL' AS compensation_status\nFROM employees;\n\n-- Querying the virtual view\nSELECT * FROM view_public_employee_directory;\n\n-- Dropping the view\nDROP VIEW view_public_employee_directory;"
+  },
+  {
+    "language": "SQL",
+    "module": "11. Unit 11: SQL Indexes & Performance Tuning",
+    "topics": "11.1 Database Index Fundamentals",
+    "explanation": "Indexes are B-Tree (Balanced Tree) or Hash data structures maintained by the database engine to locate target table rows rapidly without scanning the entire physical table (Full Table Scan).\n* CREATE INDEX: Instantiates an index object on target columns.\n* DROP INDEX: Removes index structure to save storage overhead or speed up write operations.\n* SHOW / EXPLAIN INDEX: Inspects query execution plans and index usage metrics.\n* UNIQUE INDEX: Enforces uniqueness while maintaining index search tree optimization.\n* Clustered Index: Dictates physical order of table rows on disk storage (only 1 per table; typically the Primary Key).\n* Non-Clustered Index: Separate logical index structure referencing physical disk pointers or clustered keys (multiple per table allowed).\n* Real-World Context: Creating composite indexes on (customer_id, order_date) speeds up high-volume transaction history queries from minutes to milliseconds.",
+    "code example": "-- Creating a Non-Clustered Composite Index\nCREATE INDEX idx_customer_order_lookup\nON orders (customer_id, order_date);\n\n-- Creating a Unique Index\nCREATE UNIQUE INDEX idx_unique_account_email\nON user_accounts (email_address);\n\n-- Analyzing execution plan to confirm index utilization\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE customer_id = 4509 AND order_date >= '2026-01-01';\n\n-- Dropping an Index\nDROP INDEX idx_customer_order_lookup ON orders;"
+  },
+  {
+    "language": "SQL",
+    "module": "12. Unit 12: SQL Subqueries & Nested Queries",
+    "topics": "12.1 Subquery Classifications",
+    "explanation": "A Subquery (Inner Query) is an embedded SELECT statement nested within a parent SELECT, INSERT, UPDATE, or DELETE query.\n1. Scalar Subquery: Returns a single value (1 row, 1 column).\n2. Multi-Row Subquery: Returns a single column containing multiple rows; used with IN, ALL, or ANY.\n3. Correlated Subquery: References columns from the outer query; re-evaluates once for every row processed by the outer query.\n4. Nested Subqueries: Subqueries embedded multiple levels deep.",
+    "code example": "-- 1. Scalar Subquery in WHERE Clause\nSELECT employee_id, first_name, salary\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees);\n\n-- 2. Correlated Subquery (Employees earning above their department average)\nSELECT e.employee_id, e.first_name, e.department_id, e.salary\nFROM employees e\nWHERE e.salary > (\n    SELECT AVG(sub.salary)\n    FROM employees sub\n    WHERE sub.department_id = e.department_id\n);"
+  },
+  {
+    "language": "SQL",
+    "module": "12. Unit 12: SQL Subqueries & Nested Queries",
+    "topics": "12.2 Project Context: Employee Performance Analysis",
+    "explanation": "* Scenario: Identify top-performing sales representatives whose transaction volumes rank in the top 5% across their region.",
+    "code example": ""
+  },
+  {
+    "language": "SQL",
+    "module": "13. Unit 13: Advanced SQL & Database Performance",
+    "topics": "13.1 Query Optimization & Scalability Strategies",
+    "explanation": "Optimizing enterprise SQL queries requires designing Sargable (Search Argument Able) predicates, controlling execution plans, and managing high-throughput data volumes.\n* Sargable Predicates: Avoid applying functions directly to indexed columns in WHERE clauses (e.g., use WHERE created_at >= '2026-01-01' instead of WHERE YEAR(created_at) = 2026).\n* Partitioning: Divides large tables physically into smaller, manageable chunks based on range, list, or hash keys, enabling Partition Pruning.\n* Sharding: Horizontal database partitioning across independent physical server nodes.\n* Stored Procedures: Precompiled procedural SQL routines stored on the server that reduce network roundtrips.",
+    "code example": "-- Example: Creating Range Partitioned Table (PostgreSQL Syntax)\nCREATE TABLE enterprise_logs (\n    log_id BIGINT,\n    log_date DATE NOT NULL,\n    message TEXT\n) PARTITION BY RANGE (log_date);\n\n-- Creating physical monthly partitions\nCREATE TABLE enterprise_logs_2026_01 PARTITION OF enterprise_logs\n    FOR VALUES FROM ('2026-01-01') TO ('2026-02-01');\n\n-- Creating a Stored Procedure\nDELIMITER //\nCREATE PROCEDURE UpdateEmployeeBonus(IN dept_id INT, IN bonus_percent DECIMAL(5,2))\nBEGIN\n    UPDATE employees\n    SET salary = salary * (1 + bonus_percent / 100)\n    WHERE department_id = dept_id;\nEND //\nDELIMITER ;"
+  },
+  {
+    "language": "SQL",
+    "module": "14. Unit 14: Database Design, ER Modeling & Normalization",
+    "topics": "14.1 Entity Relationship Modeling (ERD) & Relational Mapping",
+    "explanation": "Database design transforms real-world business domains into logical relational schemas.\n* Entities & Attributes: Objects in the domain (e.g., Customer, Order) and their attributes.\n* Relationships: Cardinality mappings (1:1, 1:N, M:N). Many-to-Many (M:N) relationships require an intermediate Junction / Associative Table containing composite Foreign Keys.",
+    "code example": ""
+  },
+  {
+    "language": "SQL",
+    "module": "14. Unit 14: Database Design, ER Modeling & Normalization",
+    "topics": "14.2 Functional Dependencies & Armstrong's Axioms",
+    "explanation": "Functional Dependency (X\nightarrow Y) indicates that attribute set X uniquely determines attribute set Y.\n* Armstrong's Axioms (Inference Rules):\n1. Reflexivity: If Y \\subseteq X, then X\nightarrow Y.\n2. Augmentation: If X\nightarrow Y, then XZ\nightarrow YZ.\n3. Transitivity: If X\nightarrow Y and Y\nightarrow Z, then X\nightarrow Z.\n4. Decomposition: If X\nightarrow YZ, then X\nightarrow Y and X\nightarrow Z.\n5. Union: If X\nightarrow Y and X\nightarrow Z, then X\nightarrow YZ.",
+    "code example": ""
+  },
+  {
+    "language": "SQL",
+    "module": "14. Unit 14: Database Design, ER Modeling & Normalization",
+    "topics": "14.3 Database Normalization & Normal Forms",
+    "explanation": "Normalization organizes table columns to eliminate data redundancy and prevent insertion, update, and deletion anomalies.\n* 1NF (First Normal Form): Ensures atomic column values (no repeated groups or multi-valued attributes).\n* 2NF (Second Normal Form): Satisfies 1NF and removes Partial Functional Dependencies (all non-key attributes must depend on the complete Primary Key).\n* 3NF (Third Normal Form): Satisfies 2NF and removes Transitive Functional Dependencies (non-key attributes must not depend on other non-key attributes).\n* BCNF (Boyce-Codd Normal Form): Strict version of 3NF; for every functional dependency X\nightarrow Y, X must be a Super Key.\n* Denormalization: Intentionally introducing redundancy into normalized databases to reduce join overhead and optimize read latency in OLAP reporting systems.",
+    "code example": "-- Junction Table resolving Many-to-Many (M:N) relationship between Student and Course\nCREATE TABLE student_course_enrollment (\n    student_id INT,\n    course_id INT,\n    enrollment_date DATE DEFAULT CURRENT_DATE,\n    grade VARCHAR(2),\n    PRIMARY KEY (student_id, course_id), -- Composite Primary Key\n    FOREIGN KEY (student_id) REFERENCES students(student_id),\n    FOREIGN KEY (course_id) REFERENCES courses(course_id)\n);"
+  },
+  {
+    "language": "SQL",
+    "module": "14. Unit 14: Database Design, ER Modeling & Normalization",
+    "topics": "14.4 Project Context: Real-Time Reporting System",
+    "explanation": "* Scenario: Design a denormalized Star Schema (Fact and Dimension tables) to drive real-time executive dashboard reporting.",
+    "code example": ""
+  },
+  {
+    "language": "SQL",
+    "module": "15. Unit 15: Database Security, Encryption & Recovery",
+    "topics": "15.1 SQL Injection Prevention",
+    "explanation": "SQL Injection occurs when untrusted user input is directly concatenated into dynamic SQL queries, allowing attackers to execute unauthorized commands or extract full database contents.\n* Prevention: Use Parameterized Queries (Prepared Statements) or ORM frameworks instead of dynamic string concatenation.",
+    "code example": "-- VULNERABLE Code (DO NOT USE):\n-- SELECT * FROM users WHERE username = 'admin' OR '1'='1' AND password = '...';\n\n-- SECURE Code: Parameterized Statement (Prepared Statement)\nPREPARE UserLoginQuery (VARCHAR, VARCHAR) AS\nSELECT user_id, username, role\nFROM system_users\nWHERE username = $1 AND password_hash = $2;\n\nEXECUTE UserLoginQuery('admin_user', 'hashed_pass_value');"
+  },
+  {
+    "language": "SQL",
+    "module": "15. Unit 15: Database Security, Encryption & Recovery",
+    "topics": "15.2 Data Encryption & Backup/Recovery Strategies",
+    "explanation": "* Encryption: Encryption at rest (Transparent Data Encryption - TDE), Encryption in transit (TLS/SSL).\n* Recovery & ACID Logs: Write-Ahead Logging (WAL) / Transaction Logs record all modifications before committing to disk pages.\n* Backup Types:\n1. Full Backup: Complete image of database data and schema logs.\n2. Differential Backup: Captures data changed since the last Full Backup.\n3. Transaction Log Backup: Captures sequential transaction records to enable Point-in-Time Recovery (PITR).",
+    "code example": "-- Example SQL Server Database Backup and Restore Commands\n-- Full Backup Command\nBACKUP DATABASE corporate_db\nTO DISK = 'C:\\Backups\\corporate_db_full.bak'\nWITH FORMAT, MEDIANAME = 'SQLServerBackups', NAME = 'Full Backup of corporate_db';\n\n-- Restore Command\nRESTORE DATABASE corporate_db\nFROM DISK = 'C:\\Backups\\corporate_db_full.bak'\nWITH REPLACE, RECOVERY;"
+  },
+  {
+    "language": "SQL",
+    "module": "16. Unit 16: Database Connectivity & Architecture",
+    "topics": "16.1 Application Connectivity Paradigms",
+    "explanation": "Modern application software interacts with databases through abstraction layers and standardized drivers.\n* ORM (Object-Relational Mapping): Translates database rows into programming language objects (e.g., SQLAlchemy in Python, Hibernate in Java, Entity Framework in C#).\n* ODM (Object-Document Mapping): Translates document-based database models into object classes (e.g., Mongoose for MongoDB).\n* ODBC (Open Database Connectivity): Standard C-based API interface enabling applications to connect seamlessly to any RDBMS vendor engine.\n* Real-World Context: Web application microservices use ORMs to execute CRUD operations safely with built-in parameterization and connection pooling.",
+    "code example": "-- Illustrative conceptual translation of ORM vs Native SQL\n-- Native SQL Executed by ORM Layer under the hood:\nSELECT id, username, email FROM users WHERE active = 1;\n\n/*\n  Equivalent Python SQLAlchemy ORM Code:\n  active_users = session.query(User).filter(User.active == True).all()\n*/"
+  }
+]

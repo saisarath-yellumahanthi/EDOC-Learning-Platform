@@ -1,0 +1,170 @@
+[
+  {
+    "language": "JavaScript",
+    "module": "Unit 1: JavaScript Fundamentals & Core Syntax",
+    "topics": "1.1 Course Introduction & IDE Setup",
+    "explanation": "JavaScript is a high-level, interpreted (or JIT-compiled), single-threaded language that powers interactive web applications. VS Code (Visual Studio Code) is the industry-standard Integrated Development Environment (IDE) offering code editing, debugging, syntax highlighting, and extension support.\n* Real-World Application: Developers install extensions like ESLint and Prettier in VS Code to ensure clean, bug-free JavaScript code across large enterprise engineering teams.",
+    "code example": "// Running your first program in JavaScript\nconsole.log(\"Hello Geeks! Welcome to JavaScript.\");"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 1: JavaScript Fundamentals & Core Syntax",
+    "topics": "1.2 JavaScript Variables (`var`, `let`, `const`) & Naming Conventions",
+    "explanation": "Variables are named containers for storing data values.\n- `var`: Function-scoped, re-declarable, and hoisted with `undefined`. (Legacy)\n- `let`: Block-scoped, re-assignable, cannot be re-declared in the same scope.\n- `const`: Block-scoped, immutable assignment (cannot be reassigned).\n- **Naming Conventions**: Use `camelCase` for variables/functions, `UPPER_SNAKE_CASE` for constants, and descriptive names starting with letters, `$`, or `_`.\n* Real-World Application: Use `const` for API base URLs or configuration limits that must never change during execution, and `let` for dynamic user states like cart totals or active tab indices.",
+    "code example": "var oldWay = \"I am function-scoped\";\nlet currentScore = 100;\ncurrentScore = 150; // Valid reassignment\n\nconst MAX_LOGIN_ATTEMPTS = 5;\n// MAX_LOGIN_ATTEMPTS = 10; // Error: Assignment to constant variable\n\nlet userName = \"Alice\"; // camelCase naming"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 1: JavaScript Fundamentals & Core Syntax",
+    "topics": "1.3 Data Types & Type Conversion",
+    "explanation": "JavaScript has 7 Primitive Data Types (`String`, `Number`, `Boolean`, `Undefined`, `Null`, `BigInt`, `Symbol`) passed by value, and Reference Types (`Object`, `Array`, `Function`) passed by reference.\n- **Type Conversion**: Explicitly converting data between types (`String()`, `Number()`, `Boolean()`) vs. implicit coercion performed automatically by JS operators.\n* Real-World Application: Converting string input values received from HTML form fields into numbers before performing financial calculations in checkout systems.",
+    "code example": "// Primitive types\nlet price = 99.99; // Number\nlet isAvailable = true; // Boolean\nlet emptyValue = null; // Null (intentional absence of value)\nlet notAssigned; // Undefined\n\n// Type conversion\nlet strNum = \"42\";\nlet convertedNum = Number(strNum); // Explicit conversion: 42\nlet coercedResult = \"10\" + 5; // Implicit coercion: \"105\" (String)"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 1: JavaScript Fundamentals & Core Syntax",
+    "topics": "1.4 Concatenation & Template Literals",
+    "explanation": "String concatenation combines strings using the `+` operator. Template literals (enclosed in backticks `` ` ``) allow embedded expressions using `${expression}` and multi-line formatting.\n* Real-World Application: Constructing dynamic HTML templates or customized notification messages in web dashboards.",
+    "code example": "let firstName = \"Sarah\";\nlet itemsCount = 3;\n\n// Traditional Concatenation\nlet msg1 = \"User \" + firstName + \" has \" + itemsCount + \" items in cart.\";\n\n// Template Literal (Preferred)\nlet msg2 = `User ${firstName} has ${itemsCount} items in cart.`;\nconsole.log(msg2);"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 1: JavaScript Fundamentals & Core Syntax",
+    "topics": "1.5 Operators: Arithmetic, Comparison & Logical",
+    "explanation": "- **Arithmetic**: `+`, `-`, `*`, `/`, `%` (remainder), `**` (exponentiation).\n- **Comparison**: `==` (loose equal with type coercion), `===` (strict equal with type check), `!=`, `!==`, `>`, `<`, `>=`, `<=`.\n- **Logical**: `&&` (AND - true if both operands are true), `||` (OR - true if at least one is true), `!` (NOT - flips boolean state).\n* Real-World Application: Strict equality (`===`) is used in authentication middleware to prevent security vulnerabilities caused by implicit type coercion.",
+    "code example": "let a = 10, b = \"10\";\n\nconsole.log(a == b);  // true (loose equality)\nconsole.log(a === b); // false (strict equality: number vs string)\n\nlet isLoggedIn = true;\nlet hasPermission = false;\nlet canAccess = isLoggedIn && hasPermission; // false"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 1: JavaScript Fundamentals & Core Syntax",
+    "topics": "1.6 Conditionals, Ternary Operator & Nullish Coalescing (`??`)",
+    "explanation": "- `if...else if...else`: Branching logic based on conditions.\n- **Ternary Operator**: Short-hand conditional `condition ? expressionIfTrue : expressionIfFalse`.\n- **Nullish Coalescing (`??`)**: Returns right-hand side operand when left-hand side is `null` or `undefined` (unlike `||` which triggers on any falsy value like `0` or `\"\"`).\n* Real-World Application: Setting user preference defaults where falsy numbers (like `0` volume setting) must be preserved rather than overwritten by fallback values.",
+    "code example": "// Ternary Operator\nlet userAge = 20;\nlet accessLevel = userAge >= 18 ? \"Adult\" : \"Minor\";\n\n// Nullish Coalescing\nlet savedTimeout = 0;\nlet activeTimeout = savedTimeout ?? 3000; // Result: 0 (0 is not null/undefined)\nlet fallbackTimeout = savedTimeout || 3000; // Result: 3000 (0 is falsy)"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 1: JavaScript Fundamentals & Core Syntax",
+    "topics": "1.7 CLI Input with ReadlineSync & Loops (`for`, `while`, `nested`)",
+    "explanation": "- `readline-sync`: A synchronous Node.js library for capturing user terminal inputs.\n- `for` loop: Iterates a set number of times.\n- `while` loop: Continues execution as long as the condition evaluates to true.\n- `nested loops`: Loops inside loops (used for multi-dimensional data grids).\n* Real-World Application: Processing tabular rows and columns in spreadsheet data exporters using nested loops.",
+    "code example": "// Standard For Loop\nfor (let i = 1; i <= 3; i++) {\n  console.log(`Iteration ${i}`);\n}\n\n// While Loop\nlet count = 3;\nwhile (count > 0) {\n  console.log(`Countdown: ${count}`);\n  count--;\n}"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 1: JavaScript Fundamentals & Core Syntax",
+    "topics": "1.8 Error Handling (`try...catch...finally`)",
+    "explanation": "Prevents application crashes by catching runtime exceptions gracefully. Code in `try` executes first; if an exception occurs, control flows to `catch(error)`. Code in `finally` always runs regardless of errors.\n* Real-World Application: Catching network request failures or malformed API payloads without freezing the frontend user interface.",
+    "code example": "try {\n  let JSONData = '{\"name\": \"John\"}';\n  let user = JSON.parse(JSONData);\n  console.log(user.name);\n} catch (err) {\n  console.error(\"Failed to parse JSON data:\", err.message);\n} finally {\n  console.log(\"Cleanup completed.\");\n}"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 1: JavaScript Fundamentals & Core Syntax",
+    "topics": "1.9 Function Types & Arrow Functions",
+    "explanation": "- **Function Declaration**: Hoisted, defined with `function name() {}`.\n- **Function Expression**: Stored in a variable, not hoisted before definition.\n- **Anonymous Function**: Function without a name, used as callbacks.\n- **Arrow Function**: Concise ES6 syntax `const fn = (params) => body`, retains lexical `this`.\n* Real-World Application: Arrow functions are extensively used as callbacks in event listeners and functional array array mapping operations.",
+    "code example": "// Function Declaration\nfunction add(a, b) {\n  return a + b;\n}\n\n// Arrow Function with Implicit Return\nconst multiply = (a, b) => a * b;\n\nconsole.log(add(5, 3));      // 8\nconsole.log(multiply(4, 2)); // 8"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 2: Data Structures – Strings, Arrays & Objects",
+    "topics": "2.1 String Methods & Iteration",
+    "explanation": "Strings are immutable sequences of characters.\n- Methods: `charAt(index)`, `charCodeAt(index)` (ASCII/UTF-16 code), `indexOf(substring)`, `includes(substring)`, `toUpperCase()`, `toLowerCase()`, `substring(start, end)`, `trim()` (removes leading/trailing whitespace).\n* Real-World Application: Cleaning and validating user input strings (e.g., trimming whitespace from email fields) prior to submitting data to authentication servers.",
+    "code example": "let str = \"  JavaScript Rules  \";\nlet cleanStr = str.trim(); // \"JavaScript Rules\"\n\nconsole.log(cleanStr.includes(\"Script\")); // true\nconsole.log(cleanStr.substring(0, 10));  // \"JavaScript\""
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 2: Data Structures – Strings, Arrays & Objects",
+    "topics": "2.2 Array Operations, Mutation & Modern Syntax",
+    "explanation": "Arrays are ordered lists of values.\n- Mutating methods: `push()` (add to end), `pop()` (remove from end), `splice()` (add/remove at index), `sort()`.\n- Non-mutating methods: `concat()`, `includes()`, `split()`, `join()`.\n- ES6 Features: **Spread Operator** (`...arr`) to copy or merge arrays, and **Destructuring** to unpack values into variables.\n* Real-World Application: Managing e-commerce shopping carts where items are dynamically added, removed, or cloned without modifying original application states directly.",
+    "code example": "let fruits = [\"Apple\", \"Banana\"];\n\nfruits.push(\"Cherry\"); // [\"Apple\", \"Banana\", \"Cherry\"]\n\n// Spread Operator & Destructuring\nlet newFruits = [...fruits, \"Mango\"]; // Merging\nlet [first, second] = newFruits;      // Destructuring: first = \"Apple\"\n\nconsole.log(first, newFruits.includes(\"Banana\")); // Apple true"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 2: Data Structures – Strings, Arrays & Objects",
+    "topics": "2.3 Objects: Properties, Methods, and Reference Mechanics",
+    "explanation": "Objects store key-value pairs.\n- **Computed Properties**: Using brackets `[key]` with expressions.\n- **Property Shorthand**: `{ name, age }` when variable names match key names.\n- **Copying**: Copying an object copies its reference. Use `{ ...obj }` or `Object.assign()` for shallow copies.\n- **Optional Chaining (`?.`)**: Safely reads nested properties without throwing errors if an intermediate property is `null` or `undefined`.\n* Real-World Application: Parsing complex nested JSON responses from REST APIs where optional profile fields may not exist for all users.",
+    "code example": "const user = {\n  id: 101,\n  profile: {\n    username: \"coder123\"\n  }\n};\n\n// Optional Chaining & Destructuring\nconst bio = user?.profile?.bio; // undefined (doesn't throw error)\nconst { id, profile } = user;\n\nconsole.log(id, bio);"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 2: Data Structures – Strings, Arrays & Objects",
+    "topics": "2.4 Object Methods & Iteration (`keys`, `values`, `entries`, `for...in`)",
+    "explanation": "- `for...in`: Iterates over enumerable property keys of an object.\n- `Object.keys(obj)`: Returns array of property names.\n- `Object.values(obj)`: Returns array of property values.\n- `Object.entries(obj)`: Returns array of `[key, value]` pairs.\n* Real-World Application: Iterating over dynamic key-value filter parameters in database querying services or analytics dashboards.",
+    "code example": "const scores = { math: 90, english: 85, science: 92 };\n\nfor (let subject in scores) {\n  console.log(`${subject}: ${scores[subject]}`);\n}\n\nconst entries = Object.entries(scores); // [[\"math\", 90], ...]"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 2: Data Structures – Strings, Arrays & Objects",
+    "topics": "2.5 The `this` Keyword, Function Borrowing (`call`, `apply`, `bind`) & Constructors",
+    "explanation": "- `this`: Refers to the execution context object.\n- `call(thisArg, arg1, arg2)`: Invokes function with specified `this` and individual arguments.\n- `apply(thisArg, [argsArray])`: Invokes function with specified `this` and array of arguments.\n- `bind(thisArg)`: Returns a new function with bound `this` for later invocation.\n- **Constructor Function**: Invoked with `new` keyword to create object instances.\n* Real-World Application: Preserving function execution contexts when passing class methods as callback handlers to external event listeners.",
+    "code example": "function greet(greeting) {\n  console.log(`${greeting}, my name is ${this.name}`);\n}\n\nconst person = { name: \"Alex\" };\n\n// Function Borrowing\ngreet.call(person, \"Hello\"); // \"Hello, my name is Alex\"\n\n// Constructor Function\nfunction Car(make, model) {\n  this.make = make;\n  this.model = model;\n}\nconst myCar = new Car(\"Toyota\", \"Corolla\");"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 3: How JS Works Behind the Scenes, Advanced Functions & Algorithms",
+    "topics": "3.1 Execution Context, Call Stack & Hoisting",
+    "explanation": "- **Execution Context**: Environment where JS code is evaluated. Has Creation Phase (memory allocation) and Execution Phase (code execution).\n- **Call Stack**: LIFO (Last-In, First-Out) data structure managing function execution frames.\n- **Hoisting**: Variable and function declarations are moved to the top of their scope during compilation. `var` is hoisted as `undefined`; `let` and `const` are hoisted into the Temporal Dead Zone (TDZ).\n* Real-World Application: Avoiding bugs caused by TDZ or unintended variable usage prior to assignment in complex application workflows.",
+    "code example": "console.log(a); // undefined (hoisted var)\nvar a = 5;\n\n// console.log(b); // ReferenceError: Cannot access 'b' before initialization (TDZ)\nlet b = 10;\n\nsayHello(); // Works! Function declarations are fully hoisted\nfunction sayHello() {\n  console.log(\"Hello from hoisted function!\");\n}"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 3: How JS Works Behind the Scenes, Advanced Functions & Algorithms",
+    "topics": "3.2 Pure Functions, First-Class & Higher-Order Functions (`map`, `filter`, `reduce`)",
+    "explanation": "- **Pure Function**: Produces same output for same inputs with zero side effects.\n- **First-Class Functions**: Functions treated as first-class citizens (passed as arguments, returned, assigned to variables).\n- **Higher-Order Functions (HOFs)**: Take functions as arguments or return them.\n- `map()`: Transforms each element into a new array.\n- `filter()`: Filters elements passing a test condition.\n- `reduce()`: Accumulates array elements into a single value.\n* Real-World Application: Processing transaction lists in fintech dashboards to filter approved payments and compute global ledger balance totals.",
+    "code example": "const numbers = [1, 2, 3, 4, 5];\n\n// Map: Double values\nconst doubled = numbers.map(n => n * 2); // [2, 4, 6, 8, 10]\n\n// Filter: Even numbers\nconst evens = numbers.filter(n => n % 2 === 0); // [2, 4]\n\n// Reduce: Sum total\nconst sum = numbers.reduce((acc, curr) => acc + curr, 0); // 15"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 3: How JS Works Behind the Scenes, Advanced Functions & Algorithms",
+    "topics": "3.3 Scope, Scope Chain, Recursion & Closures",
+    "explanation": "- **Scope**: Accessibility of variables (Global, Function, Block scope).\n- **Scope Chain**: Inner scopes look up to parent scopes to resolve variable names.\n- **Recursion**: A function calling itself until reaching a base condition.\n- **Closure**: A function bundled with references to its lexical environment, allowing access to outer scope variables even after outer function execution terminates.\n* Real-World Application: Building private state modules, custom hooks, or data encapsulation mechanisms in library development.",
+    "code example": "// Closure Example\nfunction createCounter() {\n  let count = 0; // Encapsulated private variable\n  return function() {\n    count++;\n    return count;\n  };\n}\n\nconst counter = createCounter();\nconsole.log(counter()); // 1\nconsole.log(counter()); // 2"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 3: How JS Works Behind the Scenes, Advanced Functions & Algorithms",
+    "topics": "3.4 Coding Drills & Data Transformations",
+    "explanation": "Common practical algorithmic patterns involving strings, arrays, and objects.\n* Real-World Application: Masking sensitive personal identification numbers (SSNs, Credit Cards) on client-facing UI components for security compliance.",
+    "code example": "// Palindrome Checker\nconst isPalindrome = str => str === str.split('').reverse().join('');\n\n// Masking Characters (e.g., Credit Card)\nconst maskCard = (cardNumber) => cardNumber.slice(-4).padStart(cardNumber.length, '*');\n\nconsole.log(isPalindrome(\"racecar\")); // true\nconsole.log(maskCard(\"1234567890123456\")); // *────────────3456"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 4: Document Object Model (DOM), Web APIs & Polyfills",
+    "topics": "4.1 DOM Manipulation & Events",
+    "explanation": "The DOM represents HTML documents as a node tree.\n- **Selecting**: `document.getElementById()`, `document.querySelector()`.\n- **Events**: `addEventListener('type', handler)`.\n- **Event Bubbling vs Capturing**: Events propagate upwards from target to root (bubbling) or downwards from root to target (capturing).\n- **Event Delegation**: Attaching a single listener to a parent container to manage events on child elements.\n- **Scripts**: `async` loads script asynchronously and runs immediately; `defer` loads in background and runs after DOM parsing completes.\n* Real-World Application: Implementing efficient high-performance web tables or lists with dynamic row items without binding hundreds of individual click handlers.",
+    "code example": "// Event Delegation\ndocument.getElementById(\"parent-list\").addEventListener(\"click\", function(event) {\n  if (event.target && event.target.nodeName === \"LI\") {\n    console.log(\"List item clicked:\", event.target.textContent);\n  }\n});"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 4: Document Object Model (DOM), Web APIs & Polyfills",
+    "topics": "4.2 Building Utility Apps & Web Projects",
+    "explanation": "Applying JS DOM skills to build applications (e.g., Notes App, Wishlist, Product Listing Page, Cart, Price Components).\n* Real-World Application: Building modern single-page frontend user interfaces with modular dynamic component rendering.",
+    "code example": "// Dynamic HTML Element Creation\nfunction createNote(text) {\n  const noteDiv = document.createElement(\"div\");\n  noteDiv.className = \"note-card\";\n  noteDiv.textContent = text;\n  document.body.appendChild(noteDiv);\n}"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 4: Document Object Model (DOM), Web APIs & Polyfills",
+    "topics": "4.3 Polyfills for Array & Function Methods",
+    "explanation": "Polyfills are custom code implementations providing missing or modern features on older browser engines lacking native support.\n* Real-World Application: Ensuring cross-browser compatibility across legacy legacy enterprise browsers in enterprise web systems.",
+    "code example": "// Custom Polyfill for Array.prototype.map\nif (!Array.prototype.myMap) {\n  Array.prototype.myMap = function(callback) {\n    const result = [];\n    for (let i = 0; i < this.length; i++) {\n      if (this.hasOwnProperty(i)) {\n        result.push(callback(this[i], i, this));\n      }\n    }\n    return result;\n  };\n}\n\nconst testArr = [1, 2, 3];\nconsole.log(testArr.myMap(x => x * 10)); // [10, 20, 30]"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 5: Asynchronous Patterns, Machine Coding Utilities & Object-Oriented JavaScript",
+    "topics": "5.1 Machine Coding Concepts: Debouncing & Throttling",
+    "explanation": "- **Debouncing**: Delays function execution until a specified delay has elapsed since the last call.\n- **Throttling**: Ensures a function is executed at most once in a specified time interval.\n* Real-World Application: Debouncing search input fields to prevent unnecessary backend server requests on every keystroke, and throttling window scroll events.",
+    "code example": "// Debounce Implementation\nfunction debounce(fn, delay) {\n  let timer;\n  return function(...args) {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn.apply(this, args), delay);\n  };\n}\n\nconst handleSearch = debounce((query) => {\n  console.log(\"Searching database for:\", query);\n}, 300);"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 5: Asynchronous Patterns, Machine Coding Utilities & Object-Oriented JavaScript",
+    "topics": "5.2 Deep Copy Implementation",
+    "explanation": "Creating a deep clone duplicates nested objects recursively, ensuring no shared reference pointers remain.\n* Real-World Application: Immutably updating complex nested state trees in application state management architectures (like Redux).",
+    "code example": "function deepCopy(obj) {\n  if (obj === null || typeof obj !== \"object\") return obj;\n  if (Array.isArray(obj)) return obj.map(deepCopy);\n\n  const copy = {};\n  for (let key in obj) {\n    if (obj.hasOwnProperty(key)) {\n      copy[key] = deepCopy(obj[key]);\n    }\n  }\n  return copy;\n}"
+  },
+  {
+    "language": "JavaScript",
+    "module": "Unit 5: Asynchronous Patterns, Machine Coding Utilities & Object-Oriented JavaScript",
+    "topics": "5.3 Prototypes & ES6 Object-Oriented Classes",
+    "explanation": "JavaScript uses prototypal inheritance. ES6 introduced class syntax as syntactical sugar over prototypes.\n- `class`: Defines object template.\n- `constructor`: Initializes instance properties.\n- `extends` & `super`: Implements inheritance.\n- `static`: Defines methods/properties on class level.\n- `#private`: Encapsulates private fields inaccessible outside the class.\n* Real-World Application: Securely modeling business domain entities like bank accounts, user permissions, and payment gateways with encapsulation.",
+    "code example": "class BankAccount {\n  #balance = 0; // Private field\n\n  constructor(owner, initialDeposit) {\n    this.owner = owner;\n    this.#balance = initialDeposit;\n  }\n\n  deposit(amount) {\n    this.#balance += amount;\n    return this.#balance;\n  }\n\n  getBalance() {\n    return this.#balance;\n  }\n}\n\nconst account = new BankAccount(\"Maria\", 1000);\naccount.deposit(500);\nconsole.log(account.getBalance()); // 1500\n// console.log(account.#balance); // SyntaxError: Private field '#balance' must be declared in an enclosing class"
+  }
+]

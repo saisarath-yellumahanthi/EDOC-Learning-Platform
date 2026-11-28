@@ -1,0 +1,415 @@
+[
+  {
+    "language": "Python",
+    "module": "Unit 1: Foundations of Python Syntax & Program Structure",
+    "topics": "1. Syntax & Program Structure",
+    "explanation": "Python syntax is designed to resemble natural English, minimizing syntactic overhead like semicolons or curly braces. Commands are delineated by newlines, making scripts concise and readable.\n* Real-World Application: Automated administrative scripts in cloud environments (e.g., AWS Lambda functions) rely on Python's minimalist syntax to quickly trigger infrastructure workflows without boilerplate clutter.",
+    "code example": "# A simple, valid Python program\nmessage = \"Hello, Python World!\"\nprint(message)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 1: Foundations of Python Syntax & Program Structure",
+    "topics": "2. Reserved Keywords",
+    "explanation": "Keywords are reserved words in Python that have special meaning to the interpreter. They cannot be used as variable names, function names, or identifiers. Examples include if, else, for, while, import, def, class, return, True, and False.\n* Real-World Application: Code linters (like flake8 or pylint) parse source code files to ensure developers do not accidentally shadow system keywords or built-in identifiers.",
+    "code example": "import keyword\n\n# List all reserved keywords in Python\nprint(\"Total Keywords:\", len(keyword.kwlist))\nprint(keyword.kwlist[:5])  # Display first 5 keywords"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 1: Foundations of Python Syntax & Program Structure",
+    "topics": "3. Comments in Python",
+    "explanation": "Comments enhance code readability by providing explanation without affecting code execution. Python supports single-line comments using the # symbol and multi-line comments/docstrings using triple quotes (''' or \"\"\").\n* Real-World Application: Automated documentation generators (such as Sphinx) extract triple-quoted docstrings directly from Python modules to produce HTML API documentation for software libraries.",
+    "code example": "# This is a single-line comment\n\n\"\"\"\nThis is a multi-line docstring used to document\nfunctions, classes, or module-level logic.\n\"\"\"\ndef add(a, b):\n    return a + b"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 1: Foundations of Python Syntax & Program Structure",
+    "topics": "4. Variables & Dynamic Naming",
+    "explanation": "Variables in Python act as named references to objects in memory. Python uses dynamic typing, meaning variable types are inferred automatically at runtime based on the assigned value.\n* Real-World Application: Web applications dynamically assign request parameters (like user session IDs, IP addresses, or user profiles) to variables to track web interactions in real time.",
+    "code example": "user_age = 25          # Integer\nuser_name = \"Alice\"    # String\nis_active = True       # Boolean\n\nprint(f\"{user_name} is {user_age} years old.\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 1: Foundations of Python Syntax & Program Structure",
+    "topics": "5. Indentation and Scope",
+    "explanation": "Indentation is not merely aesthetic in Python; it defines code blocks and scope. Python requires uniform indentation (typically 4 spaces per block level) instead of curly braces {}.\n* Real-World Application: Structural clarity prevents scope errors in complex enterprise applications, such as ensuring credit card charge processing logic runs strictly within valid validation blocks.",
+    "code example": "score = 85\n\nif score >= 80:\n    # Indented block belongs to the 'if' condition\n    print(\"Status: Passed with Distinction\")\n    print(\"Congratulations!\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 2: Input & Output (I/O) Operations & Formatting",
+    "topics": "1. The print() Function & Standard Output",
+    "explanation": "The print() function converts objects into textual representations and writes them to standard output (stdout).\n* Real-World Application: Command-line utilities use print() statements to provide real-time status updates during long-running background tasks.",
+    "code example": "print(\"Welcome to Python Data Processing!\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 2: Input & Output (I/O) Operations & Formatting",
+    "topics": "2. Modern String Formatting with f-Strings",
+    "explanation": "Introduced in Python 3.6, formatted string literals (f-strings) provide a concise, readable, and fast mechanism for embedding expressions directly inside string literals using curly braces {}.\n* Real-World Application: E-commerce systems generate personalized email receipts and invoice summaries dynamically using f-strings.",
+    "code example": "item = \"Laptop\"\nprice = 1299.99\nquantity = 2\n\nprint(f\"Purchased {quantity} x {item}(s) for a total of ${quantity * price:.2f}\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 2: Input & Output (I/O) Operations & Formatting",
+    "topics": "3. Controlling Print Line Endings (end Parameter)",
+    "explanation": "By default, print() appends a newline character \\n at the end of output. Setting the end parameter changes this behavior, allowing continuous printing on the same line.\n* Real-World Application: Terminal progress bars update inline across continuous loop iterations without spamming new lines in the terminal buffer.",
+    "code example": "print(\"Processing data\", end=\"... \")\nprint(\"Done!\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 2: Input & Output (I/O) Operations & Formatting",
+    "topics": "4. Custom Output Separators (sep Parameter)",
+    "explanation": "The sep parameter specifies the character used to separate multiple arguments passed to print(). By default, sep is a space \" \".\n* Real-World Application: Exporting database query fields directly to Comma-Separated Values (CSV) or Hyphen-Separated log entries.",
+    "code example": "day, month, year = 28, 11, 2026\nprint(day, month, year, sep=\"-\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 2: Input & Output (I/O) Operations & Formatting",
+    "topics": "5. Advanced Output Formatting",
+    "explanation": "Python provides legacy percentage % formatting, the .format() method, and format specifiers for alignment, padding, and numerical precision.\n* Real-World Application: Generating tabular financial ledgers, balance sheets, and audit reports in text-based terminal consoles.",
+    "code example": "# Aligning columns using format specifiers\nprint(\"{:<10} | {:>8}\".format(\"Product\", \"Price\"))\nprint(\"{:<10} | {:>8.2f}\".format(\"Apple\", 1.5))\nprint(\"{:<10} | {:>8.2f}\".format(\"Banana\", 0.75))"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 2: Input & Output (I/O) Operations & Formatting",
+    "topics": "6. Taking User Input (input())",
+    "explanation": "The input() function pauses execution, reads a line from standard input, and returns it strictly as a string object.\n* Real-World Application: Command-line installation scripts prompting users for administrative credentials or configuration parameters.",
+    "code example": "name = input(\"Enter your username: \")\nprint(f\"Account created for {name}\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 2: Input & Output (I/O) Operations & Formatting",
+    "topics": "7. Reading Multiple Inputs",
+    "explanation": "Multiple inputs can be captured in a single line by chaining input() with the .split() string method and list comprehensions or mapping.\n* Real-World Application: Command-line competitive programming platforms and GIS tools reading coordinate pairs (latitude longitude elevation) from single input streams.",
+    "code example": "# Read space-separated values\nx, y, z = map(int, input(\"Enter three space-separated numbers: \").split())\nprint(f\"Sum: {x + y + z}\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 3: Python Data Types, Type Casting & Collections",
+    "topics": "1. Primitive Data Types: Strings, Numbers, and Booleans",
+    "explanation": "Python features standard scalar types:\n* Strings (str): Immutable sequences of Unicode characters.\n* Numbers: Integers (int), floating-point numbers (float), and complex numbers (complex).\n* Booleans (bool): Truth values (True or False).\n* Real-World Application: Financial risk assessment engines store customer credit scores (int), account balances (float), name records (str), and verification flags (bool).",
+    "code example": "title = \"Data Science\"   # str\ncount = 42               # int\npi_value = 3.14159       # float\nis_valid = True          # bool\n\nprint(type(title), type(count), type(pi_value), type(is_valid))"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 3: Python Data Types, Type Casting & Collections",
+    "topics": "2. Type Casting (Conversion)",
+    "explanation": "Type casting converts data from one type to another. It can be implicit (performed automatically by Python) or explicit (performed using built-in constructors like int(), float(), str(), list()).\n* Real-World Application: Converting API JSON string responses into numeric data types before performing statistical computations.",
+    "code example": "# Explicit type casting\nraw_age = \"30\"             # String\nnumeric_age = int(raw_age) # Convert to int\nfloat_age = float(raw_age) # Convert to float\n\nprint(numeric_age + 5)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 3: Python Data Types, Type Casting & Collections",
+    "topics": "3. Python Lists (Mutable Sequences)",
+    "explanation": "Lists are ordered, mutable collections that allow duplicate elements and can hold heterogeneous data types.\n* Real-World Application: E-commerce shopping carts maintaining an ordered, editable list of selected products.",
+    "code example": "fruits = [\"apple\", \"banana\", \"cherry\"]\nfruits.append(\"date\")        # Adding item\nfruits[1] = \"blackberry\"    # Modifying item\nprint(\"Updated List:\", fruits)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 3: Python Data Types, Type Casting & Collections",
+    "topics": "4. Python Tuples (Immutable Sequences)",
+    "explanation": "Tuples are ordered, immutable collections. Once instantiated, their elements cannot be modified, added, or removed.\n* Real-World Application: Storing fixed configuration settings or database query records to prevent accidental modification during program execution.",
+    "code example": "server_config = (\"192.168.1.1\", 8080)\nprint(f\"IP: {server_config[0]}, Port: {server_config[1]}\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 3: Python Data Types, Type Casting & Collections",
+    "topics": "5. Python Sets (Unordered Unique Collections)",
+    "explanation": "Sets are unordered collections of unique, mutable elements. They do not allow duplicate values and support mathematical set operations like union, intersection, and difference.\n* Real-World Application: Removing duplicate email addresses from a newsletter distribution list and finding common subscribers across multiple campaigns.",
+    "code example": "user_ids = {101, 102, 103, 101} # Duplicates are removed automatically\nprint(\"Unique IDs:\", user_ids)\n\nadmins = {101, 105}\nprint(\"Admin Intersection:\", user_ids.intersection(admins))"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 3: Python Data Types, Type Casting & Collections",
+    "topics": "6. Python Dictionaries (Key-Value Mappings)",
+    "explanation": "Dictionaries are ordered (as of Python 3.7+) collections of key-value pairs. Keys must be unique and immutable, while values can be of any data type.\n* Real-World Application: Modeling REST API JSON payloads, database records, and user session profiles in web applications.",
+    "code example": "employee = {\n    \"id\": \"E104\",\n    \"name\": \"Sarah\",\n    \"department\": \"Engineering\"\n}\n\nemployee[\"salary\"] = 85000  # Add key-value pair\nprint(f\"Employee {employee['name']} works in {employee['department']}\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 3: Python Data Types, Type Casting & Collections",
+    "topics": "7. Python Arrays (array module)",
+    "explanation": "Arrays in Python (provided by the array module) are compact, homogeneous collections designed for memory-efficient storage of basic data types like integers or floats.\n* Real-World Application: Embedded systems and IoT microcontrollers processing raw signal telemetry with strict memory constraints.",
+    "code example": "import array\n\n# Creating an integer array ('i' typecode)\nnumbers = array.array('i', [10, 20, 30, 40])\nnumbers.append(50)\nprint(\"Array Elements:\", list(numbers))"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 4: Python Operators & Expressions",
+    "topics": "1. Arithmetic Operators",
+    "explanation": "Used to perform mathematical calculations: Addition (+), Subtraction (-), Multiplication (*), Division (/), Floor Division (//), Modulus (%), and Exponentiation (**).\n* Real-World Application: Calculating remaining inventory, computing total costs with tax, or converting time units (seconds to hours/minutes/seconds).",
+    "code example": "a, b = 15, 4\n\nprint(\"Addition:\", a + b)\nprint(\"Division:\", a / b)\nprint(\"Floor Division:\", a // b)\nprint(\"Modulus (Remainder):\", a % b)\nprint(\"Power:\", a ** b)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 4: Python Operators & Expressions",
+    "topics": "2. Comparison (Relational) Operators",
+    "explanation": "Compare two values and return a Boolean result: Equal (==), Not Equal (!=), Greater Than (>), Less Than (<), Greater Than or Equal (>=), and Less Than or Equal (<=).\n* Real-World Application: Patient monitoring systems flagging abnormal vital signs based on clinical health thresholds.",
+    "code example": "temperature = 38.5\nis_fever = temperature > 37.5\nprint(\"Fever Alert:\", is_fever)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 4: Python Operators & Expressions",
+    "topics": "3. Logical Operators",
+    "explanation": "Combine conditional statements: and (returns True if both are True), or (returns True if at least one is True), and not (reverses Boolean state).\n* Real-World Application: Multi-factor authentication security systems requiring both valid passwords and valid OTP codes.",
+    "code example": "has_ticket = True\nhas_id = False\n\ncan_enter = has_ticket and has_id\nprint(\"Access Granted:\", can_enter)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 4: Python Operators & Expressions",
+    "topics": "4. Bitwise Operators",
+    "explanation": "Operate on data at the binary bit level: AND (&), OR (|), XOR (^), NOT (~), Left Shift (<<), and Right Shift (>>).\n* Real-World Application: Network masking calculations (CIDR notation) and low-level graphics buffer manipulation.",
+    "code example": "x = 6  # Binary: 0110\ny = 3  # Binary: 0011\n\nprint(\"Bitwise AND:\", x & y)  # 0010 -> 2\nprint(\"Bitwise OR:\", x | y)   # 0111 -> 7"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 4: Python Operators & Expressions",
+    "topics": "5. Assignment Operators",
+    "explanation": "Assign values to variables and combine assignment with arithmetic operations (=, +=, -=, *=, /=, //=, %=, **=).\n* Real-World Application: Accumulating total scores in gaming applications or incrementing visitor counters in analytics dashboards.",
+    "code example": "score = 100\nscore += 50  # Equivalent to score = score + 50\nprint(\"Updated Score:\", score)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 4: Python Operators & Expressions",
+    "topics": "6. Membership & Identity Operators",
+    "explanation": "* Membership Operators (in, not in): Check whether a value exists inside a sequence or collection.\n* Identity Operators (is, is not): Compare object identities in memory (i.e., whether two references point to the exact same memory address).\n* Real-World Application: Access control systems verifying role privileges and singleton design pattern verification in enterprise frameworks.",
+    "code example": "allowed_roles = [\"admin\", \"editor\", \"manager\"]\nuser_role = \"editor\"\n\n# Membership check\nprint(\"Is allowed:\", user_role in allowed_roles)\n\n# Identity check\na = [1, 2]\nb = [1, 2]\nc = a\n\nprint(\"a is b:\", a is b) # False (different objects in memory)\nprint(\"a is c:\", a is c) # True (same object in memory)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 5: Control Flow & Conditional Branching",
+    "topics": "1. The if...else Statement",
+    "explanation": "Executes one code block if the condition is True, and an alternative else block if the condition is False.\n* Real-World Application: Verification algorithms checking whether a customer meets legal age requirements for restricted services.",
+    "code example": "age = 18\n\nif age >= 18:\n    print(\"Eligible to vote.\")\nelse:\n    print(\"Ineligible to vote.\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 5: Control Flow & Conditional Branching",
+    "topics": "2. Nested if Statements",
+    "explanation": "An if or else block containing another if statement, allowing for hierarchical decision-making.\n* Real-World Application: Automated Teller Machine (ATM) transaction authorization workflows.",
+    "code example": "account_active = True\nbalance = 250.0\n\nif account_active:\n    if balance >= 100.0:\n        print(\"Withdrawal approved.\")\n    else:\n        print(\"Insufficient funds.\")\nelse:\n    print(\"Account suspended.\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 5: Control Flow & Conditional Branching",
+    "topics": "3. The if-elif-else Ladder",
+    "explanation": "Evaluates multiple sequential conditions in order. Execution stops as soon as the first True condition is encountered.\n* Real-World Application: Grading portals, tax bracket calculations, and tiered pricing algorithms.",
+    "code example": "marks = 85\n\nif marks >= 90:\n    grade = 'A'\nelif marks >= 80:\n    grade = 'B'\nelif marks >= 70:\n    grade = 'C'\nelse:\n    grade = 'F'\n\nprint(f\"Assigned Grade: {grade}\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 5: Control Flow & Conditional Branching",
+    "topics": "4. Single-Line if-else & Ternary Operators",
+    "explanation": "Ternary conditional expressions allow concise evaluation of simple conditions on a single line.\n* Real-World Application: Web servers setting HTTP response status indicators concisely during API routing.",
+    "code example": "status_code = 200\nmessage = \"Success\" if status_code == 200 else \"Error\"\nprint(\"Response Status:\", message)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 5: Control Flow & Conditional Branching",
+    "topics": "5. Pattern Matching (match-case in Python 3.10+)",
+    "explanation": "match-case provides structural pattern matching, offering an expressive alternative to long if-elif-else chains when checking against specific data structures or constants.\n* Real-World Application: Command-line interpreters (CLIs) and game engines processing user input commands or event signals.",
+    "code example": "command = \"start\"\n\nmatch command:\n    case \"start\":\n        print(\"Engine starting...\")\n    case \"stop\":\n        print(\"Engine shutting down...\")\n    case \"pause\":\n        print(\"Engine paused.\")\n    case _:\n        print(\"Unknown command.\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 6: Iteration Constructs & Comprehensions",
+    "topics": "1. The for Loop",
+    "explanation": "Iterates over a sequence (such as a list, tuple, string, dictionary, or range object).\n* Real-World Application: Batch processing records from a database query, such as generating monthly statements for a list of active users.",
+    "code example": "for i in range(1, 6):\n    print(f\"Iteration {i}\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 6: Iteration Constructs & Comprehensions",
+    "topics": "2. The while Loop",
+    "explanation": "Repeats execution as long as a specified condition remains True.\n* Real-World Application: Network connection handlers maintaining continuous polling connections until a server handshake is established or timeout occurs.",
+    "code example": "countdown = 3\n\nwhile countdown > 0:\n    print(f\"Launching in {countdown}...\")\n    countdown -= 1\nprint(\"Blast off!\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 6: Iteration Constructs & Comprehensions",
+    "topics": "3. Loop Control Statements (break, continue, pass)",
+    "explanation": "* break: Immediately terminates the loop.\n* continue: Skips the remainder of the current iteration and moves to the next iteration.\n* pass: Serves as a null placeholder statement to preserve syntactical structure.\n* Real-World Application: Search algorithms terminating loop scans immediately upon finding a matching target record (break), or skipping corrupted database entries (continue).",
+    "code example": "numbers = [1, 2, 3, 4, 5, 6, 7]\n\nfor num in numbers:\n    if num == 3:\n        continue  # Skip 3\n    if num == 6:\n        break     # Terminate loop at 6\n    print(\"Value:\", num)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 6: Iteration Constructs & Comprehensions",
+    "topics": "4. Python List Comprehension",
+    "explanation": "List comprehension offers a concise, readable syntax for creating new lists by applying expressions and optional filters over existing iterables.\n* Real-World Application: Extracting and transforming specific fields (e.g., converting a list of raw price strings to floats) in data science pipelines.",
+    "code example": "# Create a list of squared even numbers\nevens_squared = [x**2 for x in range(10) if x % 2 == 0]\nprint(\"Squared Evens:\", evens_squared)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 6: Iteration Constructs & Comprehensions",
+    "topics": "5. Python Dictionary Comprehension",
+    "explanation": "Similar to list comprehension, dictionary comprehension constructs new dictionaries using key-value expressions.\n* Real-World Application: Building quick lookup caches or mapping unique object IDs to transformed data values.",
+    "code example": "products = [\"apple\", \"banana\", \"cherry\"]\nprice_dict = {item: len(item) * 0.5 for item in products}\nprint(\"Generated Price Dict:\", price_dict)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 7: Functions, Scope & Functional Programming",
+    "topics": "1. Arguments, Parameters, and Return Values",
+    "explanation": "Functions accept input values (parameters) and can return calculated outputs using the return statement.\n* Real-World Application: Microservice utilities performing standard geometric, metric, or monetary calculations.",
+    "code example": "def calculate_area(length, width):\n    return length * width\n\narea = calculate_area(5.0, 3.0)\nprint(f\"Calculated Area: {area} sq units\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 7: Functions, Scope & Functional Programming",
+    "topics": "2. Global and Local Scope",
+    "explanation": "Variables defined inside a function are in the function's local scope and cannot be accessed outside. Variables defined outside are in the global scope. The global keyword allows modification of global variables inside functions.\n* Real-World Application: Application state management monitoring global request metrics or database connection counts.",
+    "code example": "global_counter = 0\n\ndef increment():\n    global global_counter\n    global_counter += 1\n\nincrement()\nprint(\"Global Counter:\", global_counter)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 7: Functions, Scope & Functional Programming",
+    "topics": "3. Flexible Parameters: *args and **kwargs",
+    "explanation": "* *args: Allows a function to accept any number of positional arguments as a tuple.\n* **kwargs: Allows a function to accept any number of keyword arguments as a dictionary.\n* Real-World Application: Web framework request handlers and flexible API endpoints receiving variable query parameters.",
+    "code example": "def summarize_order(customer_name, *items, **details):\n    print(f\"Customer: {customer_name}\")\n    print(\"Items:\", items)\n    print(\"Order Details:\", details)\n\nsummarize_order(\"Alex\", \"Book\", \"Pen\", payment=\"Credit Card\", express=True)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 7: Functions, Scope & Functional Programming",
+    "topics": "4. Object Context with self",
+    "explanation": "In Python classes, self represents the instance of the class. It binds function arguments to instance attributes.\n* Real-World Application: Object-oriented domain modeling in software systems (e.g., User, Product, BankAccount instances).",
+    "code example": "class Person:\n    def __init__(self, name):\n        self.name = name  # Attach attribute to instance\n\np = Person(\"Elena\")\nprint(\"Person Name:\", p.name)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 7: Functions, Scope & Functional Programming",
+    "topics": "5. Lexical Scope & Python Closures",
+    "explanation": "A closure is a nested function that retains access to variables from its enclosing scope even after the outer function has finished executing.\n* Real-World Application: Custom function factories generating specialized mathematical or formatting functions dynamically.",
+    "code example": "def make_multiplier(factor):\n    def multiply(number):\n        return number * factor\n    return multiply\n\ndouble = make_multiplier(2)\nprint(\"Double 5:\", double(5))"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 7: Functions, Scope & Functional Programming",
+    "topics": "6. Metaprogramming with Decorators",
+    "explanation": "Decorators wrap functions to modify or extend their behavior without altering their source code. They are denoted by the @decorator_name syntax.\n* Real-World Application: Web frameworks (like Flask and Django) using decorators for user authentication checks, logging, and route registration.",
+    "code example": "def my_logger(func):\n    def wrapper(*args, **kwargs):\n        print(f\"[LOG] Calling function: {func.__name__}\")\n        return func(*args, **kwargs)\n    return wrapper\n\n@my_logger\ndef process_payment(amount):\n    print(f\"Processing payment of ${amount}\")\n\nprocess_payment(250)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 7: Functions, Scope & Functional Programming",
+    "topics": "7. Functional Tools: map(), filter(), reduce(), and lambda",
+    "explanation": "* lambda: Anonymous single-line functions.\n* map(): Applies a function to all elements in an iterable.\n* filter(): Filters elements based on a Boolean condition function.\n* reduce(): Applies a rolling computation to sequential pairs of items (from functools).\n* Real-World Application: ETL (Extract, Transform, Load) processing pipelines filtering invalid records and transforming raw metrics.",
+    "code example": "from functools import reduce\n\nnumbers = [1, 2, 3, 4, 5]\n\n# Lambda for squaring\nsquares = list(map(lambda x: x**2, numbers))\n\n# Lambda for filtering odd numbers\nodds = list(filter(lambda x: x % 2 != 0, numbers))\n\n# Lambda for cumulative product\nproduct = reduce(lambda x, y: x * y, numbers)\n\nprint(\"Squares:\", squares)\nprint(\"Odds:\", odds)\nprint(\"Product:\", product)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 8: Object-Oriented Programming (OOP) Architecture",
+    "topics": "1. Classes and Objects",
+    "explanation": "A class defines attributes (data) and methods (functions). An object is an instance created from that class blueprint.\n* Real-World Application: Modeling real-world entities in software systems, such as inventory items or vehicle fleets.",
+    "code example": "class Car:\n    def __init__(self, make, model):\n        self.make = make\n        self.model = model\n\n    def display_info(self):\n        return f\"{self.make} {self.model}\"\n\nmy_car = Car(\"Toyota\", \"Corolla\")\nprint(\"Car Info:\", my_car.display_info())"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 8: Object-Oriented Programming (OOP) Architecture",
+    "topics": "2. Encapsulation & Access Modifiers",
+    "explanation": "Encapsulation restricts direct access to an object's internal state to prevent unauthorized modifications. In Python, single underscores (_protected) and double underscores (__private) denote access restriction conventions.\n* Real-World Application: Protecting sensitive financial customer data from unauthorized external modification.",
+    "code example": "class BankAccount:\n    def __init__(self, owner, balance):\n        self.owner = owner\n        self.__balance = balance  # Private attribute\n\n    def deposit(self, amount):\n        if amount > 0:\n            self.__balance += amount\n\n    def get_balance(self):\n        return self.__balance\n\naccount = BankAccount(\"John\", 1000)\naccount.deposit(500)\nprint(\"Balance:\", account.get_balance())"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 8: Object-Oriented Programming (OOP) Architecture",
+    "topics": "3. Inheritance",
+    "explanation": "Inheritance enables a child class to inherit attributes and methods from a parent class, promoting code reuse.\n* Real-World Application: User management systems extending base User classes into specialized AdminUser or CustomerUser sub-types.",
+    "code example": "class Animal:\n    def speak(self):\n        return \"Generic sound\"\n\nclass Dog(Animal):\n    def speak(self):\n        return \"Woof! Woof!\"\n\ndog = Dog()\nprint(\"Dog Sound:\", dog.speak())"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 8: Object-Oriented Programming (OOP) Architecture",
+    "topics": "4. Polymorphism",
+    "explanation": "Polymorphism allows different classes to implement methods with the same name, providing a uniform interface for different underlying data types.\n* Real-World Application: Graphical UI rendering systems iterating over diverse shape elements and calling draw() on each object uniformly.",
+    "code example": "class Rectangle:\n    def area(self):\n        return 10 * 5\n\nclass Circle:\n    def area(self):\n        return 3.14 * 4 * 4\n\nshapes = [Rectangle(), Circle()]\nfor shape in shapes:\n    print(\"Shape Area:\", shape.area())"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 8: Object-Oriented Programming (OOP) Architecture",
+    "topics": "5. Abstract Base Classes (abc module)",
+    "explanation": "Abstract classes enforce method implementation across child subclasses. They cannot be instantiated directly and are defined using Python's abc module.\n* Real-World Application: Designing standardized integration contracts for third-party service adapters (e.g., Stripe vs PayPal payment processing).",
+    "code example": "from abc import ABC, abstractmethod\n\nclass PaymentGateway(ABC):\n    @abstractmethod\n    def process(self, amount):\n        pass\n\nclass PayPal(PaymentGateway):\n    def process(self, amount):\n        return f\"Processed ${amount} via PayPal\"\n\ngateway = PayPal()\nprint(gateway.process(100))"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 8: Object-Oriented Programming (OOP) Architecture",
+    "topics": "6. Custom Iterators (__iter__, __next__)",
+    "explanation": "Iterators enable custom objects to be iterated over using for loops by implementing the __iter__() and __next__() protocol methods.\n* Real-World Application: Streaming large data files line-by-line without overloading memory capacity.",
+    "code example": "class Counter:\n    def __init__(self, limit):\n        self.limit = limit\n        self.current = 1\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.current <= self.limit:\n            val = self.current\n            self.current += 1\n            return val\n        else:\n            raise StopIteration\n\nfor num in Counter(3):\n    print(\"Count:\", num)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 9: Exception Handling & File Management",
+    "topics": "1. Exception Handling (try, except, else, finally)",
+    "explanation": "Handles unexpected runtime errors (like division by zero or file missing) without causing program crashes.\n* Real-World Application: REST API servers intercepting database timeout errors and returning clean 500 error messages instead of crashing.",
+    "code example": "try:\n    num = int(\"10\")\n    result = 100 / num\nexcept ValueError:\n    print(\"Invalid numeric conversion!\")\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\nelse:\n    print(f\"Computation successful: {result}\")\nfinally:\n    print(\"Execution clean-up complete.\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 9: Exception Handling & File Management",
+    "topics": "2. Standard Built-in Exceptions",
+    "explanation": "Python provides built-in exception classes like TypeError, KeyError, IndexError, FileNotFoundError, and AttributeError.\n* Real-World Application: Safe configuration lookups retrieving fallback configuration settings when primary keys are missing.",
+    "code example": "data = {\"status\": \"active\"}\n\ntry:\n    print(data[\"role\"])\nexcept KeyError:\n    print(\"Requested key does not exist in dictionary!\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 9: Exception Handling & File Management",
+    "topics": "3. User-Defined Custom Exceptions",
+    "explanation": "Developers can create custom exception classes by inheriting from Python's base Exception class to represent domain-specific business logic failures.\n* Real-World Application: Banking platforms enforcing operational policy rules (such as minimum balance limits or daily transfer caps).",
+    "code example": "class InsufficientFundsError(Exception):\n    pass\n\nbalance = 50\n\ntry:\n    if balance < 100:\n        raise InsufficientFundsError(\"Balance fell below minimum threshold!\")\nexcept InsufficientFundsError as e:\n    print(\"Business Rule Violation:\", e)"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 9: Exception Handling & File Management",
+    "topics": "4. File Handling & File Modes",
+    "explanation": "Files are managed using built-in file modes: Read ('r'), Write ('w'), Append ('a'), and Binary ('b'). Using with context managers ensures files are closed automatically upon completion.\n* Real-World Application: Logging systems persisting error traces to disk files for administrative auditing.",
+    "code example": "# Writing to a file\nwith open(\"/workspace/scratch/demo.txt\", \"w\") as f:\n    f.write(\"System Log Entry: Initialization complete.\\n\")\n\n# Reading from a file\nwith open(\"/workspace/scratch/demo.txt\", \"r\") as f:\n    content = f.read()\n    print(\"File Content:\", content.strip())"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 9: Exception Handling & File Management",
+    "topics": "5. Operating System Interactions (os Module)",
+    "explanation": "The os module provides operating system interface operations like path manipulation, directory creation, and environment variable lookups.\n* Real-World Application: Deployment scripts verifying path existence and loading environment variables prior to launch.",
+    "code example": "import os\n\ncurrent_dir = os.getcwd()\nprint(\"Current Directory:\", current_dir)\nprint(\"File Exists:\", os.path.exists(\"/workspace/scratch/demo.txt\"))"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 9: Exception Handling & File Management",
+    "topics": "6. Modern Path Operations (pathlib Module)",
+    "explanation": "pathlib offers an object-oriented approach to building and manipulating file paths across operating systems.\n* Real-World Application: Cross-platform desktop apps handling file system paths seamlessly across Windows, Linux, and macOS.",
+    "code example": "from pathlib import Path\n\npath = Path(\"/workspace/scratch/demo.txt\")\nprint(\"File Name:\", path.name)\nprint(\"File Extension:\", path.suffix)\nprint(\"Is File:\", path.is_file())"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 10: Database Integration & Python Package Ecosystem",
+    "topics": "1. Relational Database Operations (MySQL)",
+    "explanation": "Python interacts with relational databases using SQL drivers (such as mysql-connector-python or PyMySQL) to perform CRUD (Create, Read, Update, Delete) operations.\n* Real-World Application: Enterprise enterprise resource planning (ERP) systems running SQL queries to process transactional records.",
+    "code example": "# Conceptual MySQL interaction structure\n\"\"\"\nimport mysql.connector\n\nconnection = mysql.connector.connect(\n    host=\"localhost\",\n    user=\"root\",\n    password=\"password\",\n    database=\"company_db\"\n)\ncursor = connection.cursor()\ncursor.execute(\"SELECT id, name FROM employees\")\nfor row in cursor.fetchall():\n    print(row)\nconnection.close()\n\"\"\"\nprint(\"MySQL connection snippet documented.\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 10: Database Integration & Python Package Ecosystem",
+    "topics": "2. NoSQL Database Operations (MongoDB)",
+    "explanation": "Python connects to document-oriented NoSQL databases using libraries like pymongo.\n* Real-World Application: Content management platforms storing unstructured user profile metadata or real-time blog analytics.",
+    "code example": "# Conceptual MongoDB interaction structure\n\"\"\"\nfrom pymongo import MongoClient\n\nclient = MongoClient(\"mongodb://localhost:27017/\")\ndb = client[\"app_database\"]\nusers_collection = db[\"users\"]\n\n# Insert Document\nusers_collection.insert_one({\"username\": \"alex99\", \"role\": \"admin\"})\n\n# Query Document\nuser = users_collection.find_one({\"username\": \"alex99\"})\nprint(user)\n\"\"\"\nprint(\"MongoDB connection snippet documented.\")"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 10: Database Integration & Python Package Ecosystem",
+    "topics": "3. Built-in Modules in Python",
+    "explanation": "Python's \"batteries included\" philosophy provides robust built-in modules like math, datetime, random, json, and re (regular expressions).\n* Real-World Application: Automated report scheduling, timestamp logging, and cryptography seed generation.",
+    "code example": "import datetime\nimport math\nimport random\n\nnow = datetime.datetime.now()\nprint(\"Current Date/Time:\", now.strftime(\"%Y-%m-%d %H:%M:%S\"))\nprint(\"Square Root of 144:\", math.sqrt(144))\nprint(\"Random Choice:\", random.choice([\"Red\", \"Green\", \"Blue\"]))"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 10: Database Integration & Python Package Ecosystem",
+    "topics": "4. Data Structures & Algorithms (DSA) Libraries",
+    "explanation": "Python includes optimized standard modules for data structures and algorithm design:\n* collections: Advanced collections like deque, Counter, defaultdict, namedtuple.\n* heapq: Priority queue algorithm implementation (min-heaps).\n* bisect: Bisection algorithms for maintaining sorted lists.\n* Real-World Application: High-performance real-time search auto-completion engines, task scheduling queues, and frequency analysis tools.",
+    "code example": "from collections import Counter, defaultdict\nimport heapq\n\n# Counter example\ncounts = Counter([\"apple\", \"banana\", \"apple\", \"cherry\", \"banana\", \"apple\"])\nprint(\"Most Common:\", counts.most_common(1))\n\n# Min-Heap example\nheap = [20, 5, 15, 10]\nheapq.heapify(heap)\nprint(\"Smallest Element:\", heapq.heappop(heap))"
+  },
+  {
+    "language": "Python",
+    "module": "Unit 10: Database Integration & Python Package Ecosystem",
+    "topics": "5. Graphical User Interface (GUI) Libraries",
+    "explanation": "Python supports GUI development through cross-platform frameworks:\n* tkinter: Python's standard built-in GUI library.\n* PyQt / PySide: Powerful commercial-grade GUI frameworks for complex desktop applications.\n* Real-World Application: Cross-platform desktop administration utilities, scientific measurement instruments, and system diagnostic applications.",
+    "code example": "import tkinter as tk\n\n# Minimal Tkinter window setup\nroot = tk.Tk()\nroot.title(\"Python GUI Application\")\nroot.geometry(\"300x100\")\n\nlabel = tk.Label(root, text=\"Hello, Tkinter GUI!\")\nlabel.pack(pady=20)\n\n# Uncomment root.mainloop() in interactive desktop environments\n# root.mainloop()\nprint(\"Tkinter GUI code initialized.\")"
+  }
+]

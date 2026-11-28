@@ -1,0 +1,546 @@
+{
+  "language": "CSS",
+  "module": [
+    {
+      "unit_number": 1,
+      "module_name": "1. Unit I: CSS Fundamentals, Selectors, and the Cascade",
+      "topics": [
+        {
+          "id": "1.1",
+          "title": "Role of CSS & Evolution (CSS1 to Modern CSS Modules)",
+          "explanation": "CSS separates document structural markup (HTML) from visual presentation. This separation enables clean code maintainability, cross-device accessibility, cached stylesheet performance, and unified global design systems.\n\n* **CSS1 (1996)**: Established basic text styling, font properties, margins, and simple color models.\n* **CSS2 / CSS2.1 (1998–2011)**: Introduced absolute/relative positioning, media types, z-index stacking, and element display types.\n* **CSS3 & Modern CSS Modules (2011–Present)**: Replaced monolithic specification updates with independent, continuously evolving modules (e.g., Flexbox, Grid, Custom Properties, Cascade Layers, Container Queries).\n\nReal-World Application: Modifying a single central stylesheet instantly updates the color palette, typography, and grid layout across thousands of web pages in an enterprise web application without touching HTML markup.",
+          "code_example": "/* Modern Modular CSS declaration */\n.site-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding-block: 1rem;\n}"
+        },
+        {
+          "id": "1.2",
+          "title": "Stylesheet Integration Methods",
+          "explanation": "CSS integrates into web documents using three primary delivery mechanisms:\n\n1. **Inline Styles**: Applied directly to HTML elements via the `style` attribute. Useful for quick testing or dynamic JavaScript overrides, but violates separation of concerns.\n2. **Internal Stylesheets**: Embedded within a `\n\n  <link rel=\"stylesheet\" />\n\n```\n\nReal-World Application: External stylesheets enable web browsers to cache design assets locally across page navigations, reducing network traffic and page load times for users.",
+          "code_example": null
+        },
+        {
+          "id": "1.3",
+          "title": "CSS Syntax, Rulesets, and Declarations",
+          "explanation": "A CSS ruleset consists of a **selector** pointing to target HTML elements and a **declaration block** enclosed in curly braces. Each declaration contains a **property** and a **value** separated by a colon and terminated with a semicolon.",
+          "code_example": "/* Rule Syntax: Selector { Property: Value; } */\n.site-header {\n  background-color: #0f172a; /* Declaration 1 */\n  color: #f8fafc;            /* Declaration 2 */\n  padding: 1.5rem;           /* Declaration 3 */\n}"
+        },
+        {
+          "id": "1.4",
+          "title": "Basic Selectors",
+          "explanation": "Basic selectors target elements based on element tag names, class attributes, unique ID attributes, universal matching, or grouped rulesets.\n\nReal-World Application: Class selectors (`.btn-primary`, `.card`) form the foundation of modular component libraries like Bootstrap and Tailwind CSS.",
+          "code_example": "/* Element Selector: Targets all <h1> tags */\nh1 {\n  font-family: system-ui, sans-serif;\n}\n\n/* Class Selector: Reusable target applied via class=\"btn\" */\n.btn {\n  display: inline-block;\n  padding: 0.5rem 1rem;\n}\n\n/* ID Selector: High specificity target for a single element */\n#main-navigation {\n  position: sticky;\n  top: 0;\n}\n\n/* Universal Selector: Matches every DOM node */\n* {\n  box-sizing: border-box;\n}\n\n/* Grouping Selector: Applies identical styles to multiple targets */\nh1, h2, h3, .heading-title {\n  color: #1e293b;\n  line-height: 1.2;\n}"
+        },
+        {
+          "id": "1.5",
+          "title": "Combinators",
+          "explanation": "Combinators combine simple selectors to express structural relationships between elements in the DOM hierarchy:\n\n* **Descendant Combinator (space)**: Matches all descendants regardless of depth.\n* **Child Combinator (** **>** **)**: Matches direct children only.\n* **Adjacent Sibling Combinator (** **+** **)**: Matches an element immediately following a specific element.\n* **General Sibling Combinator (** **~** **)**: Matches all siblings following a specific element under the same parent.",
+          "code_example": "/* Descendant: Any <p> nested inside .article */\n.article p {\n  line-height: 1.6;\n}\n\n/* Child: Direct </p><li> children of .nav-list */\n.nav-list > li {\n  display: inline-block;\n}\n\n/* Adjacent Sibling: <p> directly after an </p><h2> */\nh2 + p {\n  margin-top: 0; /* Removes top gap on lead paragraph right after a heading */\n}\n\n/* General Sibling: Any <div> sharing a parent after an <h2> */\nh2 ~ div {\n  opacity: 0.9;\n}"
+        },
+        {
+          "id": "1.6",
+          "title": "Attribute Selectors",
+          "explanation": "Attribute selectors target HTML elements based on the presence, exact value, or pattern matching of their attributes.\n\nReal-World Application: Automatically appending file-type icons or external link indicators to `<a>` elements based on `href` attribute prefixes or extensions.",
+          "code_example": "/* Presence: Selects inputs with disabled attribute */\ninput[disabled] {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n/* Exact Match */\ninput[type=\"checkbox\"] {\n  accent-color: #2563eb;\n}\n\n/* Prefix Match (^=): Starts with \"https\" */\na[href^=\"https\"] {\n  padding-right: 18px;\n}\n\n/* Substring Match (*=): Contains \"download\" */\na[href*=\"download\"] {\n  font-weight: bold;\n}"
+        },
+        {
+          "id": "1.7",
+          "title": "Pseudo-Classes",
+          "explanation": "Pseudo-classes select elements based on interaction state, structural index, or logical conditions:\n\n* **:hover** **/** **:focus**: Triggered by user interaction.\n* **:nth-child(n)**: Selects elements based on their structural index.\n* **:not()**: Negation pseudo-class.\n* **:is()** **/** **:where()**: Simplifies multi-selector lists. `:is()` uses the specificity of its strongest selector, whereas `:where()` has zero specificity.\n* **:has()**: Relational parent selector matching elements based on their children.\n\nReal-World Application: The `:has()` selector allows pure CSS styling of parent card containers based on whether an image, badge, or error message is dynamically rendered inside it.",
+          "code_example": "/* Interaction State */\n.button:hover {\n  background-color: #1d4ed8;\n}\n\n.input-field:focus {\n  outline: 2px solid #2563eb;\n}\n\n/* Structural Index */\n.table-row:nth-child(even) {\n  background-color: #f8fafc;\n}\n\n/* Negation */\n.nav-item:not(:last-child) {\n  margin-right: 1rem;\n}\n\n/* Logical Grouping */\n:is(header, main, footer) p {\n  color: #334155;\n}\n\n:where(header, main, footer) p {\n  color: #334155; /* Zero specificity override target */\n}\n\n/* Parent Selector: Card containing an image */\n.card:has(img) {\n  display: grid;\n  grid-template-columns: 120px 1fr;\n}"
+        },
+        {
+          "id": "1.8",
+          "title": "Pseudo-Elements",
+          "explanation": "Pseudo-elements style specific parts of an element (`::first-line`, `::selection`) or insert decorative cosmetic content into the DOM tree (`::before`, `::after`).",
+          "code_example": "/* Injects decorative icon before alert text */\n.alert-box::before {\n  content: \"⚠️ \";\n  margin-right: 0.5rem;\n}\n\n/* Decorative title underline accent */\n.section-title::after {\n  content: \"\";\n  display: block;\n  width: 60px;\n  height: 4px;\n  background-color: #2563eb;\n  margin-top: 8px;\n}"
+        },
+        {
+          "id": "1.9",
+          "title": "Specificity, Inheritance, and the Cascade Algorithm",
+          "explanation": "The **Cascade** resolves conflicts when multiple rules target the same element. It calculates priority in order of:\n\n1. **Origin & Importance**: User agent, author styles, and `!important` flags.\n2. **Cascade Layers (** **@layer** **)**: Explicit priority layers override unlayered author styles.\n3. **Specificity**: A numeric weighting scale `(Inline, ID, Class/Attr/Pseudo-Class, Element)`.\n4. **Source Order**: The last declared rule wins if all prior criteria are equal.\n\nReference Table:\n| Selector Category                    | Specificity Vector | Example                           |\n| ------------------------------------ | ------------------ | --------------------------------- |\n| **Inline Style**                     | `1-0-0-0`          | `style=\"color: red;\"`             |\n| **ID Selector**                      | `0-1-0-0`          | `#header`                         |\n| **Class / Attribute / Pseudo-Class** | `0-0-1-0`          | `.btn`, `[type=\"text\"]`, `:hover` |\n| **Element / Pseudo-Element**         | `0-0-0-1`          | `h1`, `::before`                  |",
+          "code_example": "/* Specificity Vector: 0-1-2-1 (#header = 1 ID, .nav-item = 1 Class, :hover = 1 Pseudo-Class, a = 1 Element) */\n#header .nav-item a:hover {\n  color: #2563eb;\n}\n\n/* Cascade Layers (@layer) */\n@layer reset, base, components, utilities;\n\n@layer base {\n  button {\n    background: #e2e8f0;\n    color: #0f172a;\n  }\n}\n\n@layer components {\n  button {\n    background: #2563eb; /* Overrides base layer regardless of selector specificity */\n    color: #ffffff;\n  }\n}"
+        }
+      ]
+    },
+    {
+      "unit_number": 2,
+      "module_name": "2. Unit II: Colors, Typography, Units, and the Box Model",
+      "topics": [
+        {
+          "id": "2.1",
+          "title": "Color Systems",
+          "explanation": "CSS supports legacy color spaces (Hex, RGB, HSL) and modern perceptually uniform color models (`oklch`). Traditional HSL can cause unpredictable visual brightness changes across different hues, whereas `oklch` guarantees uniform contrast and brightness perception.",
+          "code_example": ".color-hex   { color: #2563eb; }               /* 6-digit Hex */\n.color-rgba  { color: rgba(37, 99, 235, 0.8); } /* RGB + Alpha */\n.color-hsl   { color: hsl(221, 83%, 53%); }     /* Hue, Saturation, Lightness */\n\n/* Modern Perceptually Uniform Space: oklch(Lightness Chroma Hue / Alpha) */\n.color-oklch {\n  color: oklch(0.55 0.22 260 / 0.9);\n}"
+        },
+        {
+          "id": "2.2",
+          "title": "Backgrounds, Gradients, Borders, and Border Radius",
+          "explanation": "CSS background properties control background images, colors, and gradients (linear, radial, and conic). Borders add structural framing with customizable styles and corner radiuses.",
+          "code_example": ".hero-card {\n  /* Multilayered Linear Gradient & Background Image */\n  background-image: linear-gradient(135deg, rgba(37, 99, 235, 0.9), rgba(124, 58, 237, 0.9)),\n                    url('pattern.png');\n  background-size: cover;\n  background-position: center;\n\n  /* Radial Gradient */\n  background: radial-gradient(circle at center, #3b82f6, #1e3a8a);\n\n  /* Border Styling */\n  border: 2px solid #94a3b8;\n  border-radius: 12px;\n}"
+        },
+        {
+          "id": "2.3",
+          "title": "Typography Mechanics",
+          "explanation": "Typography rules dictate font families, sizes, weights, line heights, character spacing, text alignment, and line wrapping. Custom web fonts are loaded using `@font-face`.",
+          "code_example": "/* Custom Web Font Loading */\n@font-face {\n  font-family: 'InterCustom';\n  src: url('/fonts/Inter-Variable.woff2') format('woff2');\n  font-weight: 100 900;\n  font-display: swap;\n}\n\n.body-text {\n  font-family: 'InterCustom', system-ui, sans-serif;\n  font-size: 1rem;\n  font-weight: 400;\n  line-height: 1.5;        /* Unitless scaling relative to font-size */\n  letter-spacing: -0.01em; /* Tracking adjustment */\n  text-align: left;\n  text-wrap: pretty;       /* Prevents typographic widows on body text */\n}"
+        },
+        {
+          "id": "2.4",
+          "title": "CSS Units",
+          "explanation": "CSS units fall into absolute units (fixed physical measurements) and relative units (scaling relative to font sizes, viewports, or parent containers).\n\n| Category             | Unit        | Relative To                    | Production Use Case                               |\n| -------------------- | ----------- | ------------------------------ | ------------------------------------------------- |\n| **Absolute**         | `px`        | Screen pixels                  | Fine 1px borders, subtle box-shadow offsets       |\n| **Font Relative**    | `rem`       | Root (``) font-size      | Global padding, margins, layout containers        |\n| **Font Relative**    | `em`        | Parent element font-size       | Component-proportional icons and button padding   |\n| **Viewport**         | `vw` / `vh` | 1% of Viewport width / height  | Fullscreen hero layouts                           |\n| **Dynamic Viewport** | `dvh`       | 1% of dynamic mobile viewport  | Mobile web apps handling collapsible address bars |\n| **Character**        | `ch`        | Width of character '0' in font | Ergonomic text paragraph reader width limits      |\n\nReference Table:\n| Category             | Unit        | Relative To                    | Production Use Case                               |\n| -------------------- | ----------- | ------------------------------ | ------------------------------------------------- |\n| **Absolute**         | `px`        | Screen pixels                  | Fine 1px borders, subtle box-shadow offsets       |\n| **Font Relative**    | `rem`       | Root (``) font-size      | Global padding, margins, layout containers        |\n| **Font Relative**    | `em`        | Parent element font-size       | Component-proportional icons and button padding   |\n| **Viewport**         | `vw` / `vh` | 1% of Viewport width / height  | Fullscreen hero layouts                           |\n| **Dynamic Viewport** | `dvh`       | 1% of dynamic mobile viewport  | Mobile web apps handling collapsible address bars |\n| **Character**        | `ch`        | Width of character '0' in font | Ergonomic text paragraph reader width limits      |",
+          "code_example": ".reading-container {\n  max-width: 65ch; /* Optimal reading column width */\n  padding: 2rem;   /* Scales predictably when root font-size changes */\n}"
+        },
+        {
+          "id": "2.5",
+          "title": "The CSS Box Model & `box-sizing`",
+          "explanation": "Every element rendered on a page is framed by a rectangular box comprising four layers: **Content**, **Padding**, **Border**, and **Margin**. By default (`box-sizing: content-box`), padding and borders are added outside the specified width. Under `box-sizing: border-box`, padding and borders are absorbed inside the element's width, eliminating layout calculation errors.",
+          "code_example": "/* Modern CSS Box Model Reset */\n*, ::before, ::after {\n  box-sizing: border-box;\n}\n\n.box-demo {\n  width: 300px;\n  padding: 20px;\n  border: 5px solid #2563eb;\n  margin: 15px;\n}\n/* Total rendered element width remains exactly 300px with border-box. */"
+        },
+        {
+          "id": "2.6",
+          "title": "Margin Collapsing Mechanics",
+          "explanation": "Vertical margins of adjacent block elements in normal flow collapse into a single margin equal to the maximum of the individual margins. Margin collapsing occurs between adjacent siblings, or between parent and first/last child elements.",
+          "code_example": ".card-top {\n  margin-bottom: 30px;\n}\n.card-bottom {\n  margin-top: 20px;\n}\n/* The gap between .card-top and .card-bottom resolves to 30px, NOT 50px. */\n\n/* Prevention: Establish a new Block Formatting Context (BFC) */\n.parent-container {\n  display: flow-root;\n}"
+        },
+        {
+          "id": "2.7",
+          "title": "Overflow, Shadows, and Opacity",
+          "explanation": "* **overflow**: Controls content rendering when it exceeds its container (`visible`, `hidden`, `scroll`, `auto`).\n* **box-shadow** **/** **text-shadow**: Applies drop shadows to elements or text nodes.\n* **opacity**: Adjusts element transparency level from `0.0` (invisible) to `1.0` (fully opaque).",
+          "code_example": ".modal-window {\n  width: 400px;\n  max-height: 80vh;\n  overflow-y: auto; /* Adds scrollbar only when content exceeds container height */\n\n  /* Box Shadow: x-offset y-offset blur spread color */\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1),\n              0 8px 10px -6px rgba(0, 0, 0, 0.1);\n\n  /* Text Shadow */\n  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);\n\n  opacity: 0.95;\n}"
+        }
+      ]
+    },
+    {
+      "unit_number": 3,
+      "module_name": "3. Unit III: Positioning and Modern Layout Systems",
+      "topics": [
+        {
+          "id": "3.1",
+          "title": "Normal Document Flow and `display` Property",
+          "explanation": "In normal document flow, block elements stack vertically taking 100% of available container width, while inline elements flow horizontally alongside text copy.\n\n* `display: block`: Takes full line width, accepts width/height/margins.\n* `display: inline`: Wraps with text, ignores width/height/vertical margins.\n* `display: inline-block`: Flows inline with text but accepts width/height/margins.\n* `display: none`: Removes element completely from layout flow and accessibility accessibility tree.",
+          "code_example": ".block-element {\n  display: block;\n  width: 100%;\n}\n\n.inline-element {\n  display: inline;\n}\n\n.badge {\n  display: inline-block;\n  padding: 4px 8px;\n}\n\n.hidden-panel {\n  display: none;\n}"
+        },
+        {
+          "id": "3.2",
+          "title": "CSS Positioning Modes",
+          "explanation": "CSS positioning dictates element placement relative to normal flow or containing elements:\n\n* `static` (default): Placed according to normal document flow.\n* `relative`: Shifted relative to its normal flow position without affecting surrounding elements.\n* `absolute`: Removed from normal flow, positioned relative to its nearest positioned ancestor.\n* `fixed`: Removed from flow, positioned relative to the browser viewport.\n* `sticky`: Behaves like `relative` until a scroll threshold is met, then fixes to the viewport edge.",
+          "code_example": ".relative-box {\n  position: relative;\n  top: 10px;\n}\n\n/* Badge positioned relative to container */\n.badge-counter {\n  position: absolute;\n  top: -8px;\n  right: -8px;\n}\n\n/* Fixed Floating Action Button */\n.floating-btn {\n  position: fixed;\n  bottom: 24px;\n  right: 24px;\n}\n\n/* Sticky Table Header */\n.table-header {\n  position: sticky;\n  top: 0;\n  z-index: 10;\n}"
+        },
+        {
+          "id": "3.3",
+          "title": "Stacking Context and `z-index`",
+          "explanation": "`z-index` controls render ordering along the Z-axis for positioned elements. Stacking contexts are formed by root elements, positioned elements with `z-index`, elements with `opacity < 1`, transforms, or `will-change`. Child elements cannot escape their parent's stacking context depth.",
+          "code_example": ".navbar {\n  position: relative;\n  z-index: 100; /* Stacks above page content */\n}\n\n.hero-banner {\n  position: relative;\n  z-index: 1;\n}"
+        },
+        {
+          "id": "3.4",
+          "title": "Flexbox Architecture",
+          "explanation": "Flexible Box Layout (Flexbox) is a one-dimensional layout system designed for distributing space along a Main Axis or Cross Axis.\n\nReference Table:\n| Axis / Target | Property          | Function                                                                           |\n| ------------- | ----------------- | ---------------------------------------------------------------------------------- |\n| **Container** | `flex-direction`  | Establishes main axis (`row`, `column`, `row-reverse`, `column-reverse`)           |\n| **Container** | `justify-content` | Aligns items along Main Axis (`flex-start`, `flex-end`, `center`, `space-between`) |\n| **Container** | `align-items`     | Aligns items along Cross Axis (`stretch`, `center`, `flex-start`, `flex-end`)      |\n| **Container** | `flex-wrap`       | Controls multi-line wrapping (`nowrap`, `wrap`)                                    |\n| **Container** | `gap`             | Sets gap spacing between flex items                                                |\n| **Flex Item** | `flex-grow`       | Proportion of remaining free space element expands to fill                         |\n| **Flex Item** | `flex-shrink`     | Rate at which element shrinks when space overflows                                 |\n| **Flex Item** | `flex-basis`      | Initial main size before flex grow/shrink distribution                             |",
+          "code_example": ".flex-container {\n  display: flex;\n  flex-direction: row;\n  justify-content: space-between;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 1.5rem;\n}\n\n.flex-item-primary {\n  flex-grow: 1;\n  flex-shrink: 0;\n  flex-basis: 300px; /* Shorthand: flex: 1 0 300px; */\n}"
+        },
+        {
+          "id": "3.5",
+          "title": "CSS Grid Architecture",
+          "explanation": "CSS Grid is a two-dimensional layout system managing columns and rows simultaneously. It supports explicit grid definitions (`grid-template-columns`), implicit grid expansion, flexible fractional units (`fr`), dynamic sizing (`minmax()`, `repeat()`), responsive auto-placement (`auto-fit`, `auto-fill`), grid template areas, and nested subgrids (`subgrid`).",
+          "code_example": "/* 12-Column Responsive Grid */\n.dashboard-grid {\n  display: grid;\n  grid-template-columns: repeat(12, 1fr);\n  gap: 20px;\n}\n\n/* Responsive Auto-Placement without Media Queries */\n.gallery-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));\n  gap: 16px;\n}\n\n/* Grid Template Areas Layout */\n.app-layout {\n  display: grid;\n  grid-template-areas:\n    \"header header\"\n    \"sidebar main\"\n    \"footer footer\";\n  grid-template-columns: 240px 1fr;\n  grid-template-rows: auto 1fr auto;\n}\n\n.app-sidebar { grid-area: sidebar; }\n.app-main    { grid-area: main; }"
+        },
+        {
+          "id": "3.6",
+          "title": "Combining Flexbox and Grid in Production Layouts",
+          "explanation": "Production user interfaces combine CSS Grid for macro page structural scaffolding (headers, sidebars, main content grids) and Flexbox for micro element components (navbar items, button group alignment, metadata badges).",
+          "code_example": null
+        }
+      ]
+    },
+    {
+      "unit_number": 4,
+      "module_name": "4. Unit IV: Responsive Web Design and Visual Polish",
+      "topics": [
+        {
+          "id": "4.1",
+          "title": "Mobile-First Workflow & Viewport Meta Tag",
+          "explanation": "Mobile-First design authors baseline CSS rules targeting small mobile viewports first, using progressive enhancement `@media` queries to add layout complexity for desktop screens.",
+          "code_example": ""
+        },
+        {
+          "id": "4.2",
+          "title": "Media Queries",
+          "explanation": "Media queries apply CSS conditional blocks based on device characteristics including width, height, orientation, pixel density, user color theme preferences (`prefers-color-scheme`), and motion sensitivity (`prefers-reduced-motion`).",
+          "code_example": "/* Mobile Base Style */\n.page-container {\n  padding: 1rem;\n}\n\n/* Tablet / Desktop Progressive Enhancement */\n@media (min-width: 768px) {\n  .page-container {\n    padding: 2.5rem;\n  }\n}\n\n/* Dark Mode Preference Query */\n@media (prefers-color-scheme: dark) {\n  body {\n    background-color: #0f172a;\n    color: #f8fafc;\n  }\n}\n\n/* Accessibility Reduced Motion Query */\n@media (prefers-reduced-motion: reduce) {\n  *, ::before, ::after {\n    animation-duration: 0.01ms !important;\n    transition-duration: 0.01ms !important;\n  }\n}"
+        },
+        {
+          "id": "4.3",
+          "title": "Container Queries (`@container`)",
+          "explanation": "Container queries apply styles to an element based on the pixel size of its direct parent container rather than the browser viewport width. This makes UI components self-contained and modular.",
+          "code_example": "/* Declare Container Context on Parent */\n.card-wrapper {\n  container-type: inline-size;\n  container-name: card-container;\n}\n\n/* Component rule triggers when wrapper width exceeds threshold */\n@container card-container (min-width: 400px) {\n  .user-card {\n    display: flex;\n    flex-direction: row;\n    align-items: center;\n  }\n}"
+        },
+        {
+          "id": "4.4",
+          "title": "Fluid Sizing and Math Functions",
+          "explanation": "CSS math functions (`calc()`, `min()`, `max()`, `clamp()`) compute dynamic values inline:\n\n* `calc()`: Performs inline mathematical calculations across mixed units.\n* `clamp(MIN, VAL, MAX)`: Clamps a fluid value between a defined minimum lower bound and maximum upper bound.",
+          "code_example": ".responsive-heading {\n  width: calc(100% - 40px);\n  /* Fluid typography scaling smoothly between 1.5rem and 3.5rem */\n  font-size: clamp(1.5rem, 4vw + 1rem, 3.5rem);\n}"
+        },
+        {
+          "id": "4.5",
+          "title": "Responsive Media Controls",
+          "explanation": "`object-fit` and `aspect-ratio` prevent layout shift (Cumulative Layout Shift) and control how images or videos scale within containing frames.",
+          "code_example": ".card-image {\n  width: 100%;\n  aspect-ratio: 16 / 9; /* Maintains fixed ratio avoiding layout shift */\n  object-fit: cover;    /* Crops image gracefully without stretching aspect ratio */\n  object-position: center;\n}"
+        },
+        {
+          "id": "4.6",
+          "title": "2D and 3D Transforms",
+          "explanation": "CSS transforms modify element spatial geometry (translation, rotation, scaling, and skewing) without altering normal document layout flow.",
+          "code_example": ".card-interactive {\n  transition: transform 0.3s ease;\n}\n\n.card-interactive:hover {\n  /* 2D Elevation on hover */\n  transform: translateY(-6px) scale(1.02);\n}\n\n.card-flip-3d {\n  transform: perspective(600px) rotateY(180deg);\n  transform-style: preserve-3d;\n}"
+        },
+        {
+          "id": "4.7",
+          "title": "CSS Transitions & Keyframe Animations",
+          "explanation": "* **Transitions**: Smoothly interpolate CSS property state changes over a duration when triggered by user interaction or class toggles.\n* **Keyframe Animations (** **@keyframes** **)**: Define multi-stage step sequences running continuously or on demand without user triggers.",
+          "code_example": "/* Transition */\n.action-button {\n  background-color: #2563eb;\n  transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1),\n              transform 150ms ease;\n}\n\n/* Keyframe Animation */\n@keyframes pulse-ring {\n  0%   { transform: scale(0.95); opacity: 0.8; }\n  50%  { transform: scale(1.05); opacity: 1.0; }\n  100% { transform: scale(0.95); opacity: 0.8; }\n}\n\n.live-indicator {\n  animation: pulse-ring 2s infinite ease-in-out;\n}"
+        },
+        {
+          "id": "4.8",
+          "title": "Filters, Backdrop Filters, and Blend Modes",
+          "explanation": "* `filter`: Applies pixel graphical adjustments (blur, grayscale, brightness, contrast) to elements.\n* `backdrop-filter`: Applies graphical filter effects to elements positioned behind a translucent layer.\n* `mix-blend-mode`: Controls how element colors blend with underlying graphics.",
+          "code_example": "/* Image Filter */\n.photo-grayscale {\n  filter: grayscale(100%) contrast(120%);\n}\n\n/* Glassmorphism Frosted Glass UI */\n.glass-panel {\n  background: rgba(255, 255, 255, 0.65);\n  backdrop-filter: blur(12px) saturate(180%);\n  border: 1px solid rgba(255, 255, 255, 0.3);\n}\n\n/* Blend Mode */\n.hero-title {\n  mix-blend-mode: multiply;\n}"
+        }
+      ]
+    },
+    {
+      "unit_number": 5,
+      "module_name": "5. Unit V: Scalable CSS Architecture and Mastery",
+      "topics": [
+        {
+          "id": "5.1",
+          "title": "CSS Custom Properties (Variables) & Dynamic Theming",
+          "explanation": "CSS variables (`--variable-name`) store reusable design tokens that inherit through the DOM tree and react dynamically to state changes or JavaScript updates.",
+          "code_example": ":root {\n  --color-primary: #2563eb;\n  --color-bg: #ffffff;\n  --color-text: #0f172a;\n  --radius-md: 8px;\n}\n\n/* Dark Theme Override */\n[data-theme=\"dark\"] {\n  --color-bg: #0f172a;\n  --color-text: #f8fafc;\n  --color-primary: #60a5fa;\n}\n\n.card {\n  background-color: var(--color-bg);\n  color: var(--color-text);\n  border-radius: var(--radius-md);\n  border: 1px solid var(--color-primary);\n}"
+        },
+        {
+          "id": "5.2",
+          "title": "Native CSS Nesting",
+          "explanation": "Modern CSS engines support nesting rules directly within parent selector blocks using the `&` nesting selector, matching Sass syntax without compilation tools.",
+          "code_example": ".nav-menu {\n  display: flex;\n  gap: 1rem;\n\n  & .nav-link {\n    color: #334155;\n    text-decoration: none;\n\n    &:hover {\n      color: #2563eb;\n    }\n  }\n\n  @media (max-width: 640px) {\n    flex-direction: column;\n  }\n}"
+        },
+        {
+          "id": "5.3",
+          "title": "Logical Properties",
+          "explanation": "Logical properties replace physical directional names (`left`, `right`, `top`, `bottom`) with writing-mode agnostic directions (`inline` for horizontal flow, `block` for vertical stack flow), facilitating multi-directional internationalization (LTR / RTL).",
+          "code_example": ".locale-card {\n  /* Physical equivalent: margin-left: auto; margin-right: auto; */\n  margin-inline: auto;\n\n  /* Physical equivalent: padding-top: 1rem; padding-bottom: 1rem; */\n  padding-block: 1rem;\n\n  /* Physical equivalent: border-left: 4px solid blue; */\n  border-inline-start: 4px solid #2563eb;\n}"
+        },
+        {
+          "id": "5.4",
+          "title": "Scalable Methodologies (BEM & Utility-First)",
+          "explanation": "* **BEM (Block Element Modifier)**: A strict naming pattern (`.block__element--modifier`) preventing global selector scope collisions.\n* **Utility-First**: Composes UI styling using single-purpose atomic helper classes (`.d-flex`, `.text-center`, `.mt-4`).",
+          "code_example": "/* BEM Architecture */\n.media-card {}                   /* Block */\n.media-card__image {}            /* Element */\n.media-card__title {}            /* Element */\n.media-card--featured {}         /* Modifier */"
+        },
+        {
+          "id": "5.5",
+          "title": "Preprocessors Overview (Sass/SCSS)",
+          "explanation": "CSS Preprocessors extend CSS capabilities with variables, nested rules, functions, and reusable `@mixin` snippets before compiling down to vanilla CSS.",
+          "code_example": "// SCSS Syntax Example\n@mixin flex-center {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n\n.modal-header {\n  @include flex-center;\n}"
+        },
+        {
+          "id": "5.6",
+          "title": "Baseline Resets: CSS Reset vs. Normalize",
+          "explanation": "* **CSS Reset (Eric Meyer Reset)**: Hard-unsets all default browser margins, padding, and font sizes to zero, creating a completely blank slate.\n* **Normalize.css**: Preserves useful browser default styles while fixing cross-browser rendering inconsistencies.",
+          "code_example": null
+        },
+        {
+          "id": "5.7",
+          "title": "Browser Compatibility & Feature Queries (`@supports`)",
+          "explanation": "Feature queries (`@supports`) allow conditional CSS rendering based on whether the browser engine supports specific property declarations.",
+          "code_example": "@supports (display: grid) {\n  .layout-container {\n    display: grid;\n    grid-template-columns: 1fr 3fr;\n  }\n}\n\n@supports not (display: grid) {\n  .layout-container {\n    float: left;\n    width: 100%;\n  }\n}"
+        },
+        {
+          "id": "5.8",
+          "title": "Rendering Performance & Critical Rendering Path",
+          "explanation": "Browsers process web pages through the **Critical Rendering Path (CRP)**: `HTML Parsing -> DOM Tree -> CSSOM Tree -> Render Tree -> Layout (Reflow) -> Paint -> Composite`.\n\n* **Reflow**: Recalculating geometry and layout positions (expensive; triggered by changes to `width`, `height`, `margin`, `display`).\n* **Repaint**: Redrawing visual pixels without changing geometry (triggered by changes to `color`, `background-color`, `visibility`).\n* **GPU Compositing**: Hardware-accelerating transform and opacity layer changes directly on the GPU without triggering reflow or repaint.",
+          "code_example": ".animated-modal {\n  /* Promote element to GPU layer for 60fps animations */\n  will-change: transform, opacity;\n  transform: translate3d(0, 0, 0);\n}"
+        },
+        {
+          "id": "5.9",
+          "title": "Layout Debugging in Browser DevTools",
+          "explanation": "1. **Box Model Inspection**: Auditing element margins (orange), padding (green), and content dimensions (blue) in the DevTools Elements panel.\n2. **Flexbox & Grid Overlays**: Toggling interactive grid line numbers, area names, and flex axis direction lines.\n3. **Computed Styles Tab**: Identifying which CSS selector won specificity calculations for any applied property.",
+          "code_example": null
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "module": "1. Unit I: CSS Fundamentals, Selectors, and the Cascade",
+      "topic_id": "1.1",
+      "topic": "Role of CSS & Evolution (CSS1 to Modern CSS Modules)",
+      "explanation": "CSS separates document structural markup (HTML) from visual presentation. This separation enables clean code maintainability, cross-device accessibility, cached stylesheet performance, and unified global design systems.\n\n* **CSS1 (1996)**: Established basic text styling, font properties, margins, and simple color models.\n* **CSS2 / CSS2.1 (1998–2011)**: Introduced absolute/relative positioning, media types, z-index stacking, and element display types.\n* **CSS3 & Modern CSS Modules (2011–Present)**: Replaced monolithic specification updates with independent, continuously evolving modules (e.g., Flexbox, Grid, Custom Properties, Cascade Layers, Container Queries).\n\nReal-World Application: Modifying a single central stylesheet instantly updates the color palette, typography, and grid layout across thousands of web pages in an enterprise web application without touching HTML markup.",
+      "code_example": "/* Modern Modular CSS declaration */\n.site-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding-block: 1rem;\n}"
+    },
+    {
+      "module": "1. Unit I: CSS Fundamentals, Selectors, and the Cascade",
+      "topic_id": "1.2",
+      "topic": "Stylesheet Integration Methods",
+      "explanation": "CSS integrates into web documents using three primary delivery mechanisms:\n\n1. **Inline Styles**: Applied directly to HTML elements via the `style` attribute. Useful for quick testing or dynamic JavaScript overrides, but violates separation of concerns.\n2. **Internal Stylesheets**: Embedded within a `\n\n  <link rel=\"stylesheet\" />\n\n```\n\nReal-World Application: External stylesheets enable web browsers to cache design assets locally across page navigations, reducing network traffic and page load times for users.",
+      "code_example": null
+    },
+    {
+      "module": "1. Unit I: CSS Fundamentals, Selectors, and the Cascade",
+      "topic_id": "1.3",
+      "topic": "CSS Syntax, Rulesets, and Declarations",
+      "explanation": "A CSS ruleset consists of a **selector** pointing to target HTML elements and a **declaration block** enclosed in curly braces. Each declaration contains a **property** and a **value** separated by a colon and terminated with a semicolon.",
+      "code_example": "/* Rule Syntax: Selector { Property: Value; } */\n.site-header {\n  background-color: #0f172a; /* Declaration 1 */\n  color: #f8fafc;            /* Declaration 2 */\n  padding: 1.5rem;           /* Declaration 3 */\n}"
+    },
+    {
+      "module": "1. Unit I: CSS Fundamentals, Selectors, and the Cascade",
+      "topic_id": "1.4",
+      "topic": "Basic Selectors",
+      "explanation": "Basic selectors target elements based on element tag names, class attributes, unique ID attributes, universal matching, or grouped rulesets.\n\nReal-World Application: Class selectors (`.btn-primary`, `.card`) form the foundation of modular component libraries like Bootstrap and Tailwind CSS.",
+      "code_example": "/* Element Selector: Targets all <h1> tags */\nh1 {\n  font-family: system-ui, sans-serif;\n}\n\n/* Class Selector: Reusable target applied via class=\"btn\" */\n.btn {\n  display: inline-block;\n  padding: 0.5rem 1rem;\n}\n\n/* ID Selector: High specificity target for a single element */\n#main-navigation {\n  position: sticky;\n  top: 0;\n}\n\n/* Universal Selector: Matches every DOM node */\n* {\n  box-sizing: border-box;\n}\n\n/* Grouping Selector: Applies identical styles to multiple targets */\nh1, h2, h3, .heading-title {\n  color: #1e293b;\n  line-height: 1.2;\n}"
+    },
+    {
+      "module": "1. Unit I: CSS Fundamentals, Selectors, and the Cascade",
+      "topic_id": "1.5",
+      "topic": "Combinators",
+      "explanation": "Combinators combine simple selectors to express structural relationships between elements in the DOM hierarchy:\n\n* **Descendant Combinator (space)**: Matches all descendants regardless of depth.\n* **Child Combinator (** **>** **)**: Matches direct children only.\n* **Adjacent Sibling Combinator (** **+** **)**: Matches an element immediately following a specific element.\n* **General Sibling Combinator (** **~** **)**: Matches all siblings following a specific element under the same parent.",
+      "code_example": "/* Descendant: Any <p> nested inside .article */\n.article p {\n  line-height: 1.6;\n}\n\n/* Child: Direct </p><li> children of .nav-list */\n.nav-list > li {\n  display: inline-block;\n}\n\n/* Adjacent Sibling: <p> directly after an </p><h2> */\nh2 + p {\n  margin-top: 0; /* Removes top gap on lead paragraph right after a heading */\n}\n\n/* General Sibling: Any <div> sharing a parent after an <h2> */\nh2 ~ div {\n  opacity: 0.9;\n}"
+    },
+    {
+      "module": "1. Unit I: CSS Fundamentals, Selectors, and the Cascade",
+      "topic_id": "1.6",
+      "topic": "Attribute Selectors",
+      "explanation": "Attribute selectors target HTML elements based on the presence, exact value, or pattern matching of their attributes.\n\nReal-World Application: Automatically appending file-type icons or external link indicators to `<a>` elements based on `href` attribute prefixes or extensions.",
+      "code_example": "/* Presence: Selects inputs with disabled attribute */\ninput[disabled] {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n/* Exact Match */\ninput[type=\"checkbox\"] {\n  accent-color: #2563eb;\n}\n\n/* Prefix Match (^=): Starts with \"https\" */\na[href^=\"https\"] {\n  padding-right: 18px;\n}\n\n/* Substring Match (*=): Contains \"download\" */\na[href*=\"download\"] {\n  font-weight: bold;\n}"
+    },
+    {
+      "module": "1. Unit I: CSS Fundamentals, Selectors, and the Cascade",
+      "topic_id": "1.7",
+      "topic": "Pseudo-Classes",
+      "explanation": "Pseudo-classes select elements based on interaction state, structural index, or logical conditions:\n\n* **:hover** **/** **:focus**: Triggered by user interaction.\n* **:nth-child(n)**: Selects elements based on their structural index.\n* **:not()**: Negation pseudo-class.\n* **:is()** **/** **:where()**: Simplifies multi-selector lists. `:is()` uses the specificity of its strongest selector, whereas `:where()` has zero specificity.\n* **:has()**: Relational parent selector matching elements based on their children.\n\nReal-World Application: The `:has()` selector allows pure CSS styling of parent card containers based on whether an image, badge, or error message is dynamically rendered inside it.",
+      "code_example": "/* Interaction State */\n.button:hover {\n  background-color: #1d4ed8;\n}\n\n.input-field:focus {\n  outline: 2px solid #2563eb;\n}\n\n/* Structural Index */\n.table-row:nth-child(even) {\n  background-color: #f8fafc;\n}\n\n/* Negation */\n.nav-item:not(:last-child) {\n  margin-right: 1rem;\n}\n\n/* Logical Grouping */\n:is(header, main, footer) p {\n  color: #334155;\n}\n\n:where(header, main, footer) p {\n  color: #334155; /* Zero specificity override target */\n}\n\n/* Parent Selector: Card containing an image */\n.card:has(img) {\n  display: grid;\n  grid-template-columns: 120px 1fr;\n}"
+    },
+    {
+      "module": "1. Unit I: CSS Fundamentals, Selectors, and the Cascade",
+      "topic_id": "1.8",
+      "topic": "Pseudo-Elements",
+      "explanation": "Pseudo-elements style specific parts of an element (`::first-line`, `::selection`) or insert decorative cosmetic content into the DOM tree (`::before`, `::after`).",
+      "code_example": "/* Injects decorative icon before alert text */\n.alert-box::before {\n  content: \"⚠️ \";\n  margin-right: 0.5rem;\n}\n\n/* Decorative title underline accent */\n.section-title::after {\n  content: \"\";\n  display: block;\n  width: 60px;\n  height: 4px;\n  background-color: #2563eb;\n  margin-top: 8px;\n}"
+    },
+    {
+      "module": "1. Unit I: CSS Fundamentals, Selectors, and the Cascade",
+      "topic_id": "1.9",
+      "topic": "Specificity, Inheritance, and the Cascade Algorithm",
+      "explanation": "The **Cascade** resolves conflicts when multiple rules target the same element. It calculates priority in order of:\n\n1. **Origin & Importance**: User agent, author styles, and `!important` flags.\n2. **Cascade Layers (** **@layer** **)**: Explicit priority layers override unlayered author styles.\n3. **Specificity**: A numeric weighting scale `(Inline, ID, Class/Attr/Pseudo-Class, Element)`.\n4. **Source Order**: The last declared rule wins if all prior criteria are equal.\n\nReference Table:\n| Selector Category                    | Specificity Vector | Example                           |\n| ------------------------------------ | ------------------ | --------------------------------- |\n| **Inline Style**                     | `1-0-0-0`          | `style=\"color: red;\"`             |\n| **ID Selector**                      | `0-1-0-0`          | `#header`                         |\n| **Class / Attribute / Pseudo-Class** | `0-0-1-0`          | `.btn`, `[type=\"text\"]`, `:hover` |\n| **Element / Pseudo-Element**         | `0-0-0-1`          | `h1`, `::before`                  |",
+      "code_example": "/* Specificity Vector: 0-1-2-1 (#header = 1 ID, .nav-item = 1 Class, :hover = 1 Pseudo-Class, a = 1 Element) */\n#header .nav-item a:hover {\n  color: #2563eb;\n}\n\n/* Cascade Layers (@layer) */\n@layer reset, base, components, utilities;\n\n@layer base {\n  button {\n    background: #e2e8f0;\n    color: #0f172a;\n  }\n}\n\n@layer components {\n  button {\n    background: #2563eb; /* Overrides base layer regardless of selector specificity */\n    color: #ffffff;\n  }\n}"
+    },
+    {
+      "module": "2. Unit II: Colors, Typography, Units, and the Box Model",
+      "topic_id": "2.1",
+      "topic": "Color Systems",
+      "explanation": "CSS supports legacy color spaces (Hex, RGB, HSL) and modern perceptually uniform color models (`oklch`). Traditional HSL can cause unpredictable visual brightness changes across different hues, whereas `oklch` guarantees uniform contrast and brightness perception.",
+      "code_example": ".color-hex   { color: #2563eb; }               /* 6-digit Hex */\n.color-rgba  { color: rgba(37, 99, 235, 0.8); } /* RGB + Alpha */\n.color-hsl   { color: hsl(221, 83%, 53%); }     /* Hue, Saturation, Lightness */\n\n/* Modern Perceptually Uniform Space: oklch(Lightness Chroma Hue / Alpha) */\n.color-oklch {\n  color: oklch(0.55 0.22 260 / 0.9);\n}"
+    },
+    {
+      "module": "2. Unit II: Colors, Typography, Units, and the Box Model",
+      "topic_id": "2.2",
+      "topic": "Backgrounds, Gradients, Borders, and Border Radius",
+      "explanation": "CSS background properties control background images, colors, and gradients (linear, radial, and conic). Borders add structural framing with customizable styles and corner radiuses.",
+      "code_example": ".hero-card {\n  /* Multilayered Linear Gradient & Background Image */\n  background-image: linear-gradient(135deg, rgba(37, 99, 235, 0.9), rgba(124, 58, 237, 0.9)),\n                    url('pattern.png');\n  background-size: cover;\n  background-position: center;\n\n  /* Radial Gradient */\n  background: radial-gradient(circle at center, #3b82f6, #1e3a8a);\n\n  /* Border Styling */\n  border: 2px solid #94a3b8;\n  border-radius: 12px;\n}"
+    },
+    {
+      "module": "2. Unit II: Colors, Typography, Units, and the Box Model",
+      "topic_id": "2.3",
+      "topic": "Typography Mechanics",
+      "explanation": "Typography rules dictate font families, sizes, weights, line heights, character spacing, text alignment, and line wrapping. Custom web fonts are loaded using `@font-face`.",
+      "code_example": "/* Custom Web Font Loading */\n@font-face {\n  font-family: 'InterCustom';\n  src: url('/fonts/Inter-Variable.woff2') format('woff2');\n  font-weight: 100 900;\n  font-display: swap;\n}\n\n.body-text {\n  font-family: 'InterCustom', system-ui, sans-serif;\n  font-size: 1rem;\n  font-weight: 400;\n  line-height: 1.5;        /* Unitless scaling relative to font-size */\n  letter-spacing: -0.01em; /* Tracking adjustment */\n  text-align: left;\n  text-wrap: pretty;       /* Prevents typographic widows on body text */\n}"
+    },
+    {
+      "module": "2. Unit II: Colors, Typography, Units, and the Box Model",
+      "topic_id": "2.4",
+      "topic": "CSS Units",
+      "explanation": "CSS units fall into absolute units (fixed physical measurements) and relative units (scaling relative to font sizes, viewports, or parent containers).\n\n| Category             | Unit        | Relative To                    | Production Use Case                               |\n| -------------------- | ----------- | ------------------------------ | ------------------------------------------------- |\n| **Absolute**         | `px`        | Screen pixels                  | Fine 1px borders, subtle box-shadow offsets       |\n| **Font Relative**    | `rem`       | Root (``) font-size      | Global padding, margins, layout containers        |\n| **Font Relative**    | `em`        | Parent element font-size       | Component-proportional icons and button padding   |\n| **Viewport**         | `vw` / `vh` | 1% of Viewport width / height  | Fullscreen hero layouts                           |\n| **Dynamic Viewport** | `dvh`       | 1% of dynamic mobile viewport  | Mobile web apps handling collapsible address bars |\n| **Character**        | `ch`        | Width of character '0' in font | Ergonomic text paragraph reader width limits      |\n\nReference Table:\n| Category             | Unit        | Relative To                    | Production Use Case                               |\n| -------------------- | ----------- | ------------------------------ | ------------------------------------------------- |\n| **Absolute**         | `px`        | Screen pixels                  | Fine 1px borders, subtle box-shadow offsets       |\n| **Font Relative**    | `rem`       | Root (``) font-size      | Global padding, margins, layout containers        |\n| **Font Relative**    | `em`        | Parent element font-size       | Component-proportional icons and button padding   |\n| **Viewport**         | `vw` / `vh` | 1% of Viewport width / height  | Fullscreen hero layouts                           |\n| **Dynamic Viewport** | `dvh`       | 1% of dynamic mobile viewport  | Mobile web apps handling collapsible address bars |\n| **Character**        | `ch`        | Width of character '0' in font | Ergonomic text paragraph reader width limits      |",
+      "code_example": ".reading-container {\n  max-width: 65ch; /* Optimal reading column width */\n  padding: 2rem;   /* Scales predictably when root font-size changes */\n}"
+    },
+    {
+      "module": "2. Unit II: Colors, Typography, Units, and the Box Model",
+      "topic_id": "2.5",
+      "topic": "The CSS Box Model & `box-sizing`",
+      "explanation": "Every element rendered on a page is framed by a rectangular box comprising four layers: **Content**, **Padding**, **Border**, and **Margin**. By default (`box-sizing: content-box`), padding and borders are added outside the specified width. Under `box-sizing: border-box`, padding and borders are absorbed inside the element's width, eliminating layout calculation errors.",
+      "code_example": "/* Modern CSS Box Model Reset */\n*, ::before, ::after {\n  box-sizing: border-box;\n}\n\n.box-demo {\n  width: 300px;\n  padding: 20px;\n  border: 5px solid #2563eb;\n  margin: 15px;\n}\n/* Total rendered element width remains exactly 300px with border-box. */"
+    },
+    {
+      "module": "2. Unit II: Colors, Typography, Units, and the Box Model",
+      "topic_id": "2.6",
+      "topic": "Margin Collapsing Mechanics",
+      "explanation": "Vertical margins of adjacent block elements in normal flow collapse into a single margin equal to the maximum of the individual margins. Margin collapsing occurs between adjacent siblings, or between parent and first/last child elements.",
+      "code_example": ".card-top {\n  margin-bottom: 30px;\n}\n.card-bottom {\n  margin-top: 20px;\n}\n/* The gap between .card-top and .card-bottom resolves to 30px, NOT 50px. */\n\n/* Prevention: Establish a new Block Formatting Context (BFC) */\n.parent-container {\n  display: flow-root;\n}"
+    },
+    {
+      "module": "2. Unit II: Colors, Typography, Units, and the Box Model",
+      "topic_id": "2.7",
+      "topic": "Overflow, Shadows, and Opacity",
+      "explanation": "* **overflow**: Controls content rendering when it exceeds its container (`visible`, `hidden`, `scroll`, `auto`).\n* **box-shadow** **/** **text-shadow**: Applies drop shadows to elements or text nodes.\n* **opacity**: Adjusts element transparency level from `0.0` (invisible) to `1.0` (fully opaque).",
+      "code_example": ".modal-window {\n  width: 400px;\n  max-height: 80vh;\n  overflow-y: auto; /* Adds scrollbar only when content exceeds container height */\n\n  /* Box Shadow: x-offset y-offset blur spread color */\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1),\n              0 8px 10px -6px rgba(0, 0, 0, 0.1);\n\n  /* Text Shadow */\n  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);\n\n  opacity: 0.95;\n}"
+    },
+    {
+      "module": "3. Unit III: Positioning and Modern Layout Systems",
+      "topic_id": "3.1",
+      "topic": "Normal Document Flow and `display` Property",
+      "explanation": "In normal document flow, block elements stack vertically taking 100% of available container width, while inline elements flow horizontally alongside text copy.\n\n* `display: block`: Takes full line width, accepts width/height/margins.\n* `display: inline`: Wraps with text, ignores width/height/vertical margins.\n* `display: inline-block`: Flows inline with text but accepts width/height/margins.\n* `display: none`: Removes element completely from layout flow and accessibility accessibility tree.",
+      "code_example": ".block-element {\n  display: block;\n  width: 100%;\n}\n\n.inline-element {\n  display: inline;\n}\n\n.badge {\n  display: inline-block;\n  padding: 4px 8px;\n}\n\n.hidden-panel {\n  display: none;\n}"
+    },
+    {
+      "module": "3. Unit III: Positioning and Modern Layout Systems",
+      "topic_id": "3.2",
+      "topic": "CSS Positioning Modes",
+      "explanation": "CSS positioning dictates element placement relative to normal flow or containing elements:\n\n* `static` (default): Placed according to normal document flow.\n* `relative`: Shifted relative to its normal flow position without affecting surrounding elements.\n* `absolute`: Removed from normal flow, positioned relative to its nearest positioned ancestor.\n* `fixed`: Removed from flow, positioned relative to the browser viewport.\n* `sticky`: Behaves like `relative` until a scroll threshold is met, then fixes to the viewport edge.",
+      "code_example": ".relative-box {\n  position: relative;\n  top: 10px;\n}\n\n/* Badge positioned relative to container */\n.badge-counter {\n  position: absolute;\n  top: -8px;\n  right: -8px;\n}\n\n/* Fixed Floating Action Button */\n.floating-btn {\n  position: fixed;\n  bottom: 24px;\n  right: 24px;\n}\n\n/* Sticky Table Header */\n.table-header {\n  position: sticky;\n  top: 0;\n  z-index: 10;\n}"
+    },
+    {
+      "module": "3. Unit III: Positioning and Modern Layout Systems",
+      "topic_id": "3.3",
+      "topic": "Stacking Context and `z-index`",
+      "explanation": "`z-index` controls render ordering along the Z-axis for positioned elements. Stacking contexts are formed by root elements, positioned elements with `z-index`, elements with `opacity < 1`, transforms, or `will-change`. Child elements cannot escape their parent's stacking context depth.",
+      "code_example": ".navbar {\n  position: relative;\n  z-index: 100; /* Stacks above page content */\n}\n\n.hero-banner {\n  position: relative;\n  z-index: 1;\n}"
+    },
+    {
+      "module": "3. Unit III: Positioning and Modern Layout Systems",
+      "topic_id": "3.4",
+      "topic": "Flexbox Architecture",
+      "explanation": "Flexible Box Layout (Flexbox) is a one-dimensional layout system designed for distributing space along a Main Axis or Cross Axis.\n\nReference Table:\n| Axis / Target | Property          | Function                                                                           |\n| ------------- | ----------------- | ---------------------------------------------------------------------------------- |\n| **Container** | `flex-direction`  | Establishes main axis (`row`, `column`, `row-reverse`, `column-reverse`)           |\n| **Container** | `justify-content` | Aligns items along Main Axis (`flex-start`, `flex-end`, `center`, `space-between`) |\n| **Container** | `align-items`     | Aligns items along Cross Axis (`stretch`, `center`, `flex-start`, `flex-end`)      |\n| **Container** | `flex-wrap`       | Controls multi-line wrapping (`nowrap`, `wrap`)                                    |\n| **Container** | `gap`             | Sets gap spacing between flex items                                                |\n| **Flex Item** | `flex-grow`       | Proportion of remaining free space element expands to fill                         |\n| **Flex Item** | `flex-shrink`     | Rate at which element shrinks when space overflows                                 |\n| **Flex Item** | `flex-basis`      | Initial main size before flex grow/shrink distribution                             |",
+      "code_example": ".flex-container {\n  display: flex;\n  flex-direction: row;\n  justify-content: space-between;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 1.5rem;\n}\n\n.flex-item-primary {\n  flex-grow: 1;\n  flex-shrink: 0;\n  flex-basis: 300px; /* Shorthand: flex: 1 0 300px; */\n}"
+    },
+    {
+      "module": "3. Unit III: Positioning and Modern Layout Systems",
+      "topic_id": "3.5",
+      "topic": "CSS Grid Architecture",
+      "explanation": "CSS Grid is a two-dimensional layout system managing columns and rows simultaneously. It supports explicit grid definitions (`grid-template-columns`), implicit grid expansion, flexible fractional units (`fr`), dynamic sizing (`minmax()`, `repeat()`), responsive auto-placement (`auto-fit`, `auto-fill`), grid template areas, and nested subgrids (`subgrid`).",
+      "code_example": "/* 12-Column Responsive Grid */\n.dashboard-grid {\n  display: grid;\n  grid-template-columns: repeat(12, 1fr);\n  gap: 20px;\n}\n\n/* Responsive Auto-Placement without Media Queries */\n.gallery-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));\n  gap: 16px;\n}\n\n/* Grid Template Areas Layout */\n.app-layout {\n  display: grid;\n  grid-template-areas:\n    \"header header\"\n    \"sidebar main\"\n    \"footer footer\";\n  grid-template-columns: 240px 1fr;\n  grid-template-rows: auto 1fr auto;\n}\n\n.app-sidebar { grid-area: sidebar; }\n.app-main    { grid-area: main; }"
+    },
+    {
+      "module": "3. Unit III: Positioning and Modern Layout Systems",
+      "topic_id": "3.6",
+      "topic": "Combining Flexbox and Grid in Production Layouts",
+      "explanation": "Production user interfaces combine CSS Grid for macro page structural scaffolding (headers, sidebars, main content grids) and Flexbox for micro element components (navbar items, button group alignment, metadata badges).",
+      "code_example": null
+    },
+    {
+      "module": "4. Unit IV: Responsive Web Design and Visual Polish",
+      "topic_id": "4.1",
+      "topic": "Mobile-First Workflow & Viewport Meta Tag",
+      "explanation": "Mobile-First design authors baseline CSS rules targeting small mobile viewports first, using progressive enhancement `@media` queries to add layout complexity for desktop screens.",
+      "code_example": ""
+    },
+    {
+      "module": "4. Unit IV: Responsive Web Design and Visual Polish",
+      "topic_id": "4.2",
+      "topic": "Media Queries",
+      "explanation": "Media queries apply CSS conditional blocks based on device characteristics including width, height, orientation, pixel density, user color theme preferences (`prefers-color-scheme`), and motion sensitivity (`prefers-reduced-motion`).",
+      "code_example": "/* Mobile Base Style */\n.page-container {\n  padding: 1rem;\n}\n\n/* Tablet / Desktop Progressive Enhancement */\n@media (min-width: 768px) {\n  .page-container {\n    padding: 2.5rem;\n  }\n}\n\n/* Dark Mode Preference Query */\n@media (prefers-color-scheme: dark) {\n  body {\n    background-color: #0f172a;\n    color: #f8fafc;\n  }\n}\n\n/* Accessibility Reduced Motion Query */\n@media (prefers-reduced-motion: reduce) {\n  *, ::before, ::after {\n    animation-duration: 0.01ms !important;\n    transition-duration: 0.01ms !important;\n  }\n}"
+    },
+    {
+      "module": "4. Unit IV: Responsive Web Design and Visual Polish",
+      "topic_id": "4.3",
+      "topic": "Container Queries (`@container`)",
+      "explanation": "Container queries apply styles to an element based on the pixel size of its direct parent container rather than the browser viewport width. This makes UI components self-contained and modular.",
+      "code_example": "/* Declare Container Context on Parent */\n.card-wrapper {\n  container-type: inline-size;\n  container-name: card-container;\n}\n\n/* Component rule triggers when wrapper width exceeds threshold */\n@container card-container (min-width: 400px) {\n  .user-card {\n    display: flex;\n    flex-direction: row;\n    align-items: center;\n  }\n}"
+    },
+    {
+      "module": "4. Unit IV: Responsive Web Design and Visual Polish",
+      "topic_id": "4.4",
+      "topic": "Fluid Sizing and Math Functions",
+      "explanation": "CSS math functions (`calc()`, `min()`, `max()`, `clamp()`) compute dynamic values inline:\n\n* `calc()`: Performs inline mathematical calculations across mixed units.\n* `clamp(MIN, VAL, MAX)`: Clamps a fluid value between a defined minimum lower bound and maximum upper bound.",
+      "code_example": ".responsive-heading {\n  width: calc(100% - 40px);\n  /* Fluid typography scaling smoothly between 1.5rem and 3.5rem */\n  font-size: clamp(1.5rem, 4vw + 1rem, 3.5rem);\n}"
+    },
+    {
+      "module": "4. Unit IV: Responsive Web Design and Visual Polish",
+      "topic_id": "4.5",
+      "topic": "Responsive Media Controls",
+      "explanation": "`object-fit` and `aspect-ratio` prevent layout shift (Cumulative Layout Shift) and control how images or videos scale within containing frames.",
+      "code_example": ".card-image {\n  width: 100%;\n  aspect-ratio: 16 / 9; /* Maintains fixed ratio avoiding layout shift */\n  object-fit: cover;    /* Crops image gracefully without stretching aspect ratio */\n  object-position: center;\n}"
+    },
+    {
+      "module": "4. Unit IV: Responsive Web Design and Visual Polish",
+      "topic_id": "4.6",
+      "topic": "2D and 3D Transforms",
+      "explanation": "CSS transforms modify element spatial geometry (translation, rotation, scaling, and skewing) without altering normal document layout flow.",
+      "code_example": ".card-interactive {\n  transition: transform 0.3s ease;\n}\n\n.card-interactive:hover {\n  /* 2D Elevation on hover */\n  transform: translateY(-6px) scale(1.02);\n}\n\n.card-flip-3d {\n  transform: perspective(600px) rotateY(180deg);\n  transform-style: preserve-3d;\n}"
+    },
+    {
+      "module": "4. Unit IV: Responsive Web Design and Visual Polish",
+      "topic_id": "4.7",
+      "topic": "CSS Transitions & Keyframe Animations",
+      "explanation": "* **Transitions**: Smoothly interpolate CSS property state changes over a duration when triggered by user interaction or class toggles.\n* **Keyframe Animations (** **@keyframes** **)**: Define multi-stage step sequences running continuously or on demand without user triggers.",
+      "code_example": "/* Transition */\n.action-button {\n  background-color: #2563eb;\n  transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1),\n              transform 150ms ease;\n}\n\n/* Keyframe Animation */\n@keyframes pulse-ring {\n  0%   { transform: scale(0.95); opacity: 0.8; }\n  50%  { transform: scale(1.05); opacity: 1.0; }\n  100% { transform: scale(0.95); opacity: 0.8; }\n}\n\n.live-indicator {\n  animation: pulse-ring 2s infinite ease-in-out;\n}"
+    },
+    {
+      "module": "4. Unit IV: Responsive Web Design and Visual Polish",
+      "topic_id": "4.8",
+      "topic": "Filters, Backdrop Filters, and Blend Modes",
+      "explanation": "* `filter`: Applies pixel graphical adjustments (blur, grayscale, brightness, contrast) to elements.\n* `backdrop-filter`: Applies graphical filter effects to elements positioned behind a translucent layer.\n* `mix-blend-mode`: Controls how element colors blend with underlying graphics.",
+      "code_example": "/* Image Filter */\n.photo-grayscale {\n  filter: grayscale(100%) contrast(120%);\n}\n\n/* Glassmorphism Frosted Glass UI */\n.glass-panel {\n  background: rgba(255, 255, 255, 0.65);\n  backdrop-filter: blur(12px) saturate(180%);\n  border: 1px solid rgba(255, 255, 255, 0.3);\n}\n\n/* Blend Mode */\n.hero-title {\n  mix-blend-mode: multiply;\n}"
+    },
+    {
+      "module": "5. Unit V: Scalable CSS Architecture and Mastery",
+      "topic_id": "5.1",
+      "topic": "CSS Custom Properties (Variables) & Dynamic Theming",
+      "explanation": "CSS variables (`--variable-name`) store reusable design tokens that inherit through the DOM tree and react dynamically to state changes or JavaScript updates.",
+      "code_example": ":root {\n  --color-primary: #2563eb;\n  --color-bg: #ffffff;\n  --color-text: #0f172a;\n  --radius-md: 8px;\n}\n\n/* Dark Theme Override */\n[data-theme=\"dark\"] {\n  --color-bg: #0f172a;\n  --color-text: #f8fafc;\n  --color-primary: #60a5fa;\n}\n\n.card {\n  background-color: var(--color-bg);\n  color: var(--color-text);\n  border-radius: var(--radius-md);\n  border: 1px solid var(--color-primary);\n}"
+    },
+    {
+      "module": "5. Unit V: Scalable CSS Architecture and Mastery",
+      "topic_id": "5.2",
+      "topic": "Native CSS Nesting",
+      "explanation": "Modern CSS engines support nesting rules directly within parent selector blocks using the `&` nesting selector, matching Sass syntax without compilation tools.",
+      "code_example": ".nav-menu {\n  display: flex;\n  gap: 1rem;\n\n  & .nav-link {\n    color: #334155;\n    text-decoration: none;\n\n    &:hover {\n      color: #2563eb;\n    }\n  }\n\n  @media (max-width: 640px) {\n    flex-direction: column;\n  }\n}"
+    },
+    {
+      "module": "5. Unit V: Scalable CSS Architecture and Mastery",
+      "topic_id": "5.3",
+      "topic": "Logical Properties",
+      "explanation": "Logical properties replace physical directional names (`left`, `right`, `top`, `bottom`) with writing-mode agnostic directions (`inline` for horizontal flow, `block` for vertical stack flow), facilitating multi-directional internationalization (LTR / RTL).",
+      "code_example": ".locale-card {\n  /* Physical equivalent: margin-left: auto; margin-right: auto; */\n  margin-inline: auto;\n\n  /* Physical equivalent: padding-top: 1rem; padding-bottom: 1rem; */\n  padding-block: 1rem;\n\n  /* Physical equivalent: border-left: 4px solid blue; */\n  border-inline-start: 4px solid #2563eb;\n}"
+    },
+    {
+      "module": "5. Unit V: Scalable CSS Architecture and Mastery",
+      "topic_id": "5.4",
+      "topic": "Scalable Methodologies (BEM & Utility-First)",
+      "explanation": "* **BEM (Block Element Modifier)**: A strict naming pattern (`.block__element--modifier`) preventing global selector scope collisions.\n* **Utility-First**: Composes UI styling using single-purpose atomic helper classes (`.d-flex`, `.text-center`, `.mt-4`).",
+      "code_example": "/* BEM Architecture */\n.media-card {}                   /* Block */\n.media-card__image {}            /* Element */\n.media-card__title {}            /* Element */\n.media-card--featured {}         /* Modifier */"
+    },
+    {
+      "module": "5. Unit V: Scalable CSS Architecture and Mastery",
+      "topic_id": "5.5",
+      "topic": "Preprocessors Overview (Sass/SCSS)",
+      "explanation": "CSS Preprocessors extend CSS capabilities with variables, nested rules, functions, and reusable `@mixin` snippets before compiling down to vanilla CSS.",
+      "code_example": "// SCSS Syntax Example\n@mixin flex-center {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n\n.modal-header {\n  @include flex-center;\n}"
+    },
+    {
+      "module": "5. Unit V: Scalable CSS Architecture and Mastery",
+      "topic_id": "5.6",
+      "topic": "Baseline Resets: CSS Reset vs. Normalize",
+      "explanation": "* **CSS Reset (Eric Meyer Reset)**: Hard-unsets all default browser margins, padding, and font sizes to zero, creating a completely blank slate.\n* **Normalize.css**: Preserves useful browser default styles while fixing cross-browser rendering inconsistencies.",
+      "code_example": null
+    },
+    {
+      "module": "5. Unit V: Scalable CSS Architecture and Mastery",
+      "topic_id": "5.7",
+      "topic": "Browser Compatibility & Feature Queries (`@supports`)",
+      "explanation": "Feature queries (`@supports`) allow conditional CSS rendering based on whether the browser engine supports specific property declarations.",
+      "code_example": "@supports (display: grid) {\n  .layout-container {\n    display: grid;\n    grid-template-columns: 1fr 3fr;\n  }\n}\n\n@supports not (display: grid) {\n  .layout-container {\n    float: left;\n    width: 100%;\n  }\n}"
+    },
+    {
+      "module": "5. Unit V: Scalable CSS Architecture and Mastery",
+      "topic_id": "5.8",
+      "topic": "Rendering Performance & Critical Rendering Path",
+      "explanation": "Browsers process web pages through the **Critical Rendering Path (CRP)**: `HTML Parsing -> DOM Tree -> CSSOM Tree -> Render Tree -> Layout (Reflow) -> Paint -> Composite`.\n\n* **Reflow**: Recalculating geometry and layout positions (expensive; triggered by changes to `width`, `height`, `margin`, `display`).\n* **Repaint**: Redrawing visual pixels without changing geometry (triggered by changes to `color`, `background-color`, `visibility`).\n* **GPU Compositing**: Hardware-accelerating transform and opacity layer changes directly on the GPU without triggering reflow or repaint.",
+      "code_example": ".animated-modal {\n  /* Promote element to GPU layer for 60fps animations */\n  will-change: transform, opacity;\n  transform: translate3d(0, 0, 0);\n}"
+    },
+    {
+      "module": "5. Unit V: Scalable CSS Architecture and Mastery",
+      "topic_id": "5.9",
+      "topic": "Layout Debugging in Browser DevTools",
+      "explanation": "1. **Box Model Inspection**: Auditing element margins (orange), padding (green), and content dimensions (blue) in the DevTools Elements panel.\n2. **Flexbox & Grid Overlays**: Toggling interactive grid line numbers, area names, and flex axis direction lines.\n3. **Computed Styles Tab**: Identifying which CSS selector won specificity calculations for any applied property.",
+      "code_example": null
+    }
+  ],
+  "explanation": "[1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Role of CSS & Evolution (CSS1 to Modern CSS Modules)]\nCSS separates document structural markup (HTML) from visual presentation. This separation enables clean code maintainability, cross-device accessibility, cached stylesheet performance, and unified global design systems.\n\n* **CSS1 (1996)**: Established basic text styling, font properties, margins, and simple color models.\n* **CSS2 / CSS2.1 (1998–2011)**: Introduced absolute/relative positioning, media types, z-index stacking, and element display types.\n* **CSS3 & Modern CSS Modules (2011–Present)**: Replaced monolithic specification updates with independent, continuously evolving modules (e.g., Flexbox, Grid, Custom Properties, Cascade Layers, Container Queries).\n\nReal-World Application: Modifying a single central stylesheet instantly updates the color palette, typography, and grid layout across thousands of web pages in an enterprise web application without touching HTML markup.\n\n---\n\n[1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Stylesheet Integration Methods]\nCSS integrates into web documents using three primary delivery mechanisms:\n\n1. **Inline Styles**: Applied directly to HTML elements via the `style` attribute. Useful for quick testing or dynamic JavaScript overrides, but violates separation of concerns.\n2. **Internal Stylesheets**: Embedded within a `\n\n  <link rel=\"stylesheet\" />\n\n```\n\nReal-World Application: External stylesheets enable web browsers to cache design assets locally across page navigations, reducing network traffic and page load times for users.\n\n---\n\n[1. Unit I: CSS Fundamentals, Selectors, and the Cascade - CSS Syntax, Rulesets, and Declarations]\nA CSS ruleset consists of a **selector** pointing to target HTML elements and a **declaration block** enclosed in curly braces. Each declaration contains a **property** and a **value** separated by a colon and terminated with a semicolon.\n\n---\n\n[1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Basic Selectors]\nBasic selectors target elements based on element tag names, class attributes, unique ID attributes, universal matching, or grouped rulesets.\n\nReal-World Application: Class selectors (`.btn-primary`, `.card`) form the foundation of modular component libraries like Bootstrap and Tailwind CSS.\n\n---\n\n[1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Combinators]\nCombinators combine simple selectors to express structural relationships between elements in the DOM hierarchy:\n\n* **Descendant Combinator (space)**: Matches all descendants regardless of depth.\n* **Child Combinator (** **>** **)**: Matches direct children only.\n* **Adjacent Sibling Combinator (** **+** **)**: Matches an element immediately following a specific element.\n* **General Sibling Combinator (** **~** **)**: Matches all siblings following a specific element under the same parent.\n\n---\n\n[1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Attribute Selectors]\nAttribute selectors target HTML elements based on the presence, exact value, or pattern matching of their attributes.\n\nReal-World Application: Automatically appending file-type icons or external link indicators to `<a>` elements based on `href` attribute prefixes or extensions.\n\n---\n\n[1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Pseudo-Classes]\nPseudo-classes select elements based on interaction state, structural index, or logical conditions:\n\n* **:hover** **/** **:focus**: Triggered by user interaction.\n* **:nth-child(n)**: Selects elements based on their structural index.\n* **:not()**: Negation pseudo-class.\n* **:is()** **/** **:where()**: Simplifies multi-selector lists. `:is()` uses the specificity of its strongest selector, whereas `:where()` has zero specificity.\n* **:has()**: Relational parent selector matching elements based on their children.\n\nReal-World Application: The `:has()` selector allows pure CSS styling of parent card containers based on whether an image, badge, or error message is dynamically rendered inside it.\n\n---\n\n[1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Pseudo-Elements]\nPseudo-elements style specific parts of an element (`::first-line`, `::selection`) or insert decorative cosmetic content into the DOM tree (`::before`, `::after`).\n\n---\n\n[1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Specificity, Inheritance, and the Cascade Algorithm]\nThe **Cascade** resolves conflicts when multiple rules target the same element. It calculates priority in order of:\n\n1. **Origin & Importance**: User agent, author styles, and `!important` flags.\n2. **Cascade Layers (** **@layer** **)**: Explicit priority layers override unlayered author styles.\n3. **Specificity**: A numeric weighting scale `(Inline, ID, Class/Attr/Pseudo-Class, Element)`.\n4. **Source Order**: The last declared rule wins if all prior criteria are equal.\n\nReference Table:\n| Selector Category                    | Specificity Vector | Example                           |\n| ------------------------------------ | ------------------ | --------------------------------- |\n| **Inline Style**                     | `1-0-0-0`          | `style=\"color: red;\"`             |\n| **ID Selector**                      | `0-1-0-0`          | `#header`                         |\n| **Class / Attribute / Pseudo-Class** | `0-0-1-0`          | `.btn`, `[type=\"text\"]`, `:hover` |\n| **Element / Pseudo-Element**         | `0-0-0-1`          | `h1`, `::before`                  |\n\n---\n\n[2. Unit II: Colors, Typography, Units, and the Box Model - Color Systems]\nCSS supports legacy color spaces (Hex, RGB, HSL) and modern perceptually uniform color models (`oklch`). Traditional HSL can cause unpredictable visual brightness changes across different hues, whereas `oklch` guarantees uniform contrast and brightness perception.\n\n---\n\n[2. Unit II: Colors, Typography, Units, and the Box Model - Backgrounds, Gradients, Borders, and Border Radius]\nCSS background properties control background images, colors, and gradients (linear, radial, and conic). Borders add structural framing with customizable styles and corner radiuses.\n\n---\n\n[2. Unit II: Colors, Typography, Units, and the Box Model - Typography Mechanics]\nTypography rules dictate font families, sizes, weights, line heights, character spacing, text alignment, and line wrapping. Custom web fonts are loaded using `@font-face`.\n\n---\n\n[2. Unit II: Colors, Typography, Units, and the Box Model - CSS Units]\nCSS units fall into absolute units (fixed physical measurements) and relative units (scaling relative to font sizes, viewports, or parent containers).\n\n| Category             | Unit        | Relative To                    | Production Use Case                               |\n| -------------------- | ----------- | ------------------------------ | ------------------------------------------------- |\n| **Absolute**         | `px`        | Screen pixels                  | Fine 1px borders, subtle box-shadow offsets       |\n| **Font Relative**    | `rem`       | Root (``) font-size      | Global padding, margins, layout containers        |\n| **Font Relative**    | `em`        | Parent element font-size       | Component-proportional icons and button padding   |\n| **Viewport**         | `vw` / `vh` | 1% of Viewport width / height  | Fullscreen hero layouts                           |\n| **Dynamic Viewport** | `dvh`       | 1% of dynamic mobile viewport  | Mobile web apps handling collapsible address bars |\n| **Character**        | `ch`        | Width of character '0' in font | Ergonomic text paragraph reader width limits      |\n\nReference Table:\n| Category             | Unit        | Relative To                    | Production Use Case                               |\n| -------------------- | ----------- | ------------------------------ | ------------------------------------------------- |\n| **Absolute**         | `px`        | Screen pixels                  | Fine 1px borders, subtle box-shadow offsets       |\n| **Font Relative**    | `rem`       | Root (``) font-size      | Global padding, margins, layout containers        |\n| **Font Relative**    | `em`        | Parent element font-size       | Component-proportional icons and button padding   |\n| **Viewport**         | `vw` / `vh` | 1% of Viewport width / height  | Fullscreen hero layouts                           |\n| **Dynamic Viewport** | `dvh`       | 1% of dynamic mobile viewport  | Mobile web apps handling collapsible address bars |\n| **Character**        | `ch`        | Width of character '0' in font | Ergonomic text paragraph reader width limits      |\n\n---\n\n[2. Unit II: Colors, Typography, Units, and the Box Model - The CSS Box Model & `box-sizing`]\nEvery element rendered on a page is framed by a rectangular box comprising four layers: **Content**, **Padding**, **Border**, and **Margin**. By default (`box-sizing: content-box`), padding and borders are added outside the specified width. Under `box-sizing: border-box`, padding and borders are absorbed inside the element's width, eliminating layout calculation errors.\n\n---\n\n[2. Unit II: Colors, Typography, Units, and the Box Model - Margin Collapsing Mechanics]\nVertical margins of adjacent block elements in normal flow collapse into a single margin equal to the maximum of the individual margins. Margin collapsing occurs between adjacent siblings, or between parent and first/last child elements.\n\n---\n\n[2. Unit II: Colors, Typography, Units, and the Box Model - Overflow, Shadows, and Opacity]\n* **overflow**: Controls content rendering when it exceeds its container (`visible`, `hidden`, `scroll`, `auto`).\n* **box-shadow** **/** **text-shadow**: Applies drop shadows to elements or text nodes.\n* **opacity**: Adjusts element transparency level from `0.0` (invisible) to `1.0` (fully opaque).\n\n---\n\n[3. Unit III: Positioning and Modern Layout Systems - Normal Document Flow and `display` Property]\nIn normal document flow, block elements stack vertically taking 100% of available container width, while inline elements flow horizontally alongside text copy.\n\n* `display: block`: Takes full line width, accepts width/height/margins.\n* `display: inline`: Wraps with text, ignores width/height/vertical margins.\n* `display: inline-block`: Flows inline with text but accepts width/height/margins.\n* `display: none`: Removes element completely from layout flow and accessibility accessibility tree.\n\n---\n\n[3. Unit III: Positioning and Modern Layout Systems - CSS Positioning Modes]\nCSS positioning dictates element placement relative to normal flow or containing elements:\n\n* `static` (default): Placed according to normal document flow.\n* `relative`: Shifted relative to its normal flow position without affecting surrounding elements.\n* `absolute`: Removed from normal flow, positioned relative to its nearest positioned ancestor.\n* `fixed`: Removed from flow, positioned relative to the browser viewport.\n* `sticky`: Behaves like `relative` until a scroll threshold is met, then fixes to the viewport edge.\n\n---\n\n[3. Unit III: Positioning and Modern Layout Systems - Stacking Context and `z-index`]\n`z-index` controls render ordering along the Z-axis for positioned elements. Stacking contexts are formed by root elements, positioned elements with `z-index`, elements with `opacity < 1`, transforms, or `will-change`. Child elements cannot escape their parent's stacking context depth.\n\n---\n\n[3. Unit III: Positioning and Modern Layout Systems - Flexbox Architecture]\nFlexible Box Layout (Flexbox) is a one-dimensional layout system designed for distributing space along a Main Axis or Cross Axis.\n\nReference Table:\n| Axis / Target | Property          | Function                                                                           |\n| ------------- | ----------------- | ---------------------------------------------------------------------------------- |\n| **Container** | `flex-direction`  | Establishes main axis (`row`, `column`, `row-reverse`, `column-reverse`)           |\n| **Container** | `justify-content` | Aligns items along Main Axis (`flex-start`, `flex-end`, `center`, `space-between`) |\n| **Container** | `align-items`     | Aligns items along Cross Axis (`stretch`, `center`, `flex-start`, `flex-end`)      |\n| **Container** | `flex-wrap`       | Controls multi-line wrapping (`nowrap`, `wrap`)                                    |\n| **Container** | `gap`             | Sets gap spacing between flex items                                                |\n| **Flex Item** | `flex-grow`       | Proportion of remaining free space element expands to fill                         |\n| **Flex Item** | `flex-shrink`     | Rate at which element shrinks when space overflows                                 |\n| **Flex Item** | `flex-basis`      | Initial main size before flex grow/shrink distribution                             |\n\n---\n\n[3. Unit III: Positioning and Modern Layout Systems - CSS Grid Architecture]\nCSS Grid is a two-dimensional layout system managing columns and rows simultaneously. It supports explicit grid definitions (`grid-template-columns`), implicit grid expansion, flexible fractional units (`fr`), dynamic sizing (`minmax()`, `repeat()`), responsive auto-placement (`auto-fit`, `auto-fill`), grid template areas, and nested subgrids (`subgrid`).\n\n---\n\n[3. Unit III: Positioning and Modern Layout Systems - Combining Flexbox and Grid in Production Layouts]\nProduction user interfaces combine CSS Grid for macro page structural scaffolding (headers, sidebars, main content grids) and Flexbox for micro element components (navbar items, button group alignment, metadata badges).\n\n---\n\n[4. Unit IV: Responsive Web Design and Visual Polish - Mobile-First Workflow & Viewport Meta Tag]\nMobile-First design authors baseline CSS rules targeting small mobile viewports first, using progressive enhancement `@media` queries to add layout complexity for desktop screens.\n\n---\n\n[4. Unit IV: Responsive Web Design and Visual Polish - Media Queries]\nMedia queries apply CSS conditional blocks based on device characteristics including width, height, orientation, pixel density, user color theme preferences (`prefers-color-scheme`), and motion sensitivity (`prefers-reduced-motion`).\n\n---\n\n[4. Unit IV: Responsive Web Design and Visual Polish - Container Queries (`@container`)]\nContainer queries apply styles to an element based on the pixel size of its direct parent container rather than the browser viewport width. This makes UI components self-contained and modular.\n\n---\n\n[4. Unit IV: Responsive Web Design and Visual Polish - Fluid Sizing and Math Functions]\nCSS math functions (`calc()`, `min()`, `max()`, `clamp()`) compute dynamic values inline:\n\n* `calc()`: Performs inline mathematical calculations across mixed units.\n* `clamp(MIN, VAL, MAX)`: Clamps a fluid value between a defined minimum lower bound and maximum upper bound.\n\n---\n\n[4. Unit IV: Responsive Web Design and Visual Polish - Responsive Media Controls]\n`object-fit` and `aspect-ratio` prevent layout shift (Cumulative Layout Shift) and control how images or videos scale within containing frames.\n\n---\n\n[4. Unit IV: Responsive Web Design and Visual Polish - 2D and 3D Transforms]\nCSS transforms modify element spatial geometry (translation, rotation, scaling, and skewing) without altering normal document layout flow.\n\n---\n\n[4. Unit IV: Responsive Web Design and Visual Polish - CSS Transitions & Keyframe Animations]\n* **Transitions**: Smoothly interpolate CSS property state changes over a duration when triggered by user interaction or class toggles.\n* **Keyframe Animations (** **@keyframes** **)**: Define multi-stage step sequences running continuously or on demand without user triggers.\n\n---\n\n[4. Unit IV: Responsive Web Design and Visual Polish - Filters, Backdrop Filters, and Blend Modes]\n* `filter`: Applies pixel graphical adjustments (blur, grayscale, brightness, contrast) to elements.\n* `backdrop-filter`: Applies graphical filter effects to elements positioned behind a translucent layer.\n* `mix-blend-mode`: Controls how element colors blend with underlying graphics.\n\n---\n\n[5. Unit V: Scalable CSS Architecture and Mastery - CSS Custom Properties (Variables) & Dynamic Theming]\nCSS variables (`--variable-name`) store reusable design tokens that inherit through the DOM tree and react dynamically to state changes or JavaScript updates.\n\n---\n\n[5. Unit V: Scalable CSS Architecture and Mastery - Native CSS Nesting]\nModern CSS engines support nesting rules directly within parent selector blocks using the `&` nesting selector, matching Sass syntax without compilation tools.\n\n---\n\n[5. Unit V: Scalable CSS Architecture and Mastery - Logical Properties]\nLogical properties replace physical directional names (`left`, `right`, `top`, `bottom`) with writing-mode agnostic directions (`inline` for horizontal flow, `block` for vertical stack flow), facilitating multi-directional internationalization (LTR / RTL).\n\n---\n\n[5. Unit V: Scalable CSS Architecture and Mastery - Scalable Methodologies (BEM & Utility-First)]\n* **BEM (Block Element Modifier)**: A strict naming pattern (`.block__element--modifier`) preventing global selector scope collisions.\n* **Utility-First**: Composes UI styling using single-purpose atomic helper classes (`.d-flex`, `.text-center`, `.mt-4`).\n\n---\n\n[5. Unit V: Scalable CSS Architecture and Mastery - Preprocessors Overview (Sass/SCSS)]\nCSS Preprocessors extend CSS capabilities with variables, nested rules, functions, and reusable `@mixin` snippets before compiling down to vanilla CSS.\n\n---\n\n[5. Unit V: Scalable CSS Architecture and Mastery - Baseline Resets: CSS Reset vs. Normalize]\n* **CSS Reset (Eric Meyer Reset)**: Hard-unsets all default browser margins, padding, and font sizes to zero, creating a completely blank slate.\n* **Normalize.css**: Preserves useful browser default styles while fixing cross-browser rendering inconsistencies.\n\n---\n\n[5. Unit V: Scalable CSS Architecture and Mastery - Browser Compatibility & Feature Queries (`@supports`)]\nFeature queries (`@supports`) allow conditional CSS rendering based on whether the browser engine supports specific property declarations.\n\n---\n\n[5. Unit V: Scalable CSS Architecture and Mastery - Rendering Performance & Critical Rendering Path]\nBrowsers process web pages through the **Critical Rendering Path (CRP)**: `HTML Parsing -> DOM Tree -> CSSOM Tree -> Render Tree -> Layout (Reflow) -> Paint -> Composite`.\n\n* **Reflow**: Recalculating geometry and layout positions (expensive; triggered by changes to `width`, `height`, `margin`, `display`).\n* **Repaint**: Redrawing visual pixels without changing geometry (triggered by changes to `color`, `background-color`, `visibility`).\n* **GPU Compositing**: Hardware-accelerating transform and opacity layer changes directly on the GPU without triggering reflow or repaint.\n\n---\n\n[5. Unit V: Scalable CSS Architecture and Mastery - Layout Debugging in Browser DevTools]\n1. **Box Model Inspection**: Auditing element margins (orange), padding (green), and content dimensions (blue) in the DevTools Elements panel.\n2. **Flexbox & Grid Overlays**: Toggling interactive grid line numbers, area names, and flex axis direction lines.\n3. **Computed Styles Tab**: Identifying which CSS selector won specificity calculations for any applied property.",
+  "code example": "/* 1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Role of CSS & Evolution (CSS1 to Modern CSS Modules) */\n/* Modern Modular CSS declaration */\n.site-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding-block: 1rem;\n}\n\n/* ========================================= */\n\n/* 1. Unit I: CSS Fundamentals, Selectors, and the Cascade - CSS Syntax, Rulesets, and Declarations */\n/* Rule Syntax: Selector { Property: Value; } */\n.site-header {\n  background-color: #0f172a; /* Declaration 1 */\n  color: #f8fafc;            /* Declaration 2 */\n  padding: 1.5rem;           /* Declaration 3 */\n}\n\n/* ========================================= */\n\n/* 1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Basic Selectors */\n/* Element Selector: Targets all <h1> tags */\nh1 {\n  font-family: system-ui, sans-serif;\n}\n\n/* Class Selector: Reusable target applied via class=\"btn\" */\n.btn {\n  display: inline-block;\n  padding: 0.5rem 1rem;\n}\n\n/* ID Selector: High specificity target for a single element */\n#main-navigation {\n  position: sticky;\n  top: 0;\n}\n\n/* Universal Selector: Matches every DOM node */\n* {\n  box-sizing: border-box;\n}\n\n/* Grouping Selector: Applies identical styles to multiple targets */\nh1, h2, h3, .heading-title {\n  color: #1e293b;\n  line-height: 1.2;\n}\n\n/* ========================================= */\n\n/* 1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Combinators */\n/* Descendant: Any <p> nested inside .article */\n.article p {\n  line-height: 1.6;\n}\n\n/* Child: Direct </p><li> children of .nav-list */\n.nav-list > li {\n  display: inline-block;\n}\n\n/* Adjacent Sibling: <p> directly after an </p><h2> */\nh2 + p {\n  margin-top: 0; /* Removes top gap on lead paragraph right after a heading */\n}\n\n/* General Sibling: Any <div> sharing a parent after an <h2> */\nh2 ~ div {\n  opacity: 0.9;\n}\n\n/* ========================================= */\n\n/* 1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Attribute Selectors */\n/* Presence: Selects inputs with disabled attribute */\ninput[disabled] {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n/* Exact Match */\ninput[type=\"checkbox\"] {\n  accent-color: #2563eb;\n}\n\n/* Prefix Match (^=): Starts with \"https\" */\na[href^=\"https\"] {\n  padding-right: 18px;\n}\n\n/* Substring Match (*=): Contains \"download\" */\na[href*=\"download\"] {\n  font-weight: bold;\n}\n\n/* ========================================= */\n\n/* 1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Pseudo-Classes */\n/* Interaction State */\n.button:hover {\n  background-color: #1d4ed8;\n}\n\n.input-field:focus {\n  outline: 2px solid #2563eb;\n}\n\n/* Structural Index */\n.table-row:nth-child(even) {\n  background-color: #f8fafc;\n}\n\n/* Negation */\n.nav-item:not(:last-child) {\n  margin-right: 1rem;\n}\n\n/* Logical Grouping */\n:is(header, main, footer) p {\n  color: #334155;\n}\n\n:where(header, main, footer) p {\n  color: #334155; /* Zero specificity override target */\n}\n\n/* Parent Selector: Card containing an image */\n.card:has(img) {\n  display: grid;\n  grid-template-columns: 120px 1fr;\n}\n\n/* ========================================= */\n\n/* 1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Pseudo-Elements */\n/* Injects decorative icon before alert text */\n.alert-box::before {\n  content: \"⚠️ \";\n  margin-right: 0.5rem;\n}\n\n/* Decorative title underline accent */\n.section-title::after {\n  content: \"\";\n  display: block;\n  width: 60px;\n  height: 4px;\n  background-color: #2563eb;\n  margin-top: 8px;\n}\n\n/* ========================================= */\n\n/* 1. Unit I: CSS Fundamentals, Selectors, and the Cascade - Specificity, Inheritance, and the Cascade Algorithm */\n/* Specificity Vector: 0-1-2-1 (#header = 1 ID, .nav-item = 1 Class, :hover = 1 Pseudo-Class, a = 1 Element) */\n#header .nav-item a:hover {\n  color: #2563eb;\n}\n\n/* Cascade Layers (@layer) */\n@layer reset, base, components, utilities;\n\n@layer base {\n  button {\n    background: #e2e8f0;\n    color: #0f172a;\n  }\n}\n\n@layer components {\n  button {\n    background: #2563eb; /* Overrides base layer regardless of selector specificity */\n    color: #ffffff;\n  }\n}\n\n/* ========================================= */\n\n/* 2. Unit II: Colors, Typography, Units, and the Box Model - Color Systems */\n.color-hex   { color: #2563eb; }               /* 6-digit Hex */\n.color-rgba  { color: rgba(37, 99, 235, 0.8); } /* RGB + Alpha */\n.color-hsl   { color: hsl(221, 83%, 53%); }     /* Hue, Saturation, Lightness */\n\n/* Modern Perceptually Uniform Space: oklch(Lightness Chroma Hue / Alpha) */\n.color-oklch {\n  color: oklch(0.55 0.22 260 / 0.9);\n}\n\n/* ========================================= */\n\n/* 2. Unit II: Colors, Typography, Units, and the Box Model - Backgrounds, Gradients, Borders, and Border Radius */\n.hero-card {\n  /* Multilayered Linear Gradient & Background Image */\n  background-image: linear-gradient(135deg, rgba(37, 99, 235, 0.9), rgba(124, 58, 237, 0.9)),\n                    url('pattern.png');\n  background-size: cover;\n  background-position: center;\n\n  /* Radial Gradient */\n  background: radial-gradient(circle at center, #3b82f6, #1e3a8a);\n\n  /* Border Styling */\n  border: 2px solid #94a3b8;\n  border-radius: 12px;\n}\n\n/* ========================================= */\n\n/* 2. Unit II: Colors, Typography, Units, and the Box Model - Typography Mechanics */\n/* Custom Web Font Loading */\n@font-face {\n  font-family: 'InterCustom';\n  src: url('/fonts/Inter-Variable.woff2') format('woff2');\n  font-weight: 100 900;\n  font-display: swap;\n}\n\n.body-text {\n  font-family: 'InterCustom', system-ui, sans-serif;\n  font-size: 1rem;\n  font-weight: 400;\n  line-height: 1.5;        /* Unitless scaling relative to font-size */\n  letter-spacing: -0.01em; /* Tracking adjustment */\n  text-align: left;\n  text-wrap: pretty;       /* Prevents typographic widows on body text */\n}\n\n/* ========================================= */\n\n/* 2. Unit II: Colors, Typography, Units, and the Box Model - CSS Units */\n.reading-container {\n  max-width: 65ch; /* Optimal reading column width */\n  padding: 2rem;   /* Scales predictably when root font-size changes */\n}\n\n/* ========================================= */\n\n/* 2. Unit II: Colors, Typography, Units, and the Box Model - The CSS Box Model & `box-sizing` */\n/* Modern CSS Box Model Reset */\n*, ::before, ::after {\n  box-sizing: border-box;\n}\n\n.box-demo {\n  width: 300px;\n  padding: 20px;\n  border: 5px solid #2563eb;\n  margin: 15px;\n}\n/* Total rendered element width remains exactly 300px with border-box. */\n\n/* ========================================= */\n\n/* 2. Unit II: Colors, Typography, Units, and the Box Model - Margin Collapsing Mechanics */\n.card-top {\n  margin-bottom: 30px;\n}\n.card-bottom {\n  margin-top: 20px;\n}\n/* The gap between .card-top and .card-bottom resolves to 30px, NOT 50px. */\n\n/* Prevention: Establish a new Block Formatting Context (BFC) */\n.parent-container {\n  display: flow-root;\n}\n\n/* ========================================= */\n\n/* 2. Unit II: Colors, Typography, Units, and the Box Model - Overflow, Shadows, and Opacity */\n.modal-window {\n  width: 400px;\n  max-height: 80vh;\n  overflow-y: auto; /* Adds scrollbar only when content exceeds container height */\n\n  /* Box Shadow: x-offset y-offset blur spread color */\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1),\n              0 8px 10px -6px rgba(0, 0, 0, 0.1);\n\n  /* Text Shadow */\n  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);\n\n  opacity: 0.95;\n}\n\n/* ========================================= */\n\n/* 3. Unit III: Positioning and Modern Layout Systems - Normal Document Flow and `display` Property */\n.block-element {\n  display: block;\n  width: 100%;\n}\n\n.inline-element {\n  display: inline;\n}\n\n.badge {\n  display: inline-block;\n  padding: 4px 8px;\n}\n\n.hidden-panel {\n  display: none;\n}\n\n/* ========================================= */\n\n/* 3. Unit III: Positioning and Modern Layout Systems - CSS Positioning Modes */\n.relative-box {\n  position: relative;\n  top: 10px;\n}\n\n/* Badge positioned relative to container */\n.badge-counter {\n  position: absolute;\n  top: -8px;\n  right: -8px;\n}\n\n/* Fixed Floating Action Button */\n.floating-btn {\n  position: fixed;\n  bottom: 24px;\n  right: 24px;\n}\n\n/* Sticky Table Header */\n.table-header {\n  position: sticky;\n  top: 0;\n  z-index: 10;\n}\n\n/* ========================================= */\n\n/* 3. Unit III: Positioning and Modern Layout Systems - Stacking Context and `z-index` */\n.navbar {\n  position: relative;\n  z-index: 100; /* Stacks above page content */\n}\n\n.hero-banner {\n  position: relative;\n  z-index: 1;\n}\n\n/* ========================================= */\n\n/* 3. Unit III: Positioning and Modern Layout Systems - Flexbox Architecture */\n.flex-container {\n  display: flex;\n  flex-direction: row;\n  justify-content: space-between;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 1.5rem;\n}\n\n.flex-item-primary {\n  flex-grow: 1;\n  flex-shrink: 0;\n  flex-basis: 300px; /* Shorthand: flex: 1 0 300px; */\n}\n\n/* ========================================= */\n\n/* 3. Unit III: Positioning and Modern Layout Systems - CSS Grid Architecture */\n/* 12-Column Responsive Grid */\n.dashboard-grid {\n  display: grid;\n  grid-template-columns: repeat(12, 1fr);\n  gap: 20px;\n}\n\n/* Responsive Auto-Placement without Media Queries */\n.gallery-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));\n  gap: 16px;\n}\n\n/* Grid Template Areas Layout */\n.app-layout {\n  display: grid;\n  grid-template-areas:\n    \"header header\"\n    \"sidebar main\"\n    \"footer footer\";\n  grid-template-columns: 240px 1fr;\n  grid-template-rows: auto 1fr auto;\n}\n\n.app-sidebar { grid-area: sidebar; }\n.app-main    { grid-area: main; }\n\n/* ========================================= */\n\n/* 4. Unit IV: Responsive Web Design and Visual Polish - Media Queries */\n/* Mobile Base Style */\n.page-container {\n  padding: 1rem;\n}\n\n/* Tablet / Desktop Progressive Enhancement */\n@media (min-width: 768px) {\n  .page-container {\n    padding: 2.5rem;\n  }\n}\n\n/* Dark Mode Preference Query */\n@media (prefers-color-scheme: dark) {\n  body {\n    background-color: #0f172a;\n    color: #f8fafc;\n  }\n}\n\n/* Accessibility Reduced Motion Query */\n@media (prefers-reduced-motion: reduce) {\n  *, ::before, ::after {\n    animation-duration: 0.01ms !important;\n    transition-duration: 0.01ms !important;\n  }\n}\n\n/* ========================================= */\n\n/* 4. Unit IV: Responsive Web Design and Visual Polish - Container Queries (`@container`) */\n/* Declare Container Context on Parent */\n.card-wrapper {\n  container-type: inline-size;\n  container-name: card-container;\n}\n\n/* Component rule triggers when wrapper width exceeds threshold */\n@container card-container (min-width: 400px) {\n  .user-card {\n    display: flex;\n    flex-direction: row;\n    align-items: center;\n  }\n}\n\n/* ========================================= */\n\n/* 4. Unit IV: Responsive Web Design and Visual Polish - Fluid Sizing and Math Functions */\n.responsive-heading {\n  width: calc(100% - 40px);\n  /* Fluid typography scaling smoothly between 1.5rem and 3.5rem */\n  font-size: clamp(1.5rem, 4vw + 1rem, 3.5rem);\n}\n\n/* ========================================= */\n\n/* 4. Unit IV: Responsive Web Design and Visual Polish - Responsive Media Controls */\n.card-image {\n  width: 100%;\n  aspect-ratio: 16 / 9; /* Maintains fixed ratio avoiding layout shift */\n  object-fit: cover;    /* Crops image gracefully without stretching aspect ratio */\n  object-position: center;\n}\n\n/* ========================================= */\n\n/* 4. Unit IV: Responsive Web Design and Visual Polish - 2D and 3D Transforms */\n.card-interactive {\n  transition: transform 0.3s ease;\n}\n\n.card-interactive:hover {\n  /* 2D Elevation on hover */\n  transform: translateY(-6px) scale(1.02);\n}\n\n.card-flip-3d {\n  transform: perspective(600px) rotateY(180deg);\n  transform-style: preserve-3d;\n}\n\n/* ========================================= */\n\n/* 4. Unit IV: Responsive Web Design and Visual Polish - CSS Transitions & Keyframe Animations */\n/* Transition */\n.action-button {\n  background-color: #2563eb;\n  transition: background-color 200ms cubic-bezier(0.4, 0, 0.2, 1),\n              transform 150ms ease;\n}\n\n/* Keyframe Animation */\n@keyframes pulse-ring {\n  0%   { transform: scale(0.95); opacity: 0.8; }\n  50%  { transform: scale(1.05); opacity: 1.0; }\n  100% { transform: scale(0.95); opacity: 0.8; }\n}\n\n.live-indicator {\n  animation: pulse-ring 2s infinite ease-in-out;\n}\n\n/* ========================================= */\n\n/* 4. Unit IV: Responsive Web Design and Visual Polish - Filters, Backdrop Filters, and Blend Modes */\n/* Image Filter */\n.photo-grayscale {\n  filter: grayscale(100%) contrast(120%);\n}\n\n/* Glassmorphism Frosted Glass UI */\n.glass-panel {\n  background: rgba(255, 255, 255, 0.65);\n  backdrop-filter: blur(12px) saturate(180%);\n  border: 1px solid rgba(255, 255, 255, 0.3);\n}\n\n/* Blend Mode */\n.hero-title {\n  mix-blend-mode: multiply;\n}\n\n/* ========================================= */\n\n/* 5. Unit V: Scalable CSS Architecture and Mastery - CSS Custom Properties (Variables) & Dynamic Theming */\n:root {\n  --color-primary: #2563eb;\n  --color-bg: #ffffff;\n  --color-text: #0f172a;\n  --radius-md: 8px;\n}\n\n/* Dark Theme Override */\n[data-theme=\"dark\"] {\n  --color-bg: #0f172a;\n  --color-text: #f8fafc;\n  --color-primary: #60a5fa;\n}\n\n.card {\n  background-color: var(--color-bg);\n  color: var(--color-text);\n  border-radius: var(--radius-md);\n  border: 1px solid var(--color-primary);\n}\n\n/* ========================================= */\n\n/* 5. Unit V: Scalable CSS Architecture and Mastery - Native CSS Nesting */\n.nav-menu {\n  display: flex;\n  gap: 1rem;\n\n  & .nav-link {\n    color: #334155;\n    text-decoration: none;\n\n    &:hover {\n      color: #2563eb;\n    }\n  }\n\n  @media (max-width: 640px) {\n    flex-direction: column;\n  }\n}\n\n/* ========================================= */\n\n/* 5. Unit V: Scalable CSS Architecture and Mastery - Logical Properties */\n.locale-card {\n  /* Physical equivalent: margin-left: auto; margin-right: auto; */\n  margin-inline: auto;\n\n  /* Physical equivalent: padding-top: 1rem; padding-bottom: 1rem; */\n  padding-block: 1rem;\n\n  /* Physical equivalent: border-left: 4px solid blue; */\n  border-inline-start: 4px solid #2563eb;\n}\n\n/* ========================================= */\n\n/* 5. Unit V: Scalable CSS Architecture and Mastery - Scalable Methodologies (BEM & Utility-First) */\n/* BEM Architecture */\n.media-card {}                   /* Block */\n.media-card__image {}            /* Element */\n.media-card__title {}            /* Element */\n.media-card--featured {}         /* Modifier */\n\n/* ========================================= */\n\n/* 5. Unit V: Scalable CSS Architecture and Mastery - Preprocessors Overview (Sass/SCSS) */\n// SCSS Syntax Example\n@mixin flex-center {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n\n.modal-header {\n  @include flex-center;\n}\n\n/* ========================================= */\n\n/* 5. Unit V: Scalable CSS Architecture and Mastery - Browser Compatibility & Feature Queries (`@supports`) */\n@supports (display: grid) {\n  .layout-container {\n    display: grid;\n    grid-template-columns: 1fr 3fr;\n  }\n}\n\n@supports not (display: grid) {\n  .layout-container {\n    float: left;\n    width: 100%;\n  }\n}\n\n/* ========================================= */\n\n/* 5. Unit V: Scalable CSS Architecture and Mastery - Rendering Performance & Critical Rendering Path */\n.animated-modal {\n  /* Promote element to GPU layer for 60fps animations */\n  will-change: transform, opacity;\n  transform: translate3d(0, 0, 0);\n}"
+}

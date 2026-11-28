@@ -1,0 +1,682 @@
+{
+  "title": "Comprehensive C Programming Course Notes & Reference Guide",
+  "description": "This document provides detailed study notes for the complete C programming syllabus, structured by units and modules. Each subtopic includes an in-depth explanation of concepts, rules, and underlying mechanics, accompanied by easy-to-understand code examples in C.",
+  "units": [
+    {
+      "unit_number": "I",
+      "unit_title": "Problem Solving and Introduction to C",
+      "topics": [
+        {
+          "topic_number": 1,
+          "title": "Language Development",
+          "explanation": "C was developed between 1969 and 1973 by Dennis Ritchie at AT&T Bell Laboratories. It evolved from earlier languages, primarily BCPL (Basic Combined Programming Language), created by Martin Richards and B created by Ken Thompson. C was designed specifically to rewrite the UNIX operating system, combining the low-level memory control of assembly language with the readability and portability of high-level languages.",
+          "code_example": "#include <stdio.h> // Modern C entry point structure\n\nint main(void) {\n    printf(\"C Language was developed by Dennis Ritchie at Bell Labs.\\n\");\n    return 0;\n}"
+        },
+        {
+          "topic_number": 2,
+          "title": "Structured Programming",
+          "explanation": "Structured programming is a software development paradigm that enforces logical structure, readability, and modularity using block structures, subroutines, and control flows (loops, conditionals) rather than unconditional jumps (goto). It breaks complex problems into smaller, manageable functions.",
+          "code_example": "#include <stdio.h>\n\n// Modular function definitions representing structured design\nvoid printHeader(void) {\n    printf(\"=== Structured Programming Example ===\\n\");\n}\n\nint calculateSum(int a, int b) {\n    return a + b;\n}\n\nint main(void) {\n    printHeader();\n    int result = calculateSum(10, 20);\n    printf(\"Sum: %d\\n\", result);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 3,
+          "title": "Problem Solving Methodology",
+          "explanation": "Problem-solving in computer programming involves a systematic 5-step methodology:",
+          "points": [
+            "1. Problem Definition: Clearly understanding requirements and constraints.",
+            "2. Analysis: Identifying inputs, required outputs, and processing logic.",
+            "3. Algorithm & Flowchart Design: Designing step-by-step logic.",
+            "4. Coding: Translating algorithm logic into C source code.",
+            "5. Testing & Debugging: Verifying program correctness against test cases."
+          ],
+          "code_example": "#include <stdio.h>\n\n// Problem: Calculate area of a rectangle\n// Inputs: length, width | Processing: area = length * width | Output: area\nint main(void) {\n    double length = 5.5, width = 4.0;\n    double area = length * width; // Core calculation step\n    printf(\"Rectangle Area: %.2f\\n\", area);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 4,
+          "title": "Algorithms",
+          "explanation": "An algorithm is a finite sequence of well-defined, unambiguous instructions designed to solve a specific task. Properties of an Algorithm:",
+          "points": [
+            "Finiteness: Terminates after a finite number of steps.",
+            "Definiteness: Each step is clear and unambiguous.",
+            "Input: Accepts zero or more inputs.",
+            "Output: Produces at least one output.",
+            "Effectiveness: Operations are basic enough to be carried out accurately."
+          ],
+          "code_example": "#include <stdio.h>\n\n// Algorithm: Find the maximum of two numbers\nint main(void) {\n    int num1 = 45, num2 = 72;\n    int max;\n    \n    if (num1 > num2) {\n        max = num1;\n    } else {\n        max = num2;\n    }\n    \n    printf(\"Maximum: %d\\n\", max);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 5,
+          "title": "List of C Standards",
+          "explanation": "Over time, C has been standardised to ensure cross-platform compatibility:",
+          "points": [
+            "K&R C (1978): Original informal standard described by Kernighan and Ritchie.",
+            "ANSI C / C89 / C90: First formal standardisation by ANSI (1989) and ISO (1990). Introduced function prototypes and void.",
+            "C99 (ISO/IEC 9899:1999): Added inline functions, long long int, complex numbers, variable-length arrays (VLAs), and single-line comments (//).",
+            "C11 (ISO/IEC 9899:2011): Introduced multithreading (<threads.h>), static assertions (_Static_assert), and anonymous structures.",
+            "C17 (ISO/IEC 9899:2018): Bug-fix revision for C11 without new features.",
+            "C23: Modern standards update featuring improved type inference and attributes."
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    // Single-line comment introduced in C99 standard\n    long long int largeNumber = 9000000000LL; // C99 long long type\n    printf(\"C Standard feature demo: %lld\\n\", largeNumber);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 6,
+          "title": "Introduction to C & C Character Set",
+          "explanation": "The source code is composed of characters from the C Character Set, divided into:",
+          "points": [
+            "Letters: Uppercase A-Z, lowercase a-z",
+            "Digits: 0-9",
+            "Special Characters: , . : ; ? ' \" ! | / \\ ~ ^ _ ( ) [ ] { } + - * = < > % & #",
+            "White Spaces: Space, Horizontal Tab (\\t), Vertical Tab, Newline (\\n), Form Feed"
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    char symbol = '#'; // Special character\n    char digit = '7';  // Digit character\n    printf(\"Symbol: %c, Digit: %c\\n\", symbol, digit);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 7,
+          "title": "Identifiers and Keywords",
+          "explanation": "Rules and definitions for naming elements and reserved compiler words:",
+          "points": [
+            "Identifiers: User-defined names given to variables, functions, arrays, and structures. Must start with a letter or underscore (_), followed by letters, digits, or underscores. Case-sensitive (total vs Total).",
+            "Keywords: Reserved words with fixed meanings to the compiler. ANSI C defines 32 standard keywords (e.g., int, return, if, else, while, struct, and const)."
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int valid_identifier_1 = 100; // Legal identifier\n    const int max_limit = 500;   // 'const' and 'int' are keywords\n    \n    printf(\"Identifier value: %d, Limit: %d\\n\", valid_identifier_1, max_limit);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 8,
+          "title": "Variables and Constants",
+          "explanation": "Storage mechanisms for mutable and immutable data:",
+          "points": [
+            "Variables: Named locations in memory used to store values that can change during execution. Must be declared with a data type before use.",
+            "Constants: Fixed values that cannot be modified by the program during execution. Created using the const keyword or #define preprocessor directives."
+          ],
+          "code_example": "#include <stdio.h>\n\n#define PI 3.14159 // Macro constant\n\nint main(void) {\n    int count = 5; // Variable (can be changed)\n    const int daysInWeek = 7; // Constant variable\n    \n    count = count + 1; // Modifying variable\n    \n    printf(\"Count: %d, Days: %d, PI: %.5f\\n\", count, daysInWeek, PI);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 9,
+          "title": "Data Types",
+          "explanation": "C supports primary (basic), derived, and user-defined data types.",
+          "table": [
+            {
+              "Type Category": "Character",
+              "Keyword": "char",
+              "Size (Typical 64-bit)": "1 Byte",
+              "Format Specifier": "%c",
+              "Range / Value": "-128 to 127 or ASCII"
+            },
+            {
+              "Type Category": "Integer",
+              "Keyword": "int",
+              "Size (Typical 64-bit)": "4 Bytes",
+              "Format Specifier": "%d or %i",
+              "Range / Value": "-2,147,483,648 to 2,147,483,647"
+            },
+            {
+              "Type Category": "Short Integer",
+              "Keyword": "short",
+              "Size (Typical 64-bit)": "2 Bytes",
+              "Format Specifier": "%hd",
+              "Range / Value": "-32,768 to 32,767"
+            },
+            {
+              "Type Category": "Long Integer",
+              "Keyword": "long",
+              "Size (Typical 64-bit)": "8 Bytes",
+              "Format Specifier": "%ld",
+              "Range / Value": "Large integer range"
+            },
+            {
+              "Type Category": "Unsigned Int",
+              "Keyword": "unsigned int",
+              "Size (Typical 64-bit)": "4 Bytes",
+              "Format Specifier": "%u",
+              "Range / Value": "0 to 4,294,967,295"
+            },
+            {
+              "Type Category": "Single Float",
+              "Keyword": "float",
+              "Size (Typical 64-bit)": "4 Bytes",
+              "Format Specifier": "%f",
+              "Range / Value": "6 decimal places of accuracy"
+            },
+            {
+              "Type Category": "Double Float",
+              "Keyword": "double",
+              "Size (Typical 64-bit)": "8 Bytes",
+              "Format Specifier": "%lf",
+              "Range / Value": "15 decimal places of accuracy"
+            }
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    char letter = 'A';\n    int age = 21;\n    float gpa = 3.85f;\n    double preciseValue = 3.141592653589793;\n    \n    printf(\"char: %c, int: %d, float: %.2f, double: %.10lf\\n\", \n           letter, age, gpa, preciseValue);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 10,
+          "title": "Expressions and Statements",
+          "explanation": "Building blocks of program logic and execution flow:",
+          "points": [
+            "Expressions: A combination of operators, constants, and variables that evaluates to a single value (e.g., a + b * 5).",
+            "Statements: Instructions executed sequentially. A statement ends with a semicolon. Types include expression statements, compound statements ({ ... }), and control statements."
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int x = 10, y = 20;\n    int expressionResult;\n    \n    expressionResult = (x * 2) + (y / 4); // Expression evaluation\n    \n    // Compound statement block\n    {\n        printf(\"Inside compound statement.\\n\");\n        printf(\"Expression Result: %d\\n\", expressionResult);\n    }\n    \n    return 0;\n}"
+        },
+        {
+          "topic_number": 11,
+          "title": "Compilation and Execution of C Programs",
+          "explanation": "The translation of C code into an executable file follows a 4-stage build pipeline:",
+          "points": [
+            "1. Preprocessing: Processes directives starting with # (#include, #define), expands macros, and strips comments. Output: .i file.",
+            "2. Compilation: Translates preprocessed source code into assembly instructions. Output: .s file.",
+            "3. Assembly: Converts assembly code into machine-level object code. Output: .o or .obj file.",
+            "4. Linking: Combines object code with C standard library object files to produce the final executable (.exe or a.out)."
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Compilation Process: Preprocess -> Compile -> Assemble -> Link -> Execute\\n\");\n    return 0;\n}"
+        }
+      ]
+    },
+    {
+      "unit_number": "II",
+      "unit_title": "Operators, Input/Output and Decision Making",
+      "topics": [
+        {
+          "topic_number": 1,
+          "title": "Arithmetic Operators",
+          "explanation": "Arithmetic operators perform numerical computations on numeric operands.",
+          "table": [
+            {
+              "Operator": "+",
+              "Operation": "Addition",
+              "Example (a = 10, b = 3)": "a + b",
+              "Result": "13"
+            },
+            {
+              "Operator": "-",
+              "Operation": "Subtraction",
+              "Example (a = 10, b = 3)": "a - b",
+              "Result": "7"
+            },
+            {
+              "Operator": "*",
+              "Operation": "Multiplication",
+              "Example (a = 10, b = 3)": "a * b",
+              "Result": "30"
+            },
+            {
+              "Operator": "/",
+              "Operation": "Division",
+              "Example (a = 10, b = 3)": "a / b (Integer division)",
+              "Result": "3"
+            },
+            {
+              "Operator": "%",
+              "Operation": "Modulus (Remainder)",
+              "Example (a = 10, b = 3)": "a % b",
+              "Result": "1"
+            }
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int a = 14, b = 4;\n    printf(\"Addition: %d\\n\", a + b);\n    printf(\"Division: %d\\n\", a / b);\n    printf(\"Modulus (Remainder): %d\\n\", a % b);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 2,
+          "title": "Unary Operators",
+          "explanation": "Unary operators act on a single operand. They include unary minus (-), unary plus (+), increment (++), decrement (--), address-of (&), dereference (*), and sizeof.",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int x = 5;\n    int postInc = x++; // Evaluates to 5, then x becomes 6\n    int preInc = ++x;  // x becomes 7, evaluates to 7\n    \n    printf(\"postInc: %d, preInc: %d, current x: %d\\n\", postInc, preInc, x);\n    printf(\"Size of x in bytes: %lu\\n\", sizeof(x));\n    return 0;\n}"
+        },
+        {
+          "topic_number": 3,
+          "title": "Relational Operators",
+          "explanation": "Relational operators compare two values and return a boolean truth value (1 for true, 0 for false).",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int x = 15, y = 20;\n    \n    printf(\"x == y: %d\\n\", x == y); // 0 (False)\n    printf(\"x < y:  %d\\n\", x < y);  // 1 (True)\n    printf(\"x != y: %d\\n\", x != y); // 1 (True)\n    return 0;\n}"
+        },
+        {
+          "topic_number": 4,
+          "title": "Logical Operators",
+          "explanation": "Logical operators combine boolean expressions:",
+          "points": [
+            "&& (Logical AND): Returns true if both operands are non-zero.",
+            "|| (Logical OR): Returns true if at least one operand is non-zero.",
+            "! (Logical NOT): Reverses the logical state of its operand."
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int age = 22;\n    int hasID = 1;\n    \n    if (age >= 18 && hasID) {\n        printf(\"Access Granted: Valid age and ID.\\n\");\n    }\n    return 0;\n}"
+        },
+        {
+          "topic_number": 5,
+          "title": "Assignment Operators",
+          "explanation": "Assignment operators assign the right-hand value to the left-hand variable, with shorthand compound assignment forms (+=, -=, *=, /=, %=).",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int score = 50;\n    score += 15; // Equivalent to score = score + 15\n    score *= 2;  // Equivalent to score = score * 2\n    printf(\"Final Score: %d\\n\", score);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 6,
+          "title": "Conditional Operator (Ternary)",
+          "explanation": "The conditional operator ? : is C's only ternary operator, providing a compact inline if-else construct: condition ? expression_if_true : expression_if_false.",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int mark = 75;\n    char *result = (mark >= 50) ? \"Pass\" : \"Fail\";\n    printf(\"Result: %s\\n\", result);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 7,
+          "title": "Standard Library Functions",
+          "explanation": "Standard library functions are built-in procedures declared in header files (<math.h>, <stdlib.h>, <ctype.h>).",
+          "code_example": "#include <stdio.h>\n#include <math.h>\n\nint main(void) {\n    double number = 25.0;\n    double root = sqrt(number); // Library function from math.h\n    double power = pow(2.0, 3.0);\n    \n    printf(\"Square root of %.1f = %.1f\\n\", number, root);\n    printf(\"2^3 = %.1f\\n\", power);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 8,
+          "title": "Data Input and Output (getchar, putchar, scanf, printf)",
+          "explanation": "Standard input and output functions for character and formatted data:",
+          "points": [
+            "getchar() & putchar(): Single character input and output functions from <stdio.h>.",
+            "scanf(): Formatted input function reading from standard input.",
+            "printf(): Formatted output function displaying data on standard output."
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    char ch;\n    int num;\n    \n    printf(\"Enter an integer: \");\n    scanf(\"%d\", &num); // Address-of operator & passes pointer to variable\n    \n    // Clear input buffer newline\n    while ((ch = getchar()) != '\\n' && ch != EOF);\n    \n    printf(\"Enter a single character: \");\n    ch = getchar();\n    \n    printf(\"Entered number: %d, character: \", num);\n    putchar(ch);\n    putchar('\\n');\n    return 0;\n}"
+        },
+        {
+          "topic_number": 9,
+          "title": "Control Statements (if, if-else, Nested if-else, switch)",
+          "explanation": "Decision-making structures execute specific code blocks depending on conditional evaluation.",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int score = 85;\n\n    // if-else ladder\n    if (score >= 90) {\n        printf(\"Grade: A\\n\");\n    } else if (score >= 80) {\n        printf(\"Grade: B\\n\");\n    } else {\n        printf(\"Grade: C or below\\n\");\n    }\n\n    // switch statement\n    int option = 2;\n    switch (option) {\n        case 1:\n            printf(\"Option 1 selected\\n\");\n            break;\n        case 2:\n            printf(\"Option 2 selected\\n\");\n            break;\n        default:\n            printf(\"Invalid option\\n\");\n            break;\n    }\n    return 0;\n}"
+        },
+        {
+          "topic_number": 10,
+          "title": "Loop Structures (while, do-while, for)",
+          "explanation": "Loops repeat execution of a block until a condition becomes false.",
+          "points": [
+            "while: Entry-controlled loop (evaluates condition before executing body).",
+            "do-while: Exit-controlled loop (guarantees execution at least once).",
+            "for: Counter-controlled loop combining initialization, condition, and increment/decrement."
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    printf(\"for loop: \");\n    for (int i = 1; i <= 3; i++) {\n        printf(\"%d \", i);\n    }\n    \n    printf(\"\\nwhile loop: \");\n    int w = 1;\n    while (w <= 3) {\n        printf(\"%d \", w);\n        w++;\n    }\n    \n    printf(\"\\ndo-while loop: \");\n    int d = 1;\n    do {\n        printf(\"%d \", d);\n        d++;\n    } while (d <= 3);\n    printf(\"\\n\");\n    return 0;\n}"
+        },
+        {
+          "topic_number": 11,
+          "title": "Jump Statements (break, continue, goto)",
+          "explanation": "Statements that alter the normal sequential execution flow:",
+          "points": [
+            "break: Terminates the innermost loop or switch block immediately.",
+            "continue: Skips the remainder of the current iteration and jumps to the loop condition update.",
+            "goto: Performs an unconditional transfer of control to a labeled statement."
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Demonstrating continue and break:\\n\");\n    for (int i = 1; i <= 5; i++) {\n        if (i == 2) continue; // Skip iteration 2\n        if (i == 4) break;    // Exit loop at 4\n        printf(\"i = %d\\n\", i);\n    }\n    \n    // goto example\n    int status = 1;\n    if (status == 1) {\n        goto cleanup;\n    }\n    printf(\"This will be skipped.\\n\");\n    \ncleanup:\n    printf(\"Jumped directly to cleanup label via goto.\\n\");\n    return 0;\n}"
+        },
+        {
+          "topic_number": 12,
+          "title": "Comma Operator",
+          "explanation": "The comma operator , evaluates two expressions sequentially from left to right and returns the value of the rightmost expression. It is frequently used in loop headers.",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int i, j, sum;\n    // Comma operator in loop initialization and increment\n    for (i = 0, j = 10; i < 3; i++, j--) {\n        printf(\"i = %d, j = %d\\n\", i, j);\n    }\n    \n    sum = (i = 5, j = 15, i + j); // Evaluates left to right, returns 20\n    printf(\"Sum: %d\\n\", sum);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 13,
+          "title": "Debugging Techniques",
+          "explanation": "Debugging involves identifying and fixing errors:",
+          "points": [
+            "Syntax Errors: Caught by compiler during compilation (e.g., missing semicolon).",
+            "Logical Errors: Program runs but produces incorrect outputs.",
+            "Runtime Errors: Crashes during execution (e.g., division by zero, null pointer dereference).",
+            "Techniques: Using printf() state tracing, compiler flags (-Wall -Wextra), and debugger tools (GDB)."
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int a = 10, b = 0;\n    \n    // Debugging print statement verifying state before operation\n    printf(\"[DEBUG] Checking divisor b = %d\\n\", b);\n    if (b == 0) {\n        printf(\"[ERROR] Prevented division by zero runtime crash!\\n\");\n    } else {\n        printf(\"Result = %d\\n\", a / b);\n    }\n    return 0;\n}"
+        }
+      ]
+    },
+    {
+      "unit_number": "III",
+      "unit_title": "Arrays, Strings and Pointers",
+      "topics": [
+        {
+          "topic_number": 1,
+          "title": "Defining and Processing an Array",
+          "explanation": "An array is a contiguous block of memory storing elements of the same data type. Elements are accessed via zero-based indexing (array[0] to array[size - 1]).",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int numbers[5] = {10, 20, 30, 40, 50}; // Array definition\n    \n    printf(\"Third element: %d\\n\", numbers[2]);\n    \n    // Processing array elements using a loop\n    int sum = 0;\n    for (int i = 0; i < 5; i++) {\n        sum += numbers[i];\n    }\n    printf(\"Array Sum: %d\\n\", sum);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 2,
+          "title": "One-Dimensional Arrays",
+          "explanation": "One-dimensional arrays represent a single vector of values stored sequentially in memory.",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    float scores[4] = {88.5f, 92.0f, 79.5f, 95.0f};\n    \n    printf(\"Elements of 1D array:\\n\");\n    for (int i = 0; i < 4; i++) {\n        printf(\"scores[%d] = %.1f (Address: %p)\\n\", i, scores[i], (void*)&scores[i]);\n    }\n    return 0;\n}"
+        },
+        {
+          "topic_number": 3,
+          "title": "Two-Dimensional Arrays",
+          "explanation": "Two-dimensional arrays represent tabular data arranged in rows and columns (matrix[rows][columns]), stored in row-major order in memory.",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int matrix[2][3] = {\n        {1, 2, 3},\n        {4, 5, 6}\n    };\n    \n    printf(\"2D Array / Matrix:\\n\");\n    for (int r = 0; r < 2; r++) {\n        for (int c = 0; c < 3; c++) {\n            printf(\"%d \", matrix[r][c]);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}"
+        },
+        {
+          "topic_number": 4,
+          "title": "Character Arrays and Defining Strings",
+          "explanation": "In C, a string is a 1D character array terminated by a null character ('\\0'). The null byte marks the end of the textual content.",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    // Character array explicitly null-terminated\n    char greeting[] = {'H', 'e', 'l', 'l', 'o', '\\0'};\n    // String literal (compiler automatically appends '\\0')\n    char str[] = \"World\";\n    \n    printf(\"%s %s!\\n\", greeting, str);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 5,
+          "title": "Initialization, Reading, and Writing Strings",
+          "explanation": "Strings can be read using scanf() (reads up to space) or fgets() (reads full line safely including spaces) and output using printf() or puts().",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    char name[50];\n    \n    printf(\"Enter name: \");\n    // Safe string input preventing buffer overflow\n    if (fgets(name, sizeof(name), stdin) != NULL) {\n        printf(\"Hello, \");\n        puts(name); // Automatically prints string followed by newline\n    }\n    return 0;\n}"
+        },
+        {
+          "topic_number": 6,
+          "title": "String Library Functions (string.h)",
+          "explanation": "The <string.h> library provides essential functions for string manipulation:",
+          "points": [
+            "strlen(s): Returns length of string excluding null terminator.",
+            "strcpy(dest, src): Copies src string to dest.",
+            "strcat(dest, src): Appends src onto the end of dest.",
+            "strcmp(s1, s2): Returns 0 if strings are identical, negative if s1 < s2, positive if s1 > s2."
+          ],
+          "code_example": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char str1[30] = \"Hello\";\n    char str2[] = \" C Language\";\n    \n    printf(\"Length of str1: %lu\\n\", strlen(str1));\n    \n    strcat(str1, str2); // Concatenate\n    printf(\"Concatenated: %s\\n\", str1);\n    \n    if (strcmp(str1, \"Hello C Language\") == 0) {\n        printf(\"Strings match perfectly.\\n\");\n    }\n    return 0;\n}"
+        },
+        {
+          "topic_number": 7,
+          "title": "Pointer Basics",
+          "explanation": "A pointer is a variable that stores the memory address of another variable.",
+          "points": [
+            "Address-of operator (&): Obtains the memory address of a variable.",
+            "Dereference / Indirection operator (*): Accesses the value stored at the address pointed to."
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int val = 42;\n    int *ptr = &val; // Pointer ptr stores address of val\n    \n    printf(\"Value of val: %d\\n\", val);\n    printf(\"Address of val (&val): %p\\n\", (void*)&val);\n    printf(\"Pointer ptr value: %p\\n\", (void*)ptr);\n    printf(\"Dereferenced *ptr: %d\\n\", *ptr);\n    \n    *ptr = 100; // Modifies val via pointer dereferencing\n    printf(\"Updated val: %d\\n\", val);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 8,
+          "title": "Pointer Arithmetic",
+          "explanation": "When an integer is added to or subtracted from a pointer (ptr + n), the address is scaled by the size of the pointer's target data type (address + n * sizeof(type)).",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int arr[] = {10, 20, 30};\n    int *p = arr; // Points to arr[0]\n    \n    printf(\"*p     = %d\\n\", *p);     // 10\n    printf(\"*(p+1) = %d\\n\", *(p+1)); // 20\n    printf(\"*(p+2) = %d\\n\", *(p+2)); // 30\n    return 0;\n}"
+        },
+        {
+          "topic_number": 9,
+          "title": "Pointers and Arrays",
+          "explanation": "An array name acts as a constant pointer to its first element (arr == &arr[0]). Array indexing arr[i] is internally evaluated by the compiler as *(arr + i).",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    int data[3] = {5, 15, 25};\n    int *ptr = data;\n    \n    for (int i = 0; i < 3; i++) {\n        // Accessing array using pointer arithmetic\n        printf(\"Element %d: %d\\n\", i, *(ptr + i));\n    }\n    return 0;\n}"
+        },
+        {
+          "topic_number": 10,
+          "title": "Arrays of Pointers",
+          "explanation": "An array of pointers is a collection where each element is a pointer pointing to a data location, commonly used to hold arrays of strings.",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    // Array of 3 pointers to string literals\n    const char *fruits[] = {\n        \"Apple\",\n        \"Banana\",\n        \"Cherry\"\n    };\n    \n    for (int i = 0; i < 3; i++) {\n        printf(\"Fruit %d: %s\\n\", i, fruits[i]);\n    }\n    return 0;\n}"
+        },
+        {
+          "topic_number": 11,
+          "title": "Dynamic Memory Allocation",
+          "explanation": "Dynamic memory allocation allows programs to request memory from the heap during runtime using <stdlib.h>:",
+          "points": [
+            "malloc(size): Allocates uninitialized memory block. Returns NULL if allocation fails.",
+            "calloc(num, size): Allocates memory for array of elements, initializing all bytes to 0.",
+            "realloc(ptr, new_size): Resizes previously allocated heap memory block.",
+            "free(ptr): Releases allocated heap block back to operating system to prevent memory leaks."
+          ],
+          "code_example": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int n = 3;\n    int *arr = (int*) malloc(n * sizeof(int)); // Dynamic allocation\n    \n    if (arr == NULL) {\n        printf(\"Memory allocation failed!\\n\");\n        return 1;\n    }\n    \n    for (int i = 0; i < n; i++) {\n        arr[i] = (i + 1) * 10;\n    }\n    \n    printf(\"Dynamically allocated array: %d, %d, %d\\n\", arr[0], arr[1], arr[2]);\n    \n    free(arr); // Deallocate memory\n    arr = NULL; // Prevent dangling pointer\n    return 0;\n}"
+        }
+      ]
+    },
+    {
+      "unit_number": "IV",
+      "unit_title": "Functions and Program Organization (Including Structures and Unions)",
+      "topics": [
+        {
+          "topic_number": 1,
+          "title": "Defining a Function and Function Prototypes",
+          "explanation": "A function is a self-contained code module performing a specific task.",
+          "points": [
+            "Prototype: Declaration specifying function name, return type, and parameters before main().",
+            "Definition: The complete implementation block of the function."
+          ],
+          "code_example": "#include <stdio.h>\n\n// Function Prototype\nint addNumbers(int a, int b);\n\nint main(void) {\n    int sum = addNumbers(8, 12); // Calling function\n    printf(\"Sum: %d\\n\", sum);\n    return 0;\n}\n\n// Function Definition\nint addNumbers(int a, int b) {\n    return a + b;\n}"
+        },
+        {
+          "topic_number": 2,
+          "title": "Accessing a Function and Function Calls",
+          "explanation": "When a function call is executed, control transfers from the caller to the function (callee). Parameters are loaded, execution proceeds inside the body, and control returns to the caller upon return.",
+          "code_example": "#include <stdio.h>\n\nvoid greet(void) {\n    printf(\"Execution transferred inside greet() function.\\n\");\n}\n\nint main(void) {\n    printf(\"Before function call.\\n\");\n    greet(); // Accessing greet()\n    printf(\"After function call.\\n\");\n    return 0;\n}"
+        },
+        {
+          "topic_number": 3,
+          "title": "Parameter Passing (Call by Value vs. Call by Reference)",
+          "explanation": "Mechanisms for passing arguments to functions:",
+          "points": [
+            "Call by Value: Passes a copy of the argument. Modifications inside the function do not affect original caller variables.",
+            "Call by Reference: Passes memory addresses (pointers). Modifications inside the function alter original variables."
+          ],
+          "code_example": "#include <stdio.h>\n\n// Call by Value\nvoid modifyValue(int val) {\n    val = 99;\n}\n\n// Call by Reference (using pointer)\nvoid modifyReference(int *ptr) {\n    *ptr = 99;\n}\n\nint main(void) {\n    int num = 10;\n    \n    modifyValue(num);\n    printf(\"After Call by Value: %d\\n\", num); // Still 10\n    \n    modifyReference(&num);\n    printf(\"After Call by Reference: %d\\n\", num); // Changed to 99\n    return 0;\n}"
+        },
+        {
+          "topic_number": 4,
+          "title": "Recursion",
+          "explanation": "Recursion occurs when a function calls itself. Every recursive algorithm requires:",
+          "points": [
+            "1. Base Case: Condition terminating recursion.",
+            "2. Recursive Step: Function invocation moving closer to base case."
+          ],
+          "code_example": "#include <stdio.h>\n\n// Recursive factorial function\nlong long factorial(int n) {\n    if (n <= 1) return 1; // Base case\n    return n * factorial(n - 1); // Recursive step\n}\n\nint main(void) {\n    int num = 5;\n    printf(\"Factorial of %d = %lld\\n\", num, factorial(num));\n    return 0;\n}"
+        },
+        {
+          "topic_number": 5,
+          "title": "Storage Classes, Scope, and Lifetime of Variables",
+          "explanation": "Storage classes determine variable visibility (scope), lifetime, storage location, and initial default value.",
+          "table": [
+            {
+              "Storage Class": "Automatic",
+              "Keyword": "auto",
+              "Storage": "Stack",
+              "Default Value": "Garbage",
+              "Scope": "Local block",
+              "Lifetime": "Local block execution"
+            },
+            {
+              "Storage Class": "Register",
+              "Keyword": "register",
+              "Storage": "CPU Register",
+              "Default Value": "Garbage",
+              "Scope": "Local block",
+              "Lifetime": "Local block execution"
+            },
+            {
+              "Storage Class": "Static",
+              "Keyword": "static",
+              "Storage": "Data Segment",
+              "Default Value": "Zero (0)",
+              "Scope": "Local to block / File",
+              "Lifetime": "Entire program execution"
+            },
+            {
+              "Storage Class": "External",
+              "Keyword": "extern",
+              "Storage": "Data Segment",
+              "Default Value": "Zero (0)",
+              "Scope": "Global across files",
+              "Lifetime": "Entire program execution"
+            }
+          ],
+          "code_example": "#include <stdio.h>\n\nvoid counter(void) {\n    static int count = 0; // Static storage class (retains value across calls)\n    count++;\n    printf(\"Call count: %d\\n\", count);\n}\n\nint main(void) {\n    counter(); // count = 1\n    counter(); // count = 2\n    counter(); // count = 3\n    return 0;\n}"
+        },
+        {
+          "topic_number": 6,
+          "title": "Static Variables and Global Variables",
+          "explanation": "Differences between global and static variable persistence and linkage:",
+          "points": [
+            "Global Variables: Declared outside functions, accessible across the entire file (and external files via extern).",
+            "Static Variables: Retain memory across function invocations. When applied to global variables, limits visibility exclusively to the declaring source file (internal linkage)."
+          ],
+          "code_example": "#include <stdio.h>\n\nint globalVar = 100; // Global variable\n\nvoid showStatic(void) {\n    static int persistentVal = 5; // Local static variable\n    persistentVal += 5;\n    printf(\"persistentVal = %d\\n\", persistentVal);\n}\n\nint main(void) {\n    printf(\"globalVar = %d\\n\", globalVar);\n    showStatic();\n    showStatic();\n    return 0;\n}"
+        },
+        {
+          "topic_number": 7,
+          "title": "Defining and Processing a Structure",
+          "section": "Structures and Unions",
+          "explanation": "A structure (struct) is a user-defined composite data type grouping logically related variables of different data types under one name. Members are accessed via the dot operator (.).",
+          "code_example": "#include <stdio.h>\n\n// Structure Definition\nstruct Student {\n    int id;\n    char name[30];\n    float gpa;\n};\n\nint main(void) {\n    // Declaring and initializing structure variable\n    struct Student s1 = {101, \"Alice\", 3.9f};\n    \n    printf(\"Student ID: %d\\n\", s1.id);\n    printf(\"Name: %s\\n\", s1.name);\n    printf(\"GPA: %.2f\\n\", s1.gpa);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 8,
+          "title": "Arrays of Structures",
+          "section": "Structures and Unions",
+          "explanation": "An array of structures stores multiple instances of a structure type, useful for managing database records.",
+          "code_example": "#include <stdio.h>\n\nstruct Book {\n    int id;\n    float price;\n};\n\nint main(void) {\n    struct Book library[2] = {\n        {1001, 29.99f},\n        {1002, 49.50f}\n    };\n    \n    for (int i = 0; i < 2; i++) {\n        printf(\"Book %d -> ID: %d, Price: $%.2f\\n\", i+1, library[i].id, library[i].price);\n    }\n    return 0;\n}"
+        },
+        {
+          "topic_number": 9,
+          "title": "Nested Structures",
+          "section": "Structures and Unions",
+          "explanation": "A nested structure contains another structure instance as one of its data members.",
+          "code_example": "#include <stdio.h>\n\nstruct Address {\n    char city[20];\n    int zip;\n};\n\nstruct Employee {\n    int empId;\n    struct Address location; // Nested structure member\n};\n\nint main(void) {\n    struct Employee emp = {501, {\"New York\", 10001}};\n    \n    printf(\"Employee ID: %d, City: %s, Zip: %d\\n\", \n           emp.empId, emp.location.city, emp.location.zip);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 10,
+          "title": "typedef Keyword",
+          "section": "Structures and Unions",
+          "explanation": "The typedef keyword creates an alias for an existing data type, improving code readability.",
+          "code_example": "#include <stdio.h>\n\ntypedef unsigned long ulong;\ntypedef struct {\n    int x;\n    int y;\n} Point; // Aliased structure type\n\nint main(void) {\n    ulong distance = 50000UL;\n    Point p1 = {10, 20}; // Uses alias directly without 'struct' keyword\n    \n    printf(\"Distance: %lu, Point: (%d, %d)\\n\", distance, p1.x, p1.y);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 11,
+          "title": "Structures with Functions and Pointers",
+          "section": "Structures and Unions",
+          "explanation": "When accessing structure members through a pointer to a structure, the structure pointer operator arrow (->) is used instead of the dot operator.",
+          "code_example": "#include <stdio.h>\n\nstruct Rectangle {\n    int length;\n    int width;\n};\n\n// Function accepting structure pointer\nvoid updateLength(struct Rectangle *r, int newLen) {\n    r->length = newLen; // Arrow operator accesses structure member via pointer\n}\n\nint main(void) {\n    struct Rectangle rect = {10, 5};\n    updateLength(&rect, 25);\n    printf(\"Updated Length: %d\\n\", rect.length);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 12,
+          "title": "Self-Referential Structures",
+          "section": "Structures and Unions",
+          "explanation": "A self-referential structure contains a pointer pointing to another instance of the same structure type, forming building blocks for dynamic data structures (linked lists, trees).",
+          "code_example": "#include <stdio.h>\n\nstruct Node {\n    int data;\n    struct Node *next; // Self-referential pointer\n};\n\nint main(void) {\n    struct Node n1 = {10, NULL};\n    struct Node n2 = {20, NULL};\n    \n    n1.next = &n2; // Link n1 to n2\n    \n    printf(\"Node 1 Data: %d\\n\", n1.data);\n    printf(\"Node 2 Data via Node 1 link: %d\\n\", n1.next->data);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 13,
+          "title": "Unions",
+          "section": "Structures and Unions",
+          "explanation": "A union is a user-defined type similar to a structure, but all members share the exact same memory location. The size of a union equals the size of its largest member.",
+          "code_example": "#include <stdio.h>\n\nunion Data {\n    int i;\n    float f;\n    char str[20];\n};\n\nint main(void) {\n    union Data data;\n    \n    data.i = 10;\n    printf(\"data.i: %d\\n\", data.i);\n    \n    data.f = 220.5f; // Overwrites shared memory location\n    printf(\"data.f: %.1f\\n\", data.f);\n    printf(\"Union size: %lu bytes\\n\", sizeof(data));\n    return 0;\n}"
+        }
+      ]
+    },
+    {
+      "unit_number": "V",
+      "unit_title": "File Handling, Low-Level Programming, and Additional Features",
+      "topics": [
+        {
+          "topic_number": 1,
+          "title": "Why Files, Opening and Closing Data Files",
+          "explanation": "Files provide non-volatile storage, allowing data to persist after program execution terminates.",
+          "points": [
+            "fopen(filename, mode): Opens a file stream. Common modes: \"r\" (read), \"w\" (write/overwrite), \"a\" (append), \"r+\" (read/write). Returns a FILE* handle.",
+            "fclose(file_pointer): Closes file stream and flushes buffers."
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    FILE *fp = fopen(\"example.txt\", \"w\"); // Open file for writing\n    \n    if (fp == NULL) {\n        printf(\"Error opening file!\\n\");\n        return 1;\n    }\n    \n    printf(\"File opened successfully.\\n\");\n    fclose(fp); // Close file stream\n    return 0;\n}"
+        },
+        {
+          "topic_number": 2,
+          "title": "Reading and Writing Data Files",
+          "explanation": "C standard library provides file I/O functions:",
+          "points": [
+            "Character I/O: fgetc(), fputc()",
+            "String I/O: fgets(), fputs()",
+            "Formatted I/O: fprintf(), fscanf()",
+            "Binary I/O: fread(), fwrite()"
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    FILE *fp = fopen(\"test.txt\", \"w+\");\n    if (!fp) return 1;\n\n    // Writing formatted data to file\n    fprintf(fp, \"ID: %d Score: %.1f\\n\", 101, 95.5);\n    \n    // Rewind file pointer to beginning for reading\n    rewind(fp);\n\n    int id;\n    float score;\n    fscanf(fp, \"ID: %d Score: %f\", &id, &score); // Reading formatted data\n    printf(\"Read from file -> ID: %d, Score: %.1f\\n\", id, score);\n\n    fclose(fp);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 3,
+          "title": "Processing Data Files",
+          "explanation": "Processing files involves reading line-by-line or record-by-record until encountering EOF (End Of File) while handling error conditions using feof() and ferror().",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    FILE *fp = fopen(\"data.txt\", \"w\");\n    if (!fp) return 1;\n    fputs(\"Line 1\\nLine 2\\n\", fp);\n    fclose(fp);\n\n    fp = fopen(\"data.txt\", \"r\");\n    char buffer[100];\n    \n    while (fgets(buffer, sizeof(buffer), fp) != NULL) {\n        printf(\"Processed line: %s\", buffer);\n    }\n    \n    if (feof(fp)) {\n        printf(\"Reached end of file successfully.\\n\");\n    }\n    fclose(fp);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 4,
+          "title": "Low-Level Programming: Register Variables",
+          "explanation": "The register storage class suggests to the compiler to store the variable in a CPU register rather than RAM for faster access. The address-of operator & cannot be applied to register variables.",
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    register int i; // Hint to compiler for fast loop index variable\n    int sum = 0;\n    \n    for (i = 1; i <= 100; i++) {\n        sum += i;\n    }\n    printf(\"Sum using register variable: %d\\n\", sum);\n    return 0;\n}"
+        },
+        {
+          "topic_number": 5,
+          "title": "Bitwise Operations",
+          "explanation": "Bitwise operators manipulate individual bits of integer data types.",
+          "table": [
+            {
+              "Operator": "&",
+              "Bitwise Operation": "Bitwise AND",
+              "Example (a = 5 [0101], b = 3 [0011])": "a & b",
+              "Binary Result": "0001",
+              "Decimal": "1"
+            },
+            {
+              "Operator": "|",
+              "Bitwise Operation": "Bitwise OR",
+              "Example (a = 5 [0101], b = 3 [0011])": "a | b",
+              "Binary Result": "0111",
+              "Decimal": "7"
+            },
+            {
+              "Operator": "^",
+              "Bitwise Operation": "Bitwise XOR",
+              "Example (a = 5 [0101], b = 3 [0011])": "a ^ b",
+              "Binary Result": "0110",
+              "Decimal": "6"
+            },
+            {
+              "Operator": "~",
+              "Bitwise Operation": "Bitwise NOT",
+              "Example (a = 5 [0101], b = 3 [0011])": "~a",
+              "Binary Result": "Ones' complement",
+              "Decimal": "-6"
+            },
+            {
+              "Operator": "<<",
+              "Bitwise Operation": "Left Shift",
+              "Example (a = 5 [0101], b = 3 [0011])": "a << 1",
+              "Binary Result": "1010",
+              "Decimal": "10"
+            },
+            {
+              "Operator": ">>",
+              "Bitwise Operation": "Right Shift",
+              "Example (a = 5 [0101], b = 3 [0011])": "a >> 1",
+              "Binary Result": "0010",
+              "Decimal": "2"
+            }
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(void) {\n    unsigned char a = 5; // 0000 0101\n    unsigned char b = 3; // 0000 0011\n    \n    printf(\"a & b  = %d\\n\", a & b);  // 1\n    printf(\"a | b  = %d\\n\", a | b);  // 7\n    printf(\"a ^ b  = %d\\n\", a ^ b);  // 6\n    printf(\"a << 1 = %d\\n\", a << 1); // 10\n    return 0;\n}"
+        },
+        {
+          "topic_number": 6,
+          "title": "Bit Fields",
+          "explanation": "Bit fields allow structure members to be specified with explicit bit widths, conserving memory when storing flags or hardware device registers.",
+          "code_example": "#include <stdio.h>\n\nstruct StatusRegister {\n    unsigned int isReady : 1;    // 1 bit width (0 or 1)\n    unsigned int mode    : 3;    // 3 bits width (0 to 7)\n    unsigned int errorCode : 4;  // 4 bits width (0 to 15)\n};\n\nint main(void) {\n    struct StatusRegister reg = {1, 5, 2};\n    printf(\"isReady: %u, mode: %u, error: %u\\n\", reg.isReady, reg.mode, reg.errorCode);\n    printf(\"Size of bitfield struct: %lu bytes\\n\", sizeof(reg));\n    return 0;\n}"
+        },
+        {
+          "topic_number": 7,
+          "title": "Enumerations (enum)",
+          "explanation": "An enumeration (enum) is a user-defined type consisting of a set of named integer constants, improving code clarity over magic numbers.",
+          "code_example": "#include <stdio.h>\n\nenum Day { SUNDAY, MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY };\n\nint main(void) {\n    enum Day today = WEDNESDAY; // WEDNESDAY automatically equals 3\n    \n    if (today == WEDNESDAY) {\n        printf(\"Mid-week day index: %d\\n\", today);\n    }\n    return 0;\n}"
+        },
+        {
+          "topic_number": 8,
+          "title": "Command Line Arguments (argc, argv)",
+          "explanation": "Command line arguments enable parameters to be passed to main() during program execution.",
+          "points": [
+            "argc (argument count): Number of command line arguments.",
+            "argv (argument vector): Array of string pointers holding argument values (argv[0] is program name)."
+          ],
+          "code_example": "#include <stdio.h>\n\nint main(int argc, char *argv[]) {\n    printf(\"Total arguments passed: %d\\n\", argc);\n    for (int i = 0; i < argc; i++) {\n        printf(\"argv[%d] = %s\\n\", i, argv[i]);\n    }\n    return 0;\n}"
+        },
+        {
+          "topic_number": 9,
+          "title": "Preprocessor Macros and #define",
+          "explanation": "The C preprocessor modifies source text before compilation. Macros are defined using #define directives, replacing names with token strings or function-like expansions.",
+          "code_example": "#include <stdio.h>\n\n#define MAX(a, b) ((a) > (b) ? (a) : (b))\n#define SQUARE(x) ((x) * (x))\n\nint main(void) {\n    printf(\"Max of 10 and 20: %d\\n\", MAX(10, 20));\n    printf(\"Square of 6: %d\\n\", SQUARE(6));\n    return 0;\n}"
+        },
+        {
+          "topic_number": 10,
+          "title": "The C Preprocessor Directives",
+          "explanation": "Preprocessor directives manage conditional compilation (#ifdef, #ifndef, #else, #endif) and file inclusion (#include).",
+          "code_example": "#include <stdio.h>\n\n#define DEBUG_MODE\n\nint main(void) {\n#ifdef DEBUG_MODE\n    printf(\"Debug Build: Debugging features enabled.\\n\");\n#else\n    printf(\"Release Build.\\n\");\n#endif\n    return 0;\n}"
+        },
+        {
+          "topic_number": 11,
+          "title": "Overview of C Language Standards Differences",
+          "explanation": "The C language has evolved across multiple standard iterations:",
+          "points": [
+            "C89/C90: Introduced standard libraries, const, volatile, and signed/unsigned types.",
+            "C99: Introduced single-line comments //, inline functions, mixed declarations, variable-length arrays (VLAs), stdbool.h, and long long.",
+            "C11: Added static assertions _Static_assert, anonymous structs/unions, bounds-checked functions (_s variants), and multithreading support.",
+            "C17: Focused on bug fixes and technical corrections without breaking existing standards."
+          ],
+          "code_example": "#include <stdio.h>\n#include <stdbool.h> // Feature added in C99 standard\n\nint main(void) {\n    bool isC99Supported = true; // bool keyword from C99\n    printf(\"C99 standard bool support: %s\\n\", isC99Supported ? \"True\" : \"False\");\n    return 0;\n}"
+        }
+      ]
+    }
+  ]
+}

@@ -853,11 +853,106 @@ test('savedCodesHelpers validates snippet titles, builds previews, and filters s
   assert.equal(filterSavedCodes(sampleSaved, 'binary', 'c').length, 0);
 });
 
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  CURRICULUM_LANGUAGES,
+  isCurriculumAvailable,
+  loadCurriculumByLanguage,
+} from '../data/curriculum';
+import {
+  buildTerminalPayloadForTopic,
+  buildTopicKey,
+  flattenCourseTopics,
+  getAdjacentTopics,
+  getCourseCompletionStats,
+  tokenizeAcademicCodeLine,
+} from './curriculumHelpers';
 
+test('src/data/curriculum/c.json preserves 100% verbatim byte-for-byte content with zero truncation', () => {
+  const attachedPath = path.resolve(
+    process.cwd(),
+    'public/assets/aistudio/C_CURRCULUM_914d3c73.json'
+  );
+  const storedPath = path.resolve(process.cwd(), 'src/data/curriculum/c.json');
+  const attachedRaw = fs.readFileSync(attachedPath, 'utf8');
+  const storedRaw = fs.readFileSync(storedPath, 'utf8');
 
+  assert.equal(storedRaw, attachedRaw);
+  const parsed = JSON.parse(storedRaw);
+  assert.equal(
+    parsed.title,
+    'Comprehensive C Programming Course Notes & Reference Guide'
+  );
+  assert.equal(parsed.units.length, 5);
+  const totalTopics = parsed.units.reduce(
+    (sum: number, u: { topics: unknown[] }) => sum + u.topics.length,
+    0
+  );
+  assert.equal(totalTopics, 59);
+});
 
+test('dynamic curriculum loader supports all 8 languages, lazy-loads C verbatim, and returns Coming Soon for pending languages', async () => {
+  assert.deepEqual(Object.keys(CURRICULUM_LANGUAGES).sort(), [
+    'c',
+    'cpp',
+    'css',
+    'html',
+    'java',
+    'javascript',
+    'python',
+    'sql',
+  ]);
+  assert.equal(isCurriculumAvailable('c'), true);
 
+  const cResult = await loadCurriculumByLanguage('c');
+  assert.equal(cResult.status, 'ready');
+  if (cResult.status === 'ready') {
+    assert.equal(cResult.course.units.length, 5);
+    const flat = flattenCourseTopics('c', cResult.course);
+    assert.equal(flat.length, 59);
 
+    // Cross-unit navigation: last topic of Unit I -> first topic of Unit II
+    const unitOneLast = cResult.course.units[0].topics.at(-1)!;
+    const unitOneLastKey = buildTopicKey(
+      'c',
+      cResult.course.units[0].unit_number,
+      unitOneLast.topic_number
+    );
+    const adj = getAdjacentTopics(flat, unitOneLastKey);
+    assert.ok(adj.prev);
+    assert.ok(adj.next);
+    assert.equal(adj.next?.unitNumber, 'II');
+    assert.equal(adj.next?.topic.topic_number, 1);
 
+    // Completion stats
+    const doneSet = new Set([flat[0].topicKey, flat[1].topicKey]);
+    const stats = getCourseCompletionStats('c', cResult.course, doneSet);
+    assert.equal(stats.completedCount, 2);
+    assert.equal(stats.totalCount, 59);
+    assert.equal(stats.percent, 3);
 
+    // Terminal payload preserves verbatim code_example
+    const payload = buildTerminalPayloadForTopic(
+      cResult.meta,
+      cResult.course.units[0],
+      cResult.course.units[0].topics[0],
+      cResult.course.units[0].topics[0].code_example || ''
+    );
+    assert.equal(payload.language, 'c');
+    assert.equal(payload.filename, 'unit_I_topic_01.c');
+    assert.equal(payload.code, cResult.course.units[0].topics[0].code_example);
+  }
 
+  // Pending languages return clean Coming Soon state
+  for (const pending of ['cpp', 'java', 'python', 'html', 'css', 'javascript', 'sql'] as const) {
+    const res = await loadCurriculumByLanguage(pending);
+    assert.equal(res.status, 'coming-soon');
+    assert.equal(res.meta.id, pending);
+  }
+
+  // Syntax tokenizer covers C preprocessor, keywords, strings, comments
+  const prepTokens = tokenizeAcademicCodeLine('#include <stdio.h> // header', 'c');
+  assert.equal(prepTokens[0].type, 'preprocessor');
+  assert.equal(prepTokens[1].type, 'comment');
+});

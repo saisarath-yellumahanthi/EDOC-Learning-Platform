@@ -1,0 +1,310 @@
+[
+  {
+    "language": "C++",
+    "module": "Unit I: Problem Solving and Introduction to C++",
+    "topics": [
+      "1.1 Evolution of C++",
+      "Standards from C++98 through C++23"
+    ],
+    "explanation": "C++ was created by Bjarne Stroustrup at Bell Labs beginning in 1979 as 'C with Classes' and renamed C++ in 1983. It was designed to combine the low-level hardware efficiency and systems programming capabilities of C with high-level abstractions such as object-oriented and generic programming, adhering to the zero-overhead principle ('you don't pay for what you don't use').\n\nEvolution of ISO C++ Standards:\n- C++98 / C++03: The first ISO standard (1998) and its bug-fix revision (2003), formalizing the core language, templates, exceptions, and the Standard Template Library (STL).\n- C++11: A landmark modernization introducing auto type deduction, range-based for loops, lambda expressions, move semantics (rvalue references), smart pointers (std::unique_ptr, std::shared_ptr), nullptr, constexpr, and a standard threading library.\n- C++14: A refinement release adding generic lambdas, return type deduction for normal functions, binary literals, and std::make_unique.\n- C++17: Introduced structured bindings, std::optional, std::variant, std::string_view, if constexpr, inline variables, and the std::filesystem library.\n- C++20: A major expansion introducing Concepts, Ranges, Coroutines, Modules, the three-way comparison ('spaceship') operator (<=>), and std::format.\n- C++23: Added std::print / std::println, std::expected for functional error handling, deducing this, multidimensional subscript operators, and expanded ranges/constexpr support.",
+    "code_example": "// Demonstrating modern C++ evolution (C++11 through C++23 features)\n#include <iostream>\n#include <vector>\n#include <optional>\n#include <ranges>\n\nstd::optional<int> findFirstEven(const std::vector<int>& nums) {\n    for (int n : nums) { // C++11 range-based for\n        if (n % 2 == 0) return n;\n    }\n    return std::nullopt; // C++17 std::optional\n}\n\nint main() {\n    auto numbers = std::vector{1, 3, 4, 7, 8}; // C++11 auto + C++17 CTAD\n    if (auto val = findFirstEven(numbers); val.has_value()) { // C++17 init-statement in if\n        std::cout << \"First even: \" << *val << '\\n';\n    }\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit I: Problem Solving and Introduction to C++",
+    "topics": [
+      "1.2 Procedural vs. Object-Oriented Programming (OOP)",
+      "Core OOP Concepts (Encapsulation, Abstraction, Inheritance, Polymorphism)"
+    ],
+    "explanation": "Procedural vs. Object-Oriented Programming:\n- Procedural Programming (e.g., C) structures programs as a sequence of functions (procedures) that operate on separate data structures. Emphasis is on algorithms and top-down decomposition, which can make large codebases harder to maintain when global or shared data is mutated from many functions.\n- Object-Oriented Programming (OOP) bundles data (attributes) and the behavior that operates on that data (methods) into cohesive units called objects, instantiated from blueprints called classes. Emphasis is on modeling domain entities, modularity, and controlled state access.\n\nCore OOP Concepts:\n1. Encapsulation: Binding data and member functions together within a class while restricting direct external access to internal state via access specifiers (private, protected, public).\n2. Abstraction: Exposing only essential interfaces and hiding complex implementation details so callers interact with a simplified contract.\n3. Inheritance: Allowing a derived (child) class to acquire properties and behaviors from a base (parent) class, promoting code reuse and hierarchical classification.\n4. Polymorphism: Enabling a single interface (such as a base class pointer or function name) to represent different underlying behaviors—achieved at compile time via function/operator overloading and templates, and at runtime via virtual functions.",
+    "code_example": "#include <iostream>\n#include <memory>\n\n// Abstraction & Encapsulation\nclass Shape {\npublic:\n    virtual double area() const = 0; // Pure virtual interface\n    virtual ~Shape() = default;\n};\n\n// Inheritance\nclass Circle : public Shape {\nprivate:\n    double radius; // Encapsulated state\npublic:\n    explicit Circle(double r) : radius(r) {}\n    double area() const override { return 3.14159 * radius * radius; }\n};\n\nint main() {\n    // Runtime Polymorphism\n    std::unique_ptr<Shape> s = std::make_unique<Circle>(5.0);\n    std::cout << \"Area: \" << s->area() << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit I: Problem Solving and Introduction to C++",
+    "topics": [
+      "1.3 Problem-Solving Methodology",
+      "Program Compilation and Execution"
+    ],
+    "explanation": "Problem-Solving Methodology:\nSystematic software problem solving follows a structured lifecycle:\n1. Problem Definition & Requirements Analysis: Clarify inputs, expected outputs, constraints, and edge cases.\n2. Algorithm Design: Formulate a finite, unambiguous step-by-step procedure using pseudocode or flowcharts, evaluating time and space complexity.\n3. Implementation (Coding): Translate the algorithm into clean, standards-compliant C++ source code.\n4. Compilation, Testing, and Debugging: Verify correctness across normal, boundary, and invalid test cases.\n5. Maintenance & Documentation: Refactor, optimize, and document behavior for future updates.\n\nProgram Compilation and Execution Pipeline:\nC++ is a compiled language translated into native machine code through four distinct build stages:\n1. Preprocessing: Handles directives (#include, #define, #ifdef), expands macros, and strips comments to produce a translation unit (.i).\n2. Compilation: Parses C++ syntax, performs type checking and optimization, and translates the translation unit into assembly code (.s).\n3. Assembly: Converts assembly instructions into machine-readable object code (.o or .obj).\n4. Linking: Combines object files and required libraries (standard or third-party) to resolve external symbols and produce the final executable binary.\n5. Loading & Execution: The OS loader maps the binary into memory, initializes static storage, and invokes main().",
+    "code_example": "// Build commands (GCC / Clang):\n// 1. Preprocess: g++ -E main.cpp -o main.i\n// 2. Compile:    g++ -S main.i -o main.s\n// 3. Assemble:   g++ -c main.s -o main.o\n// 4. Link:       g++ main.o -o app\n// Full build (C++20 with warnings): g++ -std=c++20 -Wall -Wextra main.cpp -o app\n\n#include <iostream>\n\nint main() {\n    std::cout << \"Compiled and executed successfully!\" << std::endl;\n    return 0; // Exit status 0 signals normal termination to the OS\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit I: Problem Solving and Introduction to C++",
+    "topics": [
+      "1.4 Character Sets",
+      "Tokens",
+      "Identifiers",
+      "Keywords"
+    ],
+    "explanation": "Character Sets:\nC++ defines a basic source character set consisting of uppercase/lowercase letters (A-Z, a-z), digits (0-9), whitespace characters, and special punctuation symbols ({ } [ ] # ( ) < > % : ; . ? * + - / ^ & | ~ ! = , \\ \" '), plus support for Unicode characters in strings, comments, and identifiers.\n\nTokens:\nA token is the smallest meaningful lexical unit recognized by the compiler. C++ tokens fall into six categories: keywords, identifiers, literals (constants), operators, punctuators/separators, and string literals.\n\nIdentifiers:\nNames given to variables, functions, classes, and namespaces. Rules: must begin with a letter or underscore (_), followed by letters, digits, or underscores; case-sensitive (count != Count); cannot match reserved keywords. Identifiers starting with double underscores (__) or an underscore followed by an uppercase letter are reserved for the compiler/standard library.\n\nKeywords:\nReserved words with predefined meanings to the C++ compiler (e.g., int, class, const, virtual, namespace, template, constexpr, nullptr, return) that cannot be used as user-defined identifiers.",
+    "code_example": "#include <iostream>\n\nint main() {\n    // Keywords: int, const, double, return\n    // Identifiers: studentCount, passThreshold, isPassing\n    // Literals: 42, 60.5, true, \"Result: \"\n    int studentCount = 42;\n    const double passThreshold = 60.5;\n    bool isPassing = (studentCount > 0 && passThreshold >= 50.0);\n\n    std::cout << \"Result: \" << std::boolalpha << isPassing << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit I: Problem Solving and Introduction to C++",
+    "topics": [
+      "1.5 Variables and Constants",
+      "Data Types",
+      "Type Modifiers"
+    ],
+    "explanation": "Variables and Constants:\n- A variable is a named storage location in memory with a specific data type whose value can change during execution. Modern C++ recommends brace initialization (int x{10};) to prevent narrowing conversions.\n- Constants hold immutable values. Use const for runtime or compile-time immutability, and constexpr for values guaranteed to be evaluated at compile time.\n\nFundamental Data Types:\n- Integral: bool (true/false), char (1 byte character), wchar_t, char8_t/char16_t/char32_t, int (integer).\n- Floating-Point: float (single precision), double (double precision), long double (extended precision).\n- Void: void represents the absence of a type (used for functions returning no value or generic void* pointers).\n- Fixed-width integers (<cstdint>): int8_t, int32_t, uint64_t guarantee exact bit widths across platforms.\n\nType Modifiers:\nModifiers alter the storage size or sign range of fundamental types:\n- signed / unsigned: Controls whether an integral type stores negative values or only non-negative values (doubling positive range).\n- short / long / long long: Adjusts minimum bit width (e.g., short >= 16 bits, long >= 32 bits, long long >= 64 bits).",
+    "code_example": "#include <iostream>\n#include <cstdint>\n\nint main() {\n    // Variables with fundamental types and modifiers\n    short int smallNum{-32000};\n    unsigned long long population{8100000000ULL};\n    double piApprox{3.1415926535};\n    char grade{'A'};\n    bool isActive{true};\n\n    // Constants\n    const int maxRetries = 5;\n    constexpr double gravity = 9.80665; // Compile-time constant\n\n    std::cout << \"Size of unsigned long long: \" << sizeof(population) << \" bytes\\n\";\n    std::cout << \"Gravity: \" << gravity << \", Max Retries: \" << maxRetries << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit I: Problem Solving and Introduction to C++",
+    "topics": [
+      "1.6 Expressions",
+      "Statements",
+      "Namespaces"
+    ],
+    "explanation": "Expressions:\nAn expression is a combination of operators, literals, variables, and function calls that evaluates to a single value (and possibly produces side effects). Examples include arithmetic expressions (a + b * 2), relational expressions (x < 10), and assignment expressions (y = 5).\n\nStatements:\nA statement is a complete executable instruction in C++, typically terminated by a semicolon (;). Categories include declaration statements, expression statements, compound statements (blocks enclosed in { }), selection statements (if, switch), iteration statements (for, while), and jump statements (return, break).\n\nNamespaces:\nNamespaces partition the global scope into named regions to prevent naming collisions across large projects and third-party libraries. All C++ Standard Library entities reside in the std namespace. Members can be accessed via the scope resolution operator (std::cout), targeted using-declarations (using std::cout;), or using-directives (using namespace std; — discouraged in header files to avoid namespace pollution).",
+    "code_example": "#include <iostream>\n\nnamespace Physics {\n    constexpr double g = 9.81;\n    double force(double mass) { return mass * g; }\n}\n\nnamespace Finance {\n    double computeTotal(double principal, double rate) {\n        return principal * (1.0 + rate); // Expression inside return statement\n    }\n}\n\nint main() {\n    double weight = Physics::force(10.0);           // Qualified namespace lookup\n    double amount = Finance::computeTotal(1000, 0.05);\n    std::cout << \"Weight: \" << weight << \" N, Amount: $\" << amount << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit II: Operators, Input/Output, Decision Making, and Loops",
+    "topics": [
+      "2.1 Arithmetic, Unary, Relational, Logical, Assignment, Conditional, and Comma Operators"
+    ],
+    "explanation": "C++ provides a rich operator set governed by strict precedence and associativity rules:\n- Arithmetic Operators: +, -, *, /, % (modulo, integral operands only).\n- Unary Operators: + (unary plus), - (negation), ++ (prefix/postfix increment), -- (prefix/postfix decrement), ! (logical NOT), sizeof (compile-time byte size).\n- Relational Operators: ==, !=, <, <=, >, >= (and <=> three-way comparison in C++20), yielding bool.\n- Logical Operators: && (AND), || (OR), ! (NOT). Both && and || use short-circuit evaluation, skipping evaluation of the right-hand operand when the outcome is already determined.\n- Assignment & Compound Assignment: =, +=, -=, *=, /=, %=.\n- Conditional (Ternary) Operator: condition ? exprIfTrue : exprIfFalse — evaluates concisely to one of two values.\n- Comma Operator (,): Evaluates expressions strictly left-to-right, discarding intermediate results and returning the value of the rightmost expression (commonly used in for-loop headers).",
+    "code_example": "#include <iostream>\n\nint main() {\n    int a = 10, b = 3;\n    int rem = a % b;                  // Arithmetic modulo: 1\n    int pre = ++a;                    // Prefix unary increment: a=11, pre=11\n    bool valid = (b != 0) && (a / b > 2); // Short-circuit logical AND\n    a += 5;                           // Compound assignment: a=16\n\n    // Conditional (ternary) operator\n    const char* parity = (a % 2 == 0) ? \"Even\" : \"Odd\";\n\n    // Comma operator: evaluates x=2, then x+10 -> result is 12\n    int x = 0;\n    int commaResult = (x = 2, x + 10);\n\n    std::cout << \"Rem: \" << rem << \", Pre: \" << pre << \", Valid: \" << valid\n              << \", Parity: \" << parity << \", Comma: \" << commaResult << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit II: Operators, Input/Output, Decision Making, and Loops",
+    "topics": [
+      "2.2 Scope Resolution Operator (::)",
+      "Memory Management Operators (new, delete)",
+      "Standard Library Functions"
+    ],
+    "explanation": "Scope Resolution Operator (::):\nQualifies names belonging to a specific namespace, class, or global scope. Leading :: (e.g., ::value) explicitly accesses a global variable even when shadowed by a local variable of the same name.\n\nMemory Management Operators (new, delete):\n- new allocates typed memory on the free store (heap) and invokes the object's constructor; new[] allocates a dynamic array.\n- delete invokes the destructor and frees heap memory allocated by new; delete[] must be paired with new[]. Always set freed pointers to nullptr to prevent dangling pointer bugs (and prefer smart pointers in modern C++).\n\nStandard Library Functions:\nC++ inherits and extends rich utility libraries: <cmath> (std::sqrt, std::pow, std::abs, std::sin), <cstdlib> (std::rand, std::exit), <cctype> (std::isalpha, std::toupper), <algorithm> (std::max, std::min, std::swap), and <chrono> for timing.",
+    "code_example": "#include <iostream>\n#include <cmath>\n#include <algorithm>\n\nint counter = 100; // Global variable\n\nint main() {\n    int counter = 10; // Local variable shadows global\n    std::cout << \"Local: \" << counter << \", Global: \" << ::counter << '\\n';\n\n    // Dynamic allocation via new / delete\n    double* val = new double(25.0);\n    std::cout << \"Square root: \" << std::sqrt(*val)\n              << \", Max: \" << std::max(*val, 40.0) << '\\n';\n    delete val;\n    val = nullptr;\n\n    // Dynamic array allocation via new[] / delete[]\n    int* arr = new int[3]{10, 20, 30};\n    delete[] arr;\n    arr = nullptr;\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit II: Operators, Input/Output, Decision Making, and Loops",
+    "topics": [
+      "2.3 Stream I/O (cin, cout, cerr)",
+      "Stream Manipulators (endl, setw, setprecision)"
+    ],
+    "explanation": "Stream I/O (<iostream>):\nC++ treats input and output as type-safe sequences of bytes (streams):\n- std::cin: Standard input stream paired with the extraction operator (>>). Stops reading strings at whitespace; use std::getline(std::cin, str) for full lines.\n- std::cout: Buffered standard output stream paired with the insertion operator (<<).\n- std::cerr: Unbuffered standard error stream used for immediate error diagnostics so messages appear even if a program crashes.\n\nStream Manipulators (<iostream>, <iomanip>):\n- std::endl: Inserts a newline AND flushes the output buffer (prefer '\\n' in tight loops for performance).\n- std::setw(n): Sets the minimum field width for the very next output item.\n- std::setprecision(n): Sets total significant digits, or—when combined with std::fixed—sets the exact number of digits after the decimal point.\n- Additional useful manipulators: std::left, std::right, std::setfill(ch), std::boolalpha, std::hex.",
+    "code_example": "#include <iostream>\n#include <iomanip>\n#include <string>\n\nint main() {\n    std::string item = \"Microcontroller\";\n    double price = 14.5;\n    int qty = 3;\n\n    if (qty <= 0) {\n        std::cerr << \"Error: Quantity must be positive.\" << std::endl;\n        return 1;\n    }\n\n    std::cout << std::left << std::setw(18) << \"Item\"\n              << std::right << std::setw(10) << \"Total ($)\" << '\\n';\n    std::cout << std::setfill('-') << std::setw(28) << \"\" << std::setfill(' ') << '\\n';\n    std::cout << std::left << std::setw(18) << item\n              << std::right << std::setw(10) << std::fixed << std::setprecision(2)\n              << (price * qty) << std::endl;\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit II: Operators, Input/Output, Decision Making, and Loops",
+    "topics": [
+      "2.4 Decision Structures (if, if-else, switch)"
+    ],
+    "explanation": "Decision structures control execution flow based on boolean or integral conditions:\n- if / if-else / if-else if ladder: Evaluates boolean conditions sequentially and executes the first matching branch. C++17 allows an initializer inside if (e.g., if (auto x = compute(); x > 0)) to limit variable scope.\n- switch statement: Dispatches cleanly among constant integral or enum cases. Each case should terminate with break (or explicitly document intentional fallthrough with [[fallthrough]] in C++17) and include a default branch to handle unexpected values.",
+    "code_example": "#include <iostream>\n\nint main() {\n    int score = 86;\n    char grade;\n\n    if (score >= 90) {\n        grade = 'A';\n    } else if (score >= 80) {\n        grade = 'B';\n    } else if (score >= 70) {\n        grade = 'C';\n    } else {\n        grade = 'F';\n    }\n\n    switch (grade) {\n        case 'A': std::cout << \"Excellent\\n\"; break;\n        case 'B': std::cout << \"Good standing\\n\"; break;\n        case 'C': std::cout << \"Satisfactory\\n\"; break;\n        default:  std::cout << \"Needs improvement\\n\"; break;\n    }\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit II: Operators, Input/Output, Decision Making, and Loops",
+    "topics": [
+      "2.5 Loops (while, do-while, for, range-based for)"
+    ],
+    "explanation": "Loops execute a block of code repeatedly while a continuation condition holds:\n- while loop (entry-controlled): Checks the condition before each iteration; may execute zero times if initially false. Best when iteration count is unknown upfront.\n- do-while loop (exit-controlled): Executes the body at least once before evaluating the condition. Ideal for menu prompts and input validation.\n- for loop: Consolidates initialization, condition check, and update expression in one header; ideal for counter-controlled iteration.\n- Range-based for loop (C++11): Cleanly iterates over every element of an array or STL container without manual indexing. Use const auto& to avoid unnecessary copies, or auto& to modify elements in place.",
+    "code_example": "#include <iostream>\n#include <vector>\n\nint main() {\n    // 1. while loop\n    int n = 3;\n    while (n > 0) {\n        std::cout << n-- << ' ';\n    }\n    std::cout << '\\n';\n\n    // 2. do-while loop (always runs at least once)\n    int attempts = 0;\n    do {\n        ++attempts;\n    } while (attempts < 1);\n\n    // 3. Classic for loop\n    int sum = 0;\n    for (int i = 1; i <= 5; ++i) {\n        sum += i;\n    }\n\n    // 4. Range-based for loop\n    std::vector<int> values{10, 20, 30};\n    for (const auto& v : values) {\n        std::cout << v << ' ';\n    }\n    std::cout << \"| Sum: \" << sum << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit II: Operators, Input/Output, Decision Making, and Loops",
+    "topics": [
+      "2.6 Jump Statements (break, continue, goto)",
+      "Debugging Techniques"
+    ],
+    "explanation": "Jump Statements:\n- break: Immediately exits the innermost enclosing loop or switch statement.\n- continue: Skips the remainder of the current loop iteration and proceeds directly to the next iteration's condition/update.\n- goto: Transfers control unconditionally to a labeled statement within the same function. Generally discouraged because it creates spaghetti control flow, though occasionally used to break cleanly out of deeply nested loops.\n\nDebugging Techniques:\n- Compiler Warnings & Static Analysis: Compile with -Wall -Wextra -Wpedantic (or /W4 on MSVC) to catch uninitialized variables, narrowing conversions, and logic traps early.\n- Assertions: Use assert() (<cassert>) for runtime invariant checks during development and static_assert() for compile-time checks.\n- Interactive Debuggers (GDB, LLDB, Visual Studio Debugger): Set breakpoints, step over/into functions, inspect call stacks, and watch variable memory.\n- Sanitizers: Compile with AddressSanitizer (-fsanitize=address) and UndefinedBehaviorSanitizer (-fsanitize=undefined) to detect buffer overflows, memory leaks, and undefined behavior automatically.",
+    "code_example": "#include <iostream>\n#include <cassert>\n\nint main() {\n    static_assert(sizeof(int) >= 4, \"Expected at least 32-bit int\");\n\n    // Using continue and break\n    for (int i = 1; i <= 10; ++i) {\n        if (i % 2 == 0) continue; // Skip even numbers\n        if (i > 7) break;         // Stop after 7\n        std::cout << i << ' ';\n    }\n    std::cout << '\\n';\n\n    // Using goto to exit nested loops cleanly\n    int foundRow = -1;\n    for (int r = 0; r < 3; ++r) {\n        for (int c = 0; c < 3; ++c) {\n            if (r == 1 && c == 2) {\n                foundRow = r;\n                goto done;\n            }\n        }\n    }\ndone:\n    assert(foundRow == 1); // Runtime invariant check\n    std::cout << \"Found at row: \" << foundRow << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit III: Arrays, Strings, Pointers, and Classes",
+    "topics": [
+      "3.1 1D and Multi-Dimensional Arrays"
+    ],
+    "explanation": "Arrays store fixed-size collections of elements of identical type in contiguous memory locations, enabling O(1) random access via zero-based indices.\n- 1D Arrays: Declared as T arr[N]; (raw C-style array) or std::array<T, N> (<array>), where std::array preserves size metadata, supports .at() bounds checking, and does not decay implicitly to a pointer.\n- Multi-Dimensional Arrays: Stored in row-major order in memory (e.g., int matrix[3][4]; stores all columns of row 0 contiguously before row 1). Accessing elements in row-major order maximizes CPU cache locality.\n- Caution: Raw arrays do not perform bounds checking; out-of-bounds indexing causes undefined behavior.",
+    "code_example": "#include <iostream>\n#include <array>\n\nint main() {\n    // Modern fixed-size 1D array\n    std::array<int, 4> scores{88, 92, 79, 95};\n    std::cout << \"First score: \" << scores.at(0) << \", Count: \" << scores.size() << '\\n';\n\n    // 2D matrix in row-major order\n    int matrix[2][3] = {\n        {1, 2, 3},\n        {4, 5, 6}\n    };\n\n    for (int r = 0; r < 2; ++r) {\n        for (int c = 0; c < 3; ++c) {\n            std::cout << matrix[r][c] << ' ';\n        }\n        std::cout << '\\n';\n    }\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit III: Arrays, Strings, Pointers, and Classes",
+    "topics": [
+      "3.2 C-Style Strings vs. std::string",
+      "String Methods"
+    ],
+    "explanation": "C-Style Strings vs. std::string:\n- C-Style Strings: Null-terminated character arrays (char s[] = \"Hello\"; ending with '\\0'), manipulated via <cstring> functions (strlen, strcpy, strcmp, strcat). They are error-prone due to fixed buffer sizes, manual memory management, and buffer overflow risks.\n- std::string (<string>): A dynamic, memory-safe C++ class that manages its own buffer automatically, tracks length in O(1) time, and supports intuitive operators (+, ==, <).\n\nKey std::string Methods:\n- Capacity: size() / length(), empty(), reserve(), clear().\n- Access & Modification: at(), append(), push_back(), insert(), erase(), replace().\n- Searching & Slicing: find(), rfind(), substr(pos, len), starts_with() / ends_with() (C++20), contains() (C++23).\n- Conversions: std::to_string(), std::stoi(), std::stod(), and c_str() for C API interop.",
+    "code_example": "#include <iostream>\n#include <cstring>\n#include <string>\n\nint main() {\n    // C-style null-terminated string\n    const char cStr[] = \"Legacy\";\n    std::cout << \"C-string length: \" << std::strlen(cStr) << '\\n';\n\n    // Modern std::string\n    std::string text = \"Modern C++ Programming\";\n    text.append(\" Guide\");\n    size_t pos = text.find(\"C++\");\n    if (pos != std::string::npos) {\n        text.replace(pos, 3, \"C++23\");\n    }\n    std::string slice = text.substr(0, 12);\n    std::cout << \"Modified: \" << text << \" | Slice: \" << slice << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit III: Arrays, Strings, Pointers, and Classes",
+    "topics": [
+      "3.3 Pointer Basics and Arithmetic",
+      "References vs. Pointers"
+    ],
+    "explanation": "Pointer Basics and Arithmetic:\n- A pointer is a variable that stores the memory address of another object. Use the address-of operator (&) to obtain an address and the dereference operator (*) to read/write the pointed-to value. Initialize unused pointers to nullptr.\n- Pointer Arithmetic: Adding an integer k to a pointer T* ptr advances the address by k * sizeof(T) bytes, allowing traversal across contiguous array elements. Valid only within the same array (or one past the end).\n\nReferences vs. Pointers:\n- Reference (T&): An alias to an existing object. Must be initialized at declaration, cannot be null, cannot be reseated to refer to a different object, and requires no dereference syntax.\n- Pointer (T*): An independent object holding an address. Can be nullptr, can be reassigned to point elsewhere, supports pointer arithmetic, and requires explicit dereferencing (* or ->).\n- Best Practice: Use references by default when aliasing a guaranteed-existing object; use pointers when 'no object' (nullptr) is a valid state or reseating is required.",
+    "code_example": "#include <iostream>\n\nint main() {\n    int nums[] = {10, 20, 30, 40};\n    int* ptr = nums; // Array decays to pointer to first element\n\n    // Pointer arithmetic traversal\n    for (int i = 0; i < 4; ++i) {\n        std::cout << *(ptr + i) << ' ';\n    }\n    std::cout << '\\n';\n\n    // Reference vs Pointer\n    int value = 50;\n    int& ref = value;   // Must bind immediately; cannot be null\n    int* pVal = &value; // Can be reassigned or set to nullptr\n    ref += 5;           // Modifies value to 55\n    *pVal += 5;         // Modifies value to 60\n\n    std::cout << \"Final value: \" << value << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit III: Arrays, Strings, Pointers, and Classes",
+    "topics": [
+      "3.4 Dynamic Memory Allocation",
+      "Smart Pointers"
+    ],
+    "explanation": "Dynamic Memory Allocation:\nAllocating memory on the heap (free store) enables objects whose size or lifetime is determined at runtime. Raw new/delete requires manual cleanup; forgetting delete causes memory leaks, deleting twice causes heap corruption, and using freed memory creates dangling pointers.\n\nSmart Pointers (<memory>) & RAII:\nModern C++ enforces RAII (Resource Acquisition Is Initialization) using smart pointers that automatically destroy heap objects when they go out of scope:\n- std::unique_ptr<T>: Exclusive, single ownership with zero runtime overhead over raw pointers. Cannot be copied, only moved (std::move). Create with std::make_unique<T>(...).\n- std::shared_ptr<T>: Shared ownership via an atomic reference count; the resource is freed when the last shared_ptr is destroyed. Create with std::make_shared<T>(...).\n- std::weak_ptr<T>: Non-owning observer of a std::shared_ptr that breaks circular reference cycles; converted safely via .lock().",
+    "code_example": "#include <iostream>\n#include <memory>\n\nstruct Resource {\n    int id;\n    explicit Resource(int i) : id(i) { std::cout << \"Acquired \" << id << '\\n'; }\n    ~Resource() { std::cout << \"Released \" << id << '\\n'; }\n};\n\nint main() {\n    // Exclusive ownership\n    auto uPtr = std::make_unique<Resource>(1);\n    auto movedPtr = std::move(uPtr); // Ownership transferred; uPtr is now nullptr\n\n    // Shared ownership + non-owning weak observer\n    auto sPtr1 = std::make_shared<Resource>(2);\n    auto sPtr2 = sPtr1;\n    std::weak_ptr<Resource> wPtr = sPtr1;\n\n    std::cout << \"Shared count: \" << sPtr1.use_count() << '\\n';\n    if (auto locked = wPtr.lock()) {\n        std::cout << \"Weak observer accessed Resource \" << locked->id << '\\n';\n    }\n    return 0; // All resources automatically released here\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit III: Arrays, Strings, Pointers, and Classes",
+    "topics": [
+      "3.5 Class Definitions",
+      "Access Specifiers (public, private, protected)",
+      "Data Members and Member Functions"
+    ],
+    "explanation": "Class Definitions:\nA class is a user-defined blueprint combining data members (state) and member functions (behavior). In C++, class members default to private, whereas struct members default to public.\n\nAccess Specifiers:\n- public: Accessible from any code with visibility of the object.\n- private: Accessible only within the class itself and its declared friends. Enforces invariants by preventing uncontrolled mutation.\n- protected: Accessible within the class, its friends, and derived subclasses.\n\nData Members and Member Functions:\nData members hold per-instance state. Member functions operate on that state and can be marked const (e.g., double getBalance() const) to promise they do not mutate observable object state—enabling them to be invoked on const objects.",
+    "code_example": "#include <iostream>\n#include <string>\n\nclass BankAccount {\nprivate:\n    std::string owner;\n    double balance;\n\nprotected:\n    void logActivity(const std::string& msg) const {\n        std::cout << \"[\" << owner << \"] \" << msg << '\\n';\n    }\n\npublic:\n    BankAccount(std::string name, double initial) : owner(std::move(name)), balance(initial) {}\n\n    void deposit(double amount) {\n        if (amount > 0) {\n            balance += amount;\n            logActivity(\"Deposited funds\");\n        }\n    }\n\n    double getBalance() const { return balance; } // const member function\n};\n\nint main() {\n    BankAccount acct(\"Asha\", 500.0);\n    acct.deposit(250.0);\n    std::cout << \"Balance: $\" << acct.getBalance() << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit III: Arrays, Strings, Pointers, and Classes",
+    "topics": [
+      "3.6 The this Pointer",
+      "Constructors and Destructors"
+    ],
+    "explanation": "The this Pointer:\nInside every non-static member function, this is an implicit pointer to the invoking object instance (ClassName* const this, or const ClassName* const this in const member functions). It disambiguates member names shadowed by parameters and enables method chaining by returning *this.\n\nConstructors:\nSpecial member functions sharing the class name (with no return type) invoked automatically on object creation. Types include:\n- Default constructor (no required arguments).\n- Parameterized constructor (uses member initializer lists for efficiency and for const/reference members).\n- Copy constructor (T(const T&)) and Move constructor (T(T&&) noexcept).\n- Delegating constructors (C++11) that forward to another constructor of the same class.\n\nDestructors:\nNamed ~ClassName(), taking no arguments and returning nothing. Invoked automatically when an object leaves scope or is deleted, releasing resources (memory, file handles, locks). Follow the Rule of Zero (prefer RAII members like std::vector/smart pointers) or Rule of Five when manually managing resources.",
+    "code_example": "#include <iostream>\n#include <utility>\n\nclass Buffer {\nprivate:\n    size_t size;\n    int* data;\npublic:\n    // Parameterized constructor with member initializer list\n    explicit Buffer(size_t size) : size(size), data(new int[size]{}) {}\n\n    // Copy constructor (deep copy)\n    Buffer(const Buffer& other) : size(other.size), data(new int[other.size]) {\n        for (size_t i = 0; i < size; ++i) data[i] = other.data[i];\n    }\n\n    // Move constructor\n    Buffer(Buffer&& other) noexcept : size(other.size), data(other.data) {\n        other.size = 0;\n        other.data = nullptr;\n    }\n\n    // Method chaining using *this\n    Buffer& set(size_t index, int value) {\n        if (index < this->size) this->data[index] = value;\n        return *this;\n    }\n\n    int get(size_t index) const { return data[index]; }\n\n    // Destructor\n    ~Buffer() { delete[] data; }\n};\n\nint main() {\n    Buffer buf(3);\n    buf.set(0, 10).set(1, 20).set(2, 30);\n    std::cout << \"buf[1] = \" << buf.get(1) << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit IV: Functions, Operator Overloading, Inheritance, and Polymorphism",
+    "topics": [
+      "4.1 Function Prototypes",
+      "Inline Functions",
+      "Default Arguments",
+      "Parameter Passing Modes"
+    ],
+    "explanation": "Function Prototypes:\nA forward declaration specifying a function's return type, name, and parameter types prior to its full definition, enabling separate compilation and header/source separation.\n\nInline Functions:\nDeclaring a function inline permits its definition to appear in multiple translation units (e.g., headers) without violating the One Definition Rule (ODR) and hints to the compiler that call-site expansion may eliminate call overhead for small, frequently called functions.\n\nDefault Arguments:\nTrailing parameters may specify default values in the declaration (e.g., void log(const std::string& msg, int level = 1);), allowing callers to omit optional trailing arguments.\n\nParameter Passing Modes:\n- Pass by Value (T x): Copies the argument; changes inside the function do not affect the caller. Best for small trivial types (int, double).\n- Pass by Reference (T& x): Binds directly to the caller's object, allowing in-place mutation without copying.\n- Pass by Const Reference (const T& x): Avoids copying large objects (std::string, std::vector) while preventing modification.\n- Pass by Pointer (T* x): Passes an address; useful when optional/nullable parameters or array pointers are required.",
+    "code_example": "#include <iostream>\n#include <string>\n\n// Function prototype with default argument\nvoid printBanner(const std::string& title, int width = 30);\n\n// Inline function\ninline int square(int x) { return x * x; }\n\n// Pass by reference (mutates caller's variable)\nvoid swapInts(int& a, int& b) {\n    int temp = a; a = b; b = temp;\n}\n\n// Pass by pointer (nullable)\nvoid incrementIfValid(int* ptr) {\n    if (ptr != nullptr) ++(*ptr);\n}\n\nint main() {\n    printBanner(\"Report\");\n    int x = 4, y = 9;\n    swapInts(x, y);\n    incrementIfValid(&x);\n    std::cout << \"x=\" << x << \", y=\" << y << \", sq(y)=\" << square(y) << '\\n';\n    return 0;\n}\n\nvoid printBanner(const std::string& title, int width) {\n    std::cout << \"=== \" << title << \" (w=\" << width << \") ===\\n\";\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit IV: Functions, Operator Overloading, Inheritance, and Polymorphism",
+    "topics": [
+      "4.2 Function Overloading",
+      "Recursion"
+    ],
+    "explanation": "Function Overloading:\nA form of compile-time polymorphism allowing multiple functions in the same scope to share a name provided their parameter lists differ in number, type, or const/reference qualification. Return type alone cannot distinguish overloads. The compiler selects the best match via overload resolution (and encodes signatures via name mangling).\n\nRecursion:\nA technique where a function calls itself directly or indirectly to solve smaller subproblems. Every recursive function requires:\n1. Base Case(s): A terminating condition that stops recursion.\n2. Recursive Step: Progressively reduces the problem toward a base case.\nEach call consumes a stack frame; deep recursion risks stack overflow unless bounded or transformed into iteration/memoization.",
+    "code_example": "#include <iostream>\n\n// Function Overloading\nint area(int side) { return side * side; }\nint area(int width, int height) { return width * height; }\ndouble area(double radius) { return 3.14159 * radius * radius; }\n\n// Recursion (factorial)\nunsigned long long factorial(unsigned int n) {\n    if (n <= 1) return 1;            // Base case\n    return n * factorial(n - 1);     // Recursive step\n}\n\nint main() {\n    std::cout << \"Square: \" << area(5)\n              << \", Rect: \" << area(4, 6)\n              << \", Circle: \" << area(2.5) << '\\n';\n    std::cout << \"5! = \" << factorial(5) << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit IV: Functions, Operator Overloading, Inheritance, and Polymorphism",
+    "topics": [
+      "4.3 Storage Classes",
+      "Static Members",
+      "Friend Functions and Classes"
+    ],
+    "explanation": "Storage Classes (Storage Duration & Linkage):\n- Automatic (default for locals): Created on block entry, destroyed on exit.\n- static: Preserves a local variable's value across function calls; at namespace scope, gives internal linkage (private to the translation unit).\n- extern: Declares an object or function defined in another translation unit (external linkage).\n- thread_local (C++11): Allocates an independent instance per execution thread.\n- mutable: Allows a class data member to be modified even inside const member functions (e.g., caches or mutexes).\n(Note: the register keyword was removed in C++17.)\n\nStatic Class Members:\n- Static data members are shared across all instances of a class rather than stored per object (inline static in C++17 allows direct in-class initialization).\n- Static member functions belong to the class itself, have no this pointer, and can access only static members.\n\nFriend Functions and Classes:\nDeclaring a non-member function or another class as a friend grants it access to private and protected members. Friendship is neither symmetric nor transitive and should be used sparingly (commonly for stream operators << / >> or tightly coupled helper classes).",
+    "code_example": "#include <iostream>\n\nclass SecretBox {\nprivate:\n    int secret;\n    inline static int instanceCount = 0; // C++17 inline static member\npublic:\n    explicit SecretBox(int s) : secret(s) { ++instanceCount; }\n    ~SecretBox() { --instanceCount; }\n\n    static int getCount() { return instanceCount; }\n    friend void reveal(const SecretBox& box); // Friend function\n};\n\nvoid reveal(const SecretBox& box) {\n    std::cout << \"Secret value: \" << box.secret << '\\n';\n}\n\nint nextId() {\n    static int id = 0; // Retains state across calls\n    return ++id;\n}\n\nint main() {\n    SecretBox b1(42), b2(99);\n    reveal(b1);\n    std::cout << \"Active boxes: \" << SecretBox::getCount()\n              << \", IDs: \" << nextId() << \", \" << nextId() << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit IV: Functions, Operator Overloading, Inheritance, and Polymorphism",
+    "topics": [
+      "4.4 Operator Overloading"
+    ],
+    "explanation": "Operator overloading allows user-defined types (classes/structs) to work naturally with C++ operators (+, -, *, ==, [], (), <<, >>, etc.) by defining functions named operator@.\n\nRules and Design Guidelines:\n- Precedence, associativity, and arity cannot be changed, and new operator symbols cannot be invented.\n- Operators that CANNOT be overloaded: :: (scope resolution), . (member access), .* (member pointer access), ?: (ternary conditional), sizeof, and typeid.\n- Member vs. Non-Member: Overload mutating compound operators (+=, =, [], ->) as member functions; overload symmetric binary operators (+, ==) and stream operators (<<, >>) as non-member (often friend) functions so implicit conversions work on the left-hand operand.\n- C++20 allows defaulting operator<=> to synthesize all six relational comparisons automatically.",
+    "code_example": "#include <iostream>\n\nclass Vector2D {\nprivate:\n    double x, y;\npublic:\n    Vector2D(double x = 0.0, double y = 0.0) : x(x), y(y) {}\n\n    // Compound assignment as member function\n    Vector2D& operator+=(const Vector2D& rhs) {\n        x += rhs.x;\n        y += rhs.y;\n        return *this;\n    }\n\n    // Binary addition as non-member friend\n    friend Vector2D operator+(Vector2D lhs, const Vector2D& rhs) {\n        lhs += rhs;\n        return lhs;\n    }\n\n    friend bool operator==(const Vector2D& a, const Vector2D& b) {\n        return a.x == b.x && a.y == b.y;\n    }\n\n    // Stream insertion operator\n    friend std::ostream& operator<<(std::ostream& os, const Vector2D& v) {\n        return os << '(' << v.x << \", \" << v.y << ')';\n    }\n};\n\nint main() {\n    Vector2D v1(2.0, 3.0), v2(4.0, -1.0);\n    Vector2D v3 = v1 + v2;\n    std::cout << v1 << \" + \" << v2 << \" = \" << v3 << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit IV: Functions, Operator Overloading, Inheritance, and Polymorphism",
+    "topics": [
+      "4.5 Inheritance Hierarchies",
+      "Virtual Base Classes"
+    ],
+    "explanation": "Inheritance Hierarchies:\nC++ supports multiple inheritance patterns:\n- Single Inheritance: One derived class inherits from one base class.\n- Multilevel Inheritance: Chain of derivation (A -> B -> C).\n- Hierarchical Inheritance: Multiple derived classes share one base class.\n- Multiple Inheritance: A derived class inherits from more than one base class.\n- Hybrid Inheritance: Combines multiple patterns (e.g., diamond hierarchy).\nInheritance access modes (public, protected, private) govern how base members appear in the derived class; public inheritance models an 'is-a' relationship.\n\nVirtual Base Classes (Solving the Diamond Problem):\nIn a diamond hierarchy (A -> B, A -> C, and D inherits from both B and C), D normally receives two separate subobjects of A, causing member ambiguity. Inheriting from A with virtual (class B : virtual public A) ensures D contains only one shared A subobject, initialized directly by the most-derived class D.",
+    "code_example": "#include <iostream>\n\nclass Device {\npublic:\n    int id;\n    explicit Device(int id) : id(id) {}\n};\n\n// Virtual inheritance prevents duplicate Device subobjects\nclass Scanner : virtual public Device {\npublic:\n    explicit Scanner(int id) : Device(id) {}\n    void scan() const { std::cout << \"Scanning on device \" << id << '\\n'; }\n};\n\nclass Printer : virtual public Device {\npublic:\n    explicit Printer(int id) : Device(id) {}\n    void print() const { std::cout << \"Printing on device \" << id << '\\n'; }\n};\n\nclass MultiFunctionPrinter : public Scanner, public Printer {\npublic:\n    // Most-derived class initializes the virtual base\n    explicit MultiFunctionPrinter(int id) : Device(id), Scanner(id), Printer(id) {}\n};\n\nint main() {\n    MultiFunctionPrinter mfp(101);\n    mfp.scan();\n    mfp.print();\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit IV: Functions, Operator Overloading, Inheritance, and Polymorphism",
+    "topics": [
+      "4.6 Virtual Functions",
+      "Pure Virtual Functions",
+      "Abstract Classes"
+    ],
+    "explanation": "Virtual Functions & Dynamic Dispatch:\nMarking a base-class member function virtual enables runtime polymorphism (dynamic binding): calling it through a base pointer or reference dispatches to the overridden implementation of the actual runtime object (typically implemented via a vtable and vptr). Use the override specifier (C++11) in derived classes to catch signature mismatches at compile time, and final to prevent further overriding. Always declare a virtual destructor in polymorphic base classes so deleting via a base pointer runs the derived destructor.\n\nPure Virtual Functions and Abstract Classes:\nA pure virtual function is declared with = 0 (e.g., virtual void draw() const = 0;). Any class containing at least one pure virtual function is an abstract class: it cannot be instantiated directly and serves as an interface contract that concrete derived classes must implement.",
+    "code_example": "#include <iostream>\n#include <vector>\n#include <memory>\n\n// Abstract base class\nclass PaymentMethod {\npublic:\n    virtual void pay(double amount) const = 0; // Pure virtual\n    virtual ~PaymentMethod() = default;        // Virtual destructor\n};\n\nclass CreditCard final : public PaymentMethod {\npublic:\n    void pay(double amount) const override {\n        std::cout << \"Charged $\" << amount << \" via Credit Card\\n\";\n    }\n};\n\nclass UPIPayment final : public PaymentMethod {\npublic:\n    void pay(double amount) const override {\n        std::cout << \"Transferred $\" << amount << \" via UPI\\n\";\n    }\n};\n\nint main() {\n    std::vector<std::unique_ptr<PaymentMethod>> methods;\n    methods.push_back(std::make_unique<CreditCard>());\n    methods.push_back(std::make_unique<UPIPayment>());\n\n    for (const auto& m : methods) {\n        m->pay(49.99); // Dynamic dispatch\n    }\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit V: File Handling, Templates, Exceptions, and STL",
+    "topics": [
+      "5.1 File Streams (ifstream, ofstream, fstream)",
+      "File Pointers and Random Access"
+    ],
+    "explanation": "File Streams (<fstream>):\nC++ models file I/O using RAII stream classes that automatically close files upon destruction:\n- std::ofstream: Output file stream for writing to files.\n- std::ifstream: Input file stream for reading from files.\n- std::fstream: Bidirectional stream supporting both reading and writing.\nOpen modes include std::ios::in, std::ios::out, std::ios::app (append), std::ios::trunc, and std::ios::binary.\n\nFile Pointers and Random Access:\nStreams maintain two logical position indicators: the get pointer (read position) and put pointer (write position).\n- seekg(offset, dir) / tellg(): Move or query the read position.\n- seekp(offset, dir) / tellp(): Move or query the write position.\n- Seek origins: std::ios::beg (beginning), std::ios::cur (current), std::ios::end (end).\nCombined with fixed-size binary records (read() / write()), these allow O(1) random access to arbitrary records inside large files.",
+    "code_example": "#include <iostream>\n#include <fstream>\n#include <string>\n\nstruct Record {\n    int id;\n    double score;\n};\n\nint main() {\n    // Write binary records\n    {\n        std::ofstream out(\"records.bin\", std::ios::binary);\n        Record r1{1, 91.5}, r2{2, 87.0}, r3{3, 96.2};\n        out.write(reinterpret_cast<const char*>(&r1), sizeof(Record));\n        out.write(reinterpret_cast<const char*>(&r2), sizeof(Record));\n        out.write(reinterpret_cast<const char*>(&r3), sizeof(Record));\n    }\n\n    // Random access: jump directly to the 3rd record (index 2)\n    std::ifstream in(\"records.bin\", std::ios::binary);\n    if (in) {\n        in.seekg(2 * static_cast<std::streamoff>(sizeof(Record)), std::ios::beg);\n        Record rec{};\n        in.read(reinterpret_cast<char*>(&rec), sizeof(Record));\n        std::cout << \"Random-access Record -> ID: \" << rec.id\n                  << \", Score: \" << rec.score << '\\n';\n    }\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit V: File Handling, Templates, Exceptions, and STL",
+    "topics": [
+      "5.2 Function Templates",
+      "Class Templates"
+    ],
+    "explanation": "Templates enable generic, type-safe compile-time programming without runtime polymorphism overhead:\n- Function Templates: Parameterize algorithms over one or more types (template <typename T>). The compiler automatically deduces T from call arguments and instantiates type-specific machine code.\n- Class Templates: Parameterize data structures (such as std::vector<T> or a custom Stack<T>) over type and non-type parameters (e.g., template <typename T, size_t Capacity>).\n- Specialization & Constraints: Templates support full/partial specialization for special types, variadic templates (typename... Args) for arbitrary argument counts, and C++20 Concepts (requires) to constrain template parameters cleanly with readable diagnostics.",
+    "code_example": "#include <iostream>\n#include <array>\n#include <stdexcept>\n\n// Function template\ntemplate <typename T>\nT maxOf(const T& a, const T& b) {\n    return (a > b) ? a : b;\n}\n\n// Class template with type and non-type parameters\ntemplate <typename T, size_t N>\nclass FixedStack {\nprivate:\n    std::array<T, N> data{};\n    size_t topIndex = 0;\npublic:\n    void push(const T& val) {\n        if (topIndex >= N) throw std::overflow_error(\"Stack full\");\n        data[topIndex++] = val;\n    }\n    T pop() {\n        if (topIndex == 0) throw std::underflow_error(\"Stack empty\");\n        return data[--topIndex];\n    }\n};\n\nint main() {\n    std::cout << \"Max: \" << maxOf(12, 27) << \", \" << maxOf(3.14, 2.71) << '\\n';\n    FixedStack<int, 4> st;\n    st.push(10); st.push(20);\n    std::cout << \"Popped: \" << st.pop() << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit V: File Handling, Templates, Exceptions, and STL",
+    "topics": [
+      "5.3 Exception Handling (try, throw, catch)"
+    ],
+    "explanation": "Exception handling separates normal execution logic from error-recovery code:\n- try block: Encloses code that might signal an exceptional error.\n- throw expression: Signals an error by throwing an exception object (conventionally derived from std::exception in <stdexcept>, such as std::runtime_error or std::invalid_argument).\n- catch handlers: Matched top-to-bottom; always catch standard exceptions by const reference (const std::exception& e) to avoid object slicing and copying. A catch(...) handler catches any remaining exception type.\n- Stack Unwinding & Exception Safety: When an exception propagates up the call stack, destructors of all local RAII objects run automatically, preventing resource leaks. Functions guaranteed never to throw should be marked noexcept.",
+    "code_example": "#include <iostream>\n#include <stdexcept>\n\ndouble safeDivide(double num, double den) {\n    if (den == 0.0) {\n        throw std::invalid_argument(\"Division by zero is not allowed.\");\n    }\n    return num / den;\n}\n\nint main() {\n    try {\n        std::cout << safeDivide(10.0, 2.0) << '\\n';\n        std::cout << safeDivide(10.0, 0.0) << '\\n';\n    } catch (const std::invalid_argument& e) {\n        std::cerr << \"Invalid Argument: \" << e.what() << '\\n';\n    } catch (const std::exception& e) {\n        std::cerr << \"Standard Exception: \" << e.what() << '\\n';\n    } catch (...) {\n        std::cerr << \"Unknown exception caught.\\n\";\n    }\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit V: File Handling, Templates, Exceptions, and STL",
+    "topics": [
+      "5.4 The Standard Template Library (STL)",
+      "Containers",
+      "Iterators",
+      "Algorithms"
+    ],
+    "explanation": "The Standard Template Library (STL) decouples data storage from data processing through three core pillars:\n1. Containers: Generic data structures managing memory automatically.\n   - Sequence: std::vector (contiguous dynamic array), std::deque, std::list, std::array.\n   - Associative (ordered trees): std::set, std::map, std::multimap.\n   - Unordered Associative (hash tables): std::unordered_set, std::unordered_map.\n   - Container Adapters: std::stack, std::queue, std::priority_queue.\n2. Iterators: Generalized pointer-like abstractions (input, output, forward, bidirectional, random-access, contiguous) that connect containers to algorithms via begin() and end() ranges.\n3. Algorithms (<algorithm>, <numeric>): Reusable operations working over iterator ranges (or C++20 std::ranges)—including std::sort, std::find_if, std::transform, std::accumulate, and std::binary_search—often paired with lambda expressions.",
+    "code_example": "#include <iostream>\n#include <vector>\n#include <unordered_map>\n#include <algorithm>\n#include <numeric>\n\nint main() {\n    std::vector<int> nums{5, 2, 9, 1, 7, 4};\n\n    // Sort descending using a lambda comparator\n    std::sort(nums.begin(), nums.end(), [](int a, int b) { return a > b; });\n\n    // Accumulate sum\n    int total = std::accumulate(nums.begin(), nums.end(), 0);\n\n    // Count values > 4\n    auto gt4 = std::count_if(nums.begin(), nums.end(), [](int x) { return x > 4; });\n\n    // Unordered map (hash table)\n    std::unordered_map<std::string, int> freq{{\"alpha\", 3}, {\"beta\", 5}};\n\n    std::cout << \"Top: \" << nums.front() << \", Sum: \" << total\n              << \", >4 count: \" << gt4 << \", beta: \" << freq[\"beta\"] << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit V: File Handling, Templates, Exceptions, and STL",
+    "topics": [
+      "5.5 Bitwise Operations",
+      "Bit Fields",
+      "Enumerations"
+    ],
+    "explanation": "Bitwise Operations:\nManipulate individual bits of unsigned/integral values directly for flags, masks, hardware registers, and compression:\n- & (AND), | (OR), ^ (XOR), ~ (bitwise NOT), << (left shift), >> (right shift).\n- Common idioms: set bit (x |= 1u << k), clear bit (x &= ~(1u << k)), toggle bit (x ^= 1u << k), test bit ((x & (1u << k)) != 0).\n\nBit Fields:\nAllow struct/class members to occupy an exact number of bits (e.g., unsigned int active : 1;), packing compact status flags or network packet headers tightly in memory.\n\nEnumerations:\n- Unscoped enum (enum Color { Red, Green };): Leaks enumerator names into the enclosing scope and implicitly converts to int.\n- Scoped enum (enum class Status : uint8_t { Ok, Error }; — C++11): Strongly typed, scoped inside Status::, supports explicit underlying types, and prevents accidental implicit integer conversions.",
+    "code_example": "#include <iostream>\n#include <cstdint>\n\n// Scoped enumeration with explicit underlying type\nenum class Permission : uint8_t {\n    None  = 0,\n    Read  = 1 << 0,\n    Write = 1 << 1,\n    Exec  = 1 << 2\n};\n\n// Compact bit-field struct\nstruct PacketFlags {\n    uint8_t syn : 1;\n    uint8_t ack : 1;\n    uint8_t fin : 1;\n    uint8_t priority : 5;\n};\n\nint main() {\n    uint8_t mask = static_cast<uint8_t>(Permission::Read)\n                 | static_cast<uint8_t>(Permission::Write);\n    bool canWrite = (mask & static_cast<uint8_t>(Permission::Write)) != 0;\n\n    PacketFlags hdr{1, 1, 0, 12};\n    std::cout << \"Can write: \" << std::boolalpha << canWrite\n              << \", Header size: \" << sizeof(hdr) << \" byte\"\n              << \", Priority: \" << static_cast<int>(hdr.priority) << '\\n';\n    return 0;\n}"
+  },
+  {
+    "language": "C++",
+    "module": "Unit V: File Handling, Templates, Exceptions, and STL",
+    "topics": [
+      "5.6 Command-Line Arguments",
+      "Preprocessor Macros",
+      "Standards Differences"
+    ],
+    "explanation": "Command-Line Arguments:\nPrograms accept runtime options via int main(int argc, char* argv[]), where argc is the argument count (at least 1) and argv[0] holds the program name followed by user-supplied argument strings (argv[1]..argv[argc-1]).\n\nPreprocessor Macros:\nProcessed before compilation by textual substitution: #include (file inclusion), #define (object-like and function-like macros), #ifdef/#ifndef/#endif (include guards and conditional compilation), and #pragma once. Because macros ignore scope and types and can cause double-evaluation bugs, modern C++ prefers constexpr constants, inline functions, and templates over #define macros, reserving the preprocessor for include guards and platform-specific compilation.\n\nStandards Differences (Legacy vs. Modern C++):\n- Memory: Raw new/delete (C++98) -> Smart pointers & RAII (C++11+).\n- Null pointers: NULL / 0 (C++98) -> type-safe nullptr (C++11+).\n- Iteration: Verbose explicit iterators (C++98) -> range-based for (C++11), structured bindings (C++17), and std::ranges views (C++20+).\n- Error & Output ergonomics: Exceptions / error codes & iostreams (C++98) -> std::optional (C++17), std::format (C++20), std::expected and std::print (C++23).\n- Removals: std::auto_ptr, dynamic exception specifications (throw(int)), trigraphs, and the register storage class were deprecated and removed in C++17.",
+    "code_example": "#include <iostream>\n#include <string_view>\n\n// Conditional compilation macro\n#ifndef APP_VERSION\n#define APP_VERSION \"1.0.0\"\n#endif\n\n// Prefer constexpr / template over function-like #define macros\ntemplate <typename T>\nconstexpr T clampPositive(T v) noexcept { return v > 0 ? v : T{0}; }\n\nint main(int argc, char* argv[]) {\n    std::cout << \"App v\" << APP_VERSION << \" | C++ Standard: \" << __cplusplus << '\\n';\n    std::cout << \"Arguments received: \" << argc << '\\n';\n    for (int i = 0; i < argc; ++i) {\n        std::string_view arg = argv[i]; // Zero-copy view (C++17)\n        std::cout << \"  argv[\" << i << \"] = \" << arg << '\\n';\n    }\n    std::cout << \"Clamped(-5): \" << clampPositive(-5) << '\\n';\n    return 0;\n}"
+  }
+]

@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import ReactMarkdown from 'react-markdown';
 import Editor from '@monaco-editor/react';
 import {
   Play,
@@ -66,13 +65,14 @@ import {
   MissingKeyPrompt,
   ByokErrorBanner,
 } from './ApiKeySettingsModal';
+import { AcademicCurriculumReader } from './AcademicCurriculumReader';
 import {
-  PROGRAMMING_LANGUAGE_TRACKS,
-  WEB_DEVELOPMENT_TRACKS,
-  SQL_THEORY_CHAPTERS,
-  TheoryChapter,
-  LanguageTheoryTrack,
-} from '../utils/theoryData';
+  CURRICULUM_LANGUAGES,
+  PROGRAMMING_LANGUAGE_IDS,
+  WEB_LANGUAGE_IDS,
+  isCurriculumAvailable,
+  type CurriculumLanguageId,
+} from '../data/curriculum';
 import {
   QUIZ_BANK_TRACKS,
   getQuizTrackById,
@@ -117,231 +117,28 @@ export interface TerminalCodePayload {
 }
 
 // ============================================================================
-// SHARED CHAPTER SUB-SIDEBAR + REACT MARKDOWN THEORY READER
-// ============================================================================
-interface TheoryChapterReaderProps {
-  trackTitle: string;
-  trackSubtitle: string;
-  chapters: TheoryChapter[];
-  selectedChapterId: string;
-  onSelectChapter: (id: string) => void;
-  onOpenInTerminal: (payload: TerminalCodePayload) => void;
-}
-
-const TheoryChapterReader: React.FC<TheoryChapterReaderProps> = ({
-  trackTitle,
-  trackSubtitle,
-  chapters,
-  selectedChapterId,
-  onSelectChapter,
-  onOpenInTerminal,
-}) => {
-  const activeChapter =
-    chapters.find((c) => c.id === selectedChapterId) || chapters[0];
-
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* Chapter Sub-Sidebar */}
-      <aside
-        aria-label={`${trackTitle} Chapter Sub-Sidebar`}
-        className="lg:col-span-4 rounded-xl bg-[#0b101d] border border-slate-800/90 p-4 space-y-3"
-      >
-        <div className="px-2 pb-2 border-b border-slate-800/80 flex items-center justify-between">
-          <div>
-            <div className="text-[11px] font-mono font-semibold text-cyan-400 uppercase tracking-wider">
-              CHAPTER SUB-SIDEBAR
-            </div>
-            <div className="text-xs text-slate-400 mt-0.5">{trackSubtitle}</div>
-          </div>
-          <span className="text-xs font-mono text-slate-500 tabular-nums">
-            {chapters.length} Chapters
-          </span>
-        </div>
-
-        <nav aria-label="Curriculum Chapters" className="space-y-1.5">
-          {chapters.map((ch) => {
-            const isSelected = ch.id === activeChapter.id;
-            return (
-              <button
-                key={ch.id}
-                type="button"
-                onClick={() => onSelectChapter(ch.id)}
-                className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs transition-all flex items-start justify-between gap-2.5 cursor-pointer ${
-                  isSelected
-                    ? 'bg-cyan-500 text-slate-950 font-semibold shadow-[0_0_16px_rgba(34,211,238,0.28)]'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                }`}
-              >
-                <div className="min-w-0">
-                  <div
-                    className={`font-mono text-[10px] ${
-                      isSelected ? 'text-slate-900 font-bold' : 'text-cyan-400'
-                    }`}
-                  >
-                    MODULE 0{ch.moduleNumber}
-                  </div>
-                  <div className="truncate mt-0.5">{ch.title}</div>
-                </div>
-                <span
-                  className={`font-mono text-[10px] tabular-nums shrink-0 mt-0.5 ${
-                    isSelected ? 'text-slate-900 font-bold' : 'text-slate-500'
-                  }`}
-                >
-                  {ch.topics.length} topics
-                </span>
-              </button>
-            );
-          })}
-        </nav>
-      </aside>
-
-      {/* Detailed Markdown Theory Reader + Code Example Block */}
-      <div className="lg:col-span-8 space-y-5">
-        <article className="rounded-xl bg-[#0b101d] border border-slate-800/90 p-6 space-y-5">
-          {/* Chapter Header */}
-          <div className="border-b border-slate-800/80 pb-4">
-            <div className="flex items-center gap-2 text-xs font-mono text-cyan-400">
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>{activeChapter.categoryLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-slate-400 tabular-nums">
-                {activeChapter.topics.length} Syllabus Topics
-              </span>
-            </div>
-            <h3 className="text-xl font-display font-bold text-white mt-1.5">
-              {activeChapter.title}
-            </h3>
-          </div>
-
-          {/* Syllabus Topics List from Uploaded JSON */}
-          <div className="rounded-xl bg-[#060911] border border-slate-800/80 p-4 space-y-2.5">
-            <div className="text-xs font-mono font-semibold text-slate-300 flex items-center gap-2">
-              <Layers className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Syllabus Topics Included in This Module</span>
-            </div>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-slate-300">
-              {activeChapter.topics.map((topic, idx) => (
-                <li key={idx} className="flex items-start gap-2 leading-relaxed">
-                  <span className="font-mono text-cyan-400 shrink-0">
-                    {idx + 1}.
-                  </span>
-                  <span>{topic}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* React Markdown Theory Content */}
-          <div className="text-sm text-slate-200 leading-relaxed space-y-3">
-            <ReactMarkdown
-              components={{
-                h3: ({ children }) => (
-                  <h4 className="text-base font-display font-bold text-white pt-1">
-                    {children}
-                  </h4>
-                ),
-                h4: ({ children }) => (
-                  <h5 className="text-sm font-display font-semibold text-cyan-300 pt-2">
-                    {children}
-                  </h5>
-                ),
-                p: ({ children }) => (
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    {children}
-                  </p>
-                ),
-                ul: ({ children }) => (
-                  <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-300">
-                    {children}
-                  </ul>
-                ),
-                ol: ({ children }) => (
-                  <ol className="list-decimal pl-5 space-y-1.5 text-sm text-slate-300">
-                    {children}
-                  </ol>
-                ),
-                li: ({ children }) => (
-                  <li className="leading-relaxed">{children}</li>
-                ),
-                strong: ({ children }) => (
-                  <strong className="font-semibold text-white">{children}</strong>
-                ),
-                code: ({ children }) => (
-                  <code className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 font-mono text-xs text-cyan-300">
-                    {children}
-                  </code>
-                ),
-              }}
-            >
-              {activeChapter.markdownContent}
-            </ReactMarkdown>
-          </div>
-
-          {/* Code Example Block + Open in Terminal Button */}
-          <div className="rounded-xl bg-[#060911] border border-slate-800 overflow-hidden">
-            <div className="px-4 py-3 bg-[#080d19] border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-                <FileCode2 className="w-4 h-4 text-cyan-400" />
-                <span>{activeChapter.codeFilename}</span>
-                <span aria-hidden="true">·</span>
-                <span className="text-slate-500 uppercase">
-                  {activeChapter.codeLanguage}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenInTerminal({
-                    filename: activeChapter.codeFilename,
-                    language: activeChapter.codeLanguage,
-                    code: activeChapter.codeExample,
-                    command: activeChapter.terminalCommand,
-                    output: activeChapter.terminalOutput,
-                    chapterTitle: activeChapter.title,
-                  })
-                }
-                className="px-4 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold text-xs inline-flex items-center gap-1.5 shadow-[0_0_16px_rgba(34,211,238,0.28)] transition-all cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <TerminalIcon className="w-3.5 h-3.5" />
-                <span>Open in Terminal</span>
-              </button>
-            </div>
-
-            <pre className="p-4 font-mono text-xs sm:text-sm text-slate-100 overflow-x-auto leading-relaxed">
-              <code>{activeChapter.codeExample}</code>
-            </pre>
-          </div>
-        </article>
-      </div>
-    </div>
-  );
-};
-
-// ============================================================================
 // 1. PROGRAMMING LANGUAGES VIEW (4 Track Cards: C, C++, Java, Python)
 // ============================================================================
 export const ProgrammingLanguagesView: React.FC<{
+  userId?: string;
   onAwardXp: (amount: number, reason: string) => void;
   onOpenInTerminal: (payload: TerminalCodePayload) => void;
-}> = ({ onAwardXp, onOpenInTerminal }) => {
-  const [selectedTrackId, setSelectedTrackId] = useState<'c' | 'cpp' | 'java' | 'python'>('c');
-  const activeTrack: LanguageTheoryTrack =
-    PROGRAMMING_LANGUAGE_TRACKS.find((t) => t.id === selectedTrackId) ||
-    PROGRAMMING_LANGUAGE_TRACKS[0];
+  onCompleteTopic?: (topicLabel: string) => void;
+}> = ({ userId, onAwardXp, onOpenInTerminal, onCompleteTopic }) => {
+  const [selectedTrackId, setSelectedTrackId] = useState<
+    'c' | 'cpp' | 'java' | 'python'
+  >('c');
+  const activeMeta = CURRICULUM_LANGUAGES[selectedTrackId];
 
-  const [selectedChapterId, setSelectedChapterId] = useState<string>(
-    activeTrack.chapters[0].id
-  );
-
-  const handleSelectTrackCard = (track: LanguageTheoryTrack) => {
-    setSelectedTrackId(track.id);
-    setSelectedChapterId(track.chapters[0].id);
-  };
-
-  const handleOpenInTerminalWithXp = (payload: TerminalCodePayload) => {
-    onAwardXp(25, `Opened ${payload.filename} in Terminal`);
-    onOpenInTerminal(payload);
+  const handleSwitchLanguage = (langId: CurriculumLanguageId) => {
+    if (
+      langId === 'c' ||
+      langId === 'cpp' ||
+      langId === 'java' ||
+      langId === 'python'
+    ) {
+      setSelectedTrackId(langId);
+    }
   };
 
   return (
@@ -349,17 +146,20 @@ export const ProgrammingLanguagesView: React.FC<{
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
         <div>
           <p className="text-xs font-mono text-cyan-400 tracking-wide">
-            MODULE 01 · SYSTEMS & RUNTIME TRACKS
+            MODULE 01 · SYSTEMS &amp; RUNTIME TRACKS
           </p>
           <h2 className="text-2xl font-display font-bold text-white mt-1">
             Programming Languages Studio
           </h2>
           <p className="text-sm text-slate-400 mt-1">
-            Select any of the 4 core language tracks (C, C++, Java, Python) to explore chapter theory and execute code in the Terminal.
+            Select any of the 4 core language tracks (C, C++, Java, Python) to study long-form academic course notes and execute code directly in the Terminal.
           </p>
         </div>
         <div className="text-xs font-mono text-slate-400 tabular-nums shrink-0">
-          Active Track: <span className="text-cyan-400 font-semibold">{activeTrack.name} ({activeTrack.chapters.length} Modules)</span>
+          Active Track:{' '}
+          <span className="text-cyan-400 font-semibold">
+            {activeMeta.name} · {activeMeta.compilerTag}
+          </span>
         </div>
       </div>
 
@@ -368,13 +168,15 @@ export const ProgrammingLanguagesView: React.FC<{
         aria-label="Programming Language Tracks"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
-        {PROGRAMMING_LANGUAGE_TRACKS.map((track) => {
-          const isSelected = track.id === activeTrack.id;
+        {PROGRAMMING_LANGUAGE_IDS.map((langId) => {
+          const track = CURRICULUM_LANGUAGES[langId];
+          const isSelected = langId === selectedTrackId;
+          const available = isCurriculumAvailable(langId);
           return (
             <button
-              key={track.id}
+              key={langId}
               type="button"
-              onClick={() => handleSelectTrackCard(track)}
+              onClick={() => handleSwitchLanguage(langId)}
               className={`text-left rounded-xl p-5 border transition-all flex flex-col justify-between gap-3 cursor-pointer ${
                 isSelected
                   ? 'bg-[#0d1526] border-cyan-400 shadow-[0_0_24px_rgba(34,211,238,0.18)]'
@@ -383,12 +185,22 @@ export const ProgrammingLanguagesView: React.FC<{
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2 text-[11px] font-mono whitespace-nowrap">
-                  <span className="text-cyan-400 shrink-0">{track.badge}</span>
-                  <span className="text-slate-500 truncate">{track.compilerTag}</span>
+                  <span
+                    className={
+                      available
+                        ? 'text-cyan-400 shrink-0'
+                        : 'text-amber-400/90 shrink-0'
+                    }
+                  >
+                    {available ? 'FULL NOTES' : 'COMING SOON'}
+                  </span>
+                  <span className="text-slate-500 truncate">
+                    {track.compilerTag}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <h3 className="text-xl font-display font-bold text-white">
-                    {track.name}
+                    {track.shortName}
                   </h3>
                   <Code2
                     className={`w-4 h-4 ${
@@ -402,8 +214,16 @@ export const ProgrammingLanguagesView: React.FC<{
               </div>
 
               <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-                <span className={isSelected ? 'text-cyan-300 font-semibold' : 'text-slate-400'}>
-                  {isSelected ? 'Viewing Syllabus' : 'Open Track'}
+                <span
+                  className={
+                    isSelected ? 'text-cyan-300 font-semibold' : 'text-slate-400'
+                  }
+                >
+                  {isSelected
+                    ? 'Viewing Course'
+                    : available
+                    ? 'Open Notes'
+                    : 'View Status'}
                 </span>
                 <ArrowRight
                   className={`w-3.5 h-3.5 ${
@@ -416,14 +236,14 @@ export const ProgrammingLanguagesView: React.FC<{
         })}
       </section>
 
-      {/* Chapter Sub-Sidebar & Detailed Markdown Theory Reader */}
-      <TheoryChapterReader
-        trackTitle={activeTrack.name}
-        trackSubtitle={activeTrack.compilerTag}
-        chapters={activeTrack.chapters}
-        selectedChapterId={selectedChapterId}
-        onSelectChapter={setSelectedChapterId}
-        onOpenInTerminal={handleOpenInTerminalWithXp}
+      {/* Academic Long-Form Curriculum Reader (Lazy-Loaded Local JSON) */}
+      <AcademicCurriculumReader
+        languageId={selectedTrackId}
+        userId={userId}
+        onAwardXp={onAwardXp}
+        onCompleteTopic={onCompleteTopic}
+        onOpenInTerminal={onOpenInTerminal}
+        onSwitchLanguage={handleSwitchLanguage}
       />
     </div>
   );
@@ -541,19 +361,14 @@ const WEB_PRESETS: WebPreset[] = [
 ];
 
 export const WebDevView: React.FC<{
+  userId?: string;
   onAwardXp: (amount: number, reason: string) => void;
   onOpenInTerminal: (payload: TerminalCodePayload) => void;
-}> = ({ onAwardXp, onOpenInTerminal }) => {
+  onCompleteTopic?: (topicLabel: string) => void;
+}> = ({ userId, onAwardXp, onOpenInTerminal, onCompleteTopic }) => {
   const [selectedWebTrackId, setSelectedWebTrackId] = useState<
     'html' | 'css' | 'javascript' | 'sandbox'
   >('html');
-  const activeWebTrack =
-    WEB_DEVELOPMENT_TRACKS.find((t) => t.id === selectedWebTrackId) ||
-    WEB_DEVELOPMENT_TRACKS[0];
-
-  const [selectedChapterId, setSelectedChapterId] = useState<string>(
-    WEB_DEVELOPMENT_TRACKS[0].chapters[0].id
-  );
 
   // Live Sandbox states
   const [presetId, setPresetId] = useState<string>(WEB_PRESETS[0].id);
@@ -566,14 +381,10 @@ export const WebDevView: React.FC<{
     'Live DOM preview synced.'
   );
 
-  const handleSelectWebTrack = (id: 'html' | 'css' | 'javascript' | 'sandbox') => {
+  const handleSelectWebTrack = (
+    id: 'html' | 'css' | 'javascript' | 'sandbox'
+  ) => {
     setSelectedWebTrackId(id);
-    if (id !== 'sandbox') {
-      const found = WEB_DEVELOPMENT_TRACKS.find((t) => t.id === id);
-      if (found) {
-        setSelectedChapterId(found.chapters[0].id);
-      }
-    }
   };
 
   const handleSelectPreset = (preset: WebPreset) => {
@@ -620,22 +431,29 @@ export const WebDevView: React.FC<{
           aria-label="Web Development Tracks"
           className="flex items-center gap-1.5 p-1.5 rounded-xl bg-[#090d16] border border-slate-800/90 shrink-0"
         >
-          {WEB_DEVELOPMENT_TRACKS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={selectedWebTrackId === t.id}
-              onClick={() => handleSelectWebTrack(t.id)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                selectedWebTrackId === t.id
-                  ? 'bg-cyan-500 text-slate-950 shadow-[0_0_16px_rgba(34,211,238,0.28)]'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              {t.name}
-            </button>
-          ))}
+          {WEB_LANGUAGE_IDS.map((langId) => {
+            const meta = CURRICULUM_LANGUAGES[langId];
+            return (
+              <button
+                key={langId}
+                type="button"
+                role="tab"
+                aria-selected={selectedWebTrackId === langId}
+                onClick={() =>
+                  handleSelectWebTrack(
+                    langId as 'html' | 'css' | 'javascript'
+                  )
+                }
+                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  selectedWebTrackId === langId
+                    ? 'bg-cyan-500 text-slate-950 shadow-[0_0_16px_rgba(34,211,238,0.28)]'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {meta.shortName}
+              </button>
+            );
+          })}
           <button
             type="button"
             role="tab"
@@ -653,16 +471,12 @@ export const WebDevView: React.FC<{
       </div>
 
       {selectedWebTrackId !== 'sandbox' ? (
-        <TheoryChapterReader
-          trackTitle={activeWebTrack.name}
-          trackSubtitle={activeWebTrack.title}
-          chapters={activeWebTrack.chapters}
-          selectedChapterId={selectedChapterId}
-          onSelectChapter={setSelectedChapterId}
-          onOpenInTerminal={(payload) => {
-            onAwardXp(25, `Opened ${payload.filename} in Terminal`);
-            onOpenInTerminal(payload);
-          }}
+        <AcademicCurriculumReader
+          languageId={selectedWebTrackId}
+          userId={userId}
+          onAwardXp={onAwardXp}
+          onCompleteTopic={onCompleteTopic}
+          onOpenInTerminal={onOpenInTerminal}
         />
       ) : (
         <div className="space-y-4">
@@ -807,12 +621,11 @@ const SQL_PRESETS = [
 ];
 
 export const SqlWorkbenchView: React.FC<{
+  userId?: string;
   onAwardXp: (amount: number, reason: string) => void;
   onOpenInTerminal: (payload: TerminalCodePayload) => void;
-}> = ({ onAwardXp, onOpenInTerminal }) => {
-  const [selectedSqlChapterId, setSelectedSqlChapterId] = useState<string>(
-    SQL_THEORY_CHAPTERS[0].id
-  );
+  onCompleteTopic?: (topicLabel: string) => void;
+}> = ({ userId, onAwardXp, onOpenInTerminal, onCompleteTopic }) => {
   const [sqlInput, setSqlInput] = useState<string>(SQL_PRESETS[0].query);
   const [result, setResult] = useState(() =>
     executeSqlQuery(SQL_PRESETS[0].query)
@@ -838,13 +651,13 @@ export const SqlWorkbenchView: React.FC<{
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
         <div>
           <p className="text-xs font-mono text-cyan-400 tracking-wide">
-            MODULE 03 · RELATIONAL DATABASE ENGINE & CURRICULUM
+            MODULE 03 · RELATIONAL DATABASE ENGINE &amp; CURRICULUM
           </p>
           <h2 className="text-2xl font-display font-bold text-white mt-1">
-            SQL Theory & Query Workbench
+            SQL Theory &amp; Query Workbench
           </h2>
           <p className="text-sm text-slate-400 mt-1">
-            Study relational algebra, DDL/DML, aggregations, and joins in the theory reader or run live queries below.
+            Study relational algebra, DDL/DML, aggregations, and joins in the academic reader or run live queries below.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -861,17 +674,13 @@ export const SqlWorkbenchView: React.FC<{
         </div>
       </div>
 
-      {/* SQL Chapter Sub-Sidebar + Markdown Theory Reader */}
-      <TheoryChapterReader
-        trackTitle="SQL"
-        trackSubtitle="Relational Algebra, DDL, DML, Joins & ACID"
-        chapters={SQL_THEORY_CHAPTERS}
-        selectedChapterId={selectedSqlChapterId}
-        onSelectChapter={setSelectedSqlChapterId}
-        onOpenInTerminal={(payload) => {
-          onAwardXp(25, `Opened ${payload.filename} in Terminal`);
-          onOpenInTerminal(payload);
-        }}
+      {/* Academic SQL Curriculum Reader (Lazy-Loaded Local JSON) */}
+      <AcademicCurriculumReader
+        languageId="sql"
+        userId={userId}
+        onAwardXp={onAwardXp}
+        onCompleteTopic={onCompleteTopic}
+        onOpenInTerminal={onOpenInTerminal}
       />
 
       {/* Interactive SQL Query Workbench */}
