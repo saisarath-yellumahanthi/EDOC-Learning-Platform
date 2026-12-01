@@ -48,6 +48,7 @@ import {
   hasUserGeminiKey,
   GEMINI_KEY_CHANGED_EVENT,
 } from '../lib/geminiByok';
+import { PUBLIC_LEGAL_ROUTES, navigateToPath } from '../utils/publicRoutes';
 
 interface DashboardShellProps {
   user: AuthenticatedUser;
@@ -869,8 +870,41 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
         {/* ================================================================= */}
         {/* FOOTER (Matching Dashboard_418ae0e6.jpeg)                          */}
         {/* ================================================================= */}
-        <footer className="mt-auto border-t border-slate-800/80 bg-[#050810] px-4 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+        <footer className="mt-auto border-t border-slate-800/80 bg-[#050810] px-4 sm:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-400">
           <div>— Next-Generation Developer Learning & Competitive Engine</div>
+          <nav
+            aria-label="Legal and Support Links"
+            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-400"
+          >
+            {PUBLIC_LEGAL_ROUTES.map((route, idx) => (
+              <React.Fragment key={route.path}>
+                {idx > 0 && (
+                  <span className="text-slate-700" aria-hidden="true">
+                    ·
+                  </span>
+                )}
+                <a
+                  href={route.path}
+                  onClick={(e) => {
+                    if (
+                      e.metaKey ||
+                      e.ctrlKey ||
+                      e.shiftKey ||
+                      e.altKey ||
+                      e.button !== 0
+                    ) {
+                      return;
+                    }
+                    e.preventDefault();
+                    navigateToPath(route.path);
+                  }}
+                  className="hover:text-slate-200 transition-colors whitespace-nowrap"
+                >
+                  {route.shortLabel}
+                </a>
+              </React.Fragment>
+            ))}
+          </nav>
           <div className="font-mono text-[11px] text-slate-500">
             © 2026 edoc platform. Engineered for deep work.
           </div>

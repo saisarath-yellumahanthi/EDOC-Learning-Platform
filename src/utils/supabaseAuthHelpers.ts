@@ -144,3 +144,102 @@ export function resolveProfileDisplayName(
 
   return 'EDOC Student';
 }
+
+const RATE_LIMIT_BACKOFF_DELAYS_MS = [1000, 2000, 4000] as const;
+
+function getErrorStatusAndMessage(err: unknown): {
+  status?: number;
+  code?: string;
+  message: string;
+} {
+  if (!err || typeof err !== 'object') {
+    return { message: typeof err === 'string' ? err : '' };
+  }
+  const record = err as Record<string, unknown>;
+  const status =
+    typeof record.status === 'number'
+      ? record.status
+      : typeof record.statusCode === 'number'
+      ? record.statusCode
+      : undefined;
+  const code = typeof record.code === 'string' ? record.code : undefined;
+  const message = typeof record.message === 'string' ? record.message : '';
+  return { status, code, message };
+}
+
+export function isSupabaseRateLimitError(err: unknown): boolean {
+  if (!err) return false;
+  const { status, code, message } = getErrorStatusAndMessage(err);
+  if (status === 429) return true;
+
+  const lowerCode = (code ?? '').toLowerCase();
+  if (
+    lowerCode === 'over_request_rate_limit' ||
+    lowerCode === 'over_email_send_rate_limit' ||
+    lowerCode === 'too_many_requests'
+  ) {
+    return true;
+  }
+
+  const lowerMsg = message.toLowerCase();
+  return (
+    lowerMsg.includes('429') ||
+    lowerMsg.includes('rate limit') ||
+    lowerMsg.includes('too many requests') ||
+    lowerMsg.includes('over_email_send_rate_limit')
+  );
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function getRetryDelayWithJitter(baseDelayMs: number): number {
+  const jitterMs = 100 + Math.floor(Math.random() * 201); // 100–300 ms
+  return baseDelayMs + jitterMs;
+}
+
+/**
+ * Executes a Supabase Auth call with automatic exponential backoff on HTTP 429 / rate-limit errors.
+ * Retries up to 3 times with delays of 1000 ms, 2000 ms, and 4000 ms plus 100–300 ms jitter.
+ * Supports both thrown errors and Supabase `{ data, error }` responses.
+ */
+export async function withRateLimitRetry<T>(
+  fn: () => Promise<T>,
+  onRetry?: (attempt: number, delayMs: number) => void
+): Promise<T> {
+  const maxRetries = RATE_LIMIT_BACKOFF_DELAYS_MS.length;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const result = await fn();
+
+      const maybeError =
+        result && typeof result === 'object' && 'error' in result
+          ? (result as { error?: unknown }).error
+          : null;
+
+      if (maybeError && isSupabaseRateLimitError(maybeError) && attempt < maxRetries) {
+        const delayMs = getRetryDelayWithJitter(RATE_LIMIT_BACKOFF_DELAYS_MS[attempt]);
+        onRetry?.(attempt + 1, delayMs);
+        await sleep(delayMs);
+        continue;
+      }
+
+      return result;
+    } catch (err: unknown) {
+      if (isSupabaseRateLimitError(err) && attempt < maxRetries) {
+        const delayMs = getRetryDelayWithJitter(RATE_LIMIT_BACKOFF_DELAYS_MS[attempt]);
+        onRetry?.(attempt + 1, delayMs);
+        await sleep(delayMs);
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  return fn();
+}
+

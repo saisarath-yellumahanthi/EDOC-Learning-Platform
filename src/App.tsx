@@ -3,11 +3,17 @@ import type { User as SupabaseAuthUser } from '@supabase/supabase-js';
 import { Loader2 } from 'lucide-react';
 import { AuthScreen, AuthenticatedUser } from './components/AuthScreen';
 import { DashboardShell } from './components/DashboardShell';
+import { LegalCompliancePages } from './components/LegalCompliancePages';
+import {
+  ROUTE_CHANGE_EVENT,
+  matchPublicLegalRoute,
+} from './utils/publicRoutes';
 import { calculateLevelFromXp, isEduEmail } from './utils/edocLogic';
 import {
   supabase,
   isSupabaseConfigured,
   fetchUserProfile,
+  updateLastLoginTimestamp,
 } from './lib/supabase';
 import { resolveProfileDisplayName } from './utils/supabaseAuthHelpers';
 import { normalizeUserRole } from './utils/adminLogic';
@@ -57,10 +63,25 @@ function saveUserProgress(userId: string, progress: StoredProgressSnapshot): voi
 }
 
 export default function App() {
+  const [currentPath, setCurrentPath] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
   const [isAuthInitializing, setIsAuthInitializing] = useState<boolean>(
     isSupabaseConfigured
   );
+
+  useEffect(() => {
+    const syncPathname = () => {
+      setCurrentPath(window.location.pathname);
+    };
+    window.addEventListener('popstate', syncPathname);
+    window.addEventListener(ROUTE_CHANGE_EVENT, syncPathname);
+    return () => {
+      window.removeEventListener('popstate', syncPathname);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, syncPathname);
+    };
+  }, []);
 
   const hydrateAuthenticatedUser = useCallback(
     async (authUser: SupabaseAuthUser): Promise<AuthenticatedUser> => {
@@ -68,6 +89,8 @@ export default function App() {
       const metadataFullName =
         typeof authUser.user_metadata?.full_name === 'string'
           ? authUser.user_metadata.full_name
+          : typeof authUser.user_metadata?.name === 'string'
+          ? authUser.user_metadata.name
           : null;
 
       // Read full_name and role from public.profiles for the sidebar footer and role-gated Admin Panel
@@ -134,11 +157,34 @@ export default function App() {
         }
       });
 
-    // Subscribe to Supabase Auth state changes cleanly
+    // Subscribe to Supabase Auth state changes cleanly (including Google OAuth redirects)
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      void syncSessionUser(session?.user ?? null);
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      const nextUser = session?.user ?? null;
+      if (event === 'SIGNED_IN' && nextUser) {
+        void updateLastLoginTimestamp(nextUser.id);
+
+        if (typeof window !== 'undefined') {
+          const searchParams = new URLSearchParams(window.location.search);
+          const hasOAuthQuery =
+            searchParams.has('code') ||
+            searchParams.has('error') ||
+            searchParams.has('error_description');
+          const hasOAuthHash =
+            window.location.hash.includes('access_token=') ||
+            window.location.hash.includes('refresh_token=');
+
+          if (hasOAuthQuery || hasOAuthHash) {
+            window.history.replaceState(
+              {},
+              document.title,
+              window.location.pathname || '/'
+            );
+          }
+        }
+      }
+      void syncSessionUser(nextUser);
     });
 
     return () => {
@@ -209,6 +255,16 @@ export default function App() {
       };
     });
   };
+
+  const publicLegalPath = matchPublicLegalRoute(currentPath);
+  if (publicLegalPath) {
+    return (
+      <LegalCompliancePages
+        path={publicLegalPath}
+        isAuthenticated={Boolean(user)}
+      />
+    );
+  }
 
   if (isAuthInitializing) {
     return (

@@ -21,7 +21,44 @@ import {
   supabaseConfigStatus,
   updateLastLoginTimestamp,
 } from '../lib/supabase';
-import { formatSupabaseAuthError } from '../utils/supabaseAuthHelpers';
+import {
+  formatSupabaseAuthError,
+  withRateLimitRetry,
+} from '../utils/supabaseAuthHelpers';
+import { PUBLIC_LEGAL_ROUTES, navigateToPath } from '../utils/publicRoutes';
+import { TurnstileCaptcha } from './TurnstileCaptcha';
+
+const TURNSTILE_SITE_KEY = (
+  import.meta.env.VITE_TURNSTILE_SITE_KEY || ''
+).trim();
+
+const RATE_LIMIT_RETRY_MESSAGE =
+  'High traffic right now — signing you in automatically...';
+
+const GoogleMarkIcon: React.FC = () => (
+  <svg
+    className="w-4 h-4 shrink-0"
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+  >
+    <path
+      fill="#4285F4"
+      d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"
+    />
+    <path
+      fill="#34A853"
+      d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.14-4.06 1.14-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.1z"
+    />
+    <path
+      fill="#EA4335"
+      d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"
+    />
+  </svg>
+);
 
 export type AuthenticatedUser = UserProfile;
 
@@ -63,19 +100,35 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [authAction, setAuthAction] = useState<
+    'idle' | 'google' | 'signin' | 'signup'
+  >('idle');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [retryStatusMsg, setRetryStatusMsg] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
+
+  const isSubmitting = authAction !== 'idle';
 
   const fullNameInputRef = useRef<HTMLInputElement | null>(null);
   const emailInputRef = useRef<HTMLInputElement | null>(null);
 
   const eduVerified = isEduEmail(email);
 
+  const resetCaptchaWidget = () => {
+    if (!TURNSTILE_SITE_KEY) return;
+    setCaptchaToken(null);
+    setTurnstileResetSignal((prev) => prev + 1);
+  };
+
   const switchMode = (nextMode: 'signin' | 'signup', shouldFocus = false) => {
+    if (isSubmitting) return;
     setMode(nextMode);
     setErrorMsg(null);
     setSuccessMsg(null);
+    setRetryStatusMsg(null);
+    resetCaptchaWidget();
     if (shouldFocus) {
       window.requestAnimationFrame(() => {
         if (nextMode === 'signup') {
@@ -87,10 +140,62 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleGoogleSignIn = async () => {
+    if (isSubmitting) return;
     setErrorMsg(null);
     setSuccessMsg(null);
+    setRetryStatusMsg(null);
+
+    if (!isSupabaseConfigured || !supabase) {
+      setErrorMsg(
+        supabaseConfigStatus.reason ||
+          'Supabase authentication is not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.'
+      );
+      return;
+    }
+
+    const client = supabase;
+    setAuthAction('google');
+    try {
+      const { error } = await withRateLimitRetry(
+        () =>
+          client.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+              redirectTo: window.location.origin,
+            },
+          }),
+        () => {
+          setRetryStatusMsg(RATE_LIMIT_RETRY_MESSAGE);
+        }
+      );
+
+      if (error) {
+        setRetryStatusMsg(null);
+        setErrorMsg(formatSupabaseAuthError(error.message, mode));
+        setAuthAction('idle');
+        return;
+      }
+
+      // Browser navigates away for OAuth; unlock safely if redirect was cancelled or blocked
+      window.setTimeout(() => {
+        setAuthAction((current) => (current === 'google' ? 'idle' : current));
+        setRetryStatusMsg(null);
+      }, 8000);
+    } catch (err: unknown) {
+      setRetryStatusMsg(null);
+      const detail = err instanceof Error ? err.message : String(err ?? '');
+      setErrorMsg(formatSupabaseAuthError(detail, mode));
+      setAuthAction('idle');
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setRetryStatusMsg(null);
 
     if (!isSupabaseConfigured || !supabase) {
       setErrorMsg(
@@ -106,24 +211,43 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
       return;
     }
 
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setErrorMsg('Please complete the security check before continuing.');
+      return;
+    }
+
+    const client = supabase;
     const normalizedEmail = email.trim().toLowerCase();
     const trimmedName = fullName.trim();
+    const activeCaptchaToken = TURNSTILE_SITE_KEY ? captchaToken : null;
 
-    setIsSubmitting(true);
+    setAuthAction(mode);
     try {
       if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({
-          email: normalizedEmail,
-          password,
-          options: {
-            data: {
-              full_name: trimmedName,
-            },
-          },
-        });
+        const { data, error } = await withRateLimitRetry(
+          () =>
+            client.auth.signUp({
+              email: normalizedEmail,
+              password,
+              options: {
+                data: {
+                  full_name: trimmedName,
+                },
+                ...(activeCaptchaToken
+                  ? { captchaToken: activeCaptchaToken }
+                  : {}),
+              },
+            }),
+          () => {
+            setRetryStatusMsg(RATE_LIMIT_RETRY_MESSAGE);
+          }
+        );
+
+        setRetryStatusMsg(null);
 
         if (error) {
           setErrorMsg(formatSupabaseAuthError(error.message, 'signup'));
+          resetCaptchaWidget();
           return;
         }
 
@@ -137,6 +261,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
           setErrorMsg(
             'An account with this email address already exists. Please sign in instead.'
           );
+          resetCaptchaWidget();
           return;
         }
 
@@ -151,17 +276,30 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
         );
         setMode('signin');
         setPassword('');
+        resetCaptchaWidget();
         return;
       }
 
       // Sign-In mode via Supabase Auth
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: normalizedEmail,
-        password,
-      });
+      const { data, error } = await withRateLimitRetry(
+        () =>
+          client.auth.signInWithPassword({
+            email: normalizedEmail,
+            password,
+            ...(activeCaptchaToken
+              ? { options: { captchaToken: activeCaptchaToken } }
+              : {}),
+          }),
+        () => {
+          setRetryStatusMsg(RATE_LIMIT_RETRY_MESSAGE);
+        }
+      );
+
+      setRetryStatusMsg(null);
 
       if (error) {
         setErrorMsg(formatSupabaseAuthError(error.message, 'signin'));
+        resetCaptchaWidget();
         return;
       }
 
@@ -170,10 +308,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
         onSignedIn?.();
       }
     } catch (err: unknown) {
+      setRetryStatusMsg(null);
       const detail = err instanceof Error ? err.message : String(err ?? '');
       setErrorMsg(formatSupabaseAuthError(detail, mode));
+      resetCaptchaWidget();
     } finally {
-      setIsSubmitting(false);
+      setAuthAction('idle');
     }
   };
 
@@ -253,7 +393,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
           </div>
 
           {/* Right Authentication Card Column */}
-          <div className="lg:col-span-6 xl:col-span-5 flex justify-center lg:justify-end w-full">
+          <div className="lg:col-span-6 xl:col-span-5 flex flex-col items-center lg:items-end w-full">
             <section
               aria-label="EDOC Student Authentication"
               className="relative w-full max-w-[432px] rounded-[22px] bg-[#101412]/92 backdrop-blur-xl border border-white/[0.09] shadow-[0_32px_90px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.06)] overflow-hidden p-6 sm:p-7"
@@ -290,8 +430,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
                     type="button"
                     role="tab"
                     aria-selected={mode === 'signin'}
+                    disabled={isSubmitting}
                     onClick={() => switchMode('signin')}
-                    className={`py-2.5 px-3 text-xs font-semibold rounded-[8px] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a6eb2e]/60 ${
+                    className={`py-2.5 px-3 text-xs font-semibold rounded-[8px] transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a6eb2e]/60 ${
                       mode === 'signin'
                         ? 'bg-[#232926] text-white border border-white/[0.08] shadow-sm'
                         : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
@@ -303,8 +444,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
                     type="button"
                     role="tab"
                     aria-selected={mode === 'signup'}
+                    disabled={isSubmitting}
                     onClick={() => switchMode('signup')}
-                    className={`py-2.5 px-3 text-xs font-semibold rounded-[8px] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a6eb2e]/60 ${
+                    className={`py-2.5 px-3 text-xs font-semibold rounded-[8px] transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a6eb2e]/60 ${
                       mode === 'signup'
                         ? 'bg-[#232926] text-white border border-white/[0.08] shadow-sm'
                         : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
@@ -356,6 +498,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
                   </div>
                 )}
 
+                {retryStatusMsg && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="mb-4 flex items-start gap-2.5 rounded-xl bg-[#162010] border border-[#a6eb2e]/35 px-3.5 py-2.5 text-xs text-[#dcf9a6]"
+                  >
+                    <Loader2
+                      className="w-4 h-4 text-[#a6eb2e] shrink-0 mt-0.5 animate-spin"
+                      aria-hidden="true"
+                    />
+                    <span>{retryStatusMsg}</span>
+                  </div>
+                )}
+
                 {errorMsg && (
                   <div
                     role="alert"
@@ -368,6 +524,36 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
                     <span>{errorMsg}</span>
                   </div>
                 )}
+
+                {/* Google OAuth Button at Top of Form */}
+                <button
+                  type="button"
+                  onClick={handleGoogleSignIn}
+                  disabled={isSubmitting || !isSupabaseConfigured}
+                  className="w-full py-2.5 px-4 rounded-[10px] bg-[#181d1b] hover:bg-[#202724] active:bg-[#141816] disabled:opacity-55 disabled:cursor-not-allowed border border-white/[0.09] hover:border-white/[0.16] text-zinc-100 font-medium text-sm flex items-center justify-center gap-2.5 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a6eb2e]/60"
+                >
+                  {authAction === 'google' ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                      <span>Signing in...</span>
+                    </>
+                  ) : (
+                    <>
+                      <GoogleMarkIcon />
+                      <span>Continue with Google</span>
+                    </>
+                  )}
+                </button>
+
+                {/* Subtle Email / Password Divider */}
+                <div
+                  className="my-4 flex items-center gap-3 text-[11px] text-zinc-500"
+                  aria-hidden="true"
+                >
+                  <div className="h-px flex-1 bg-white/[0.07]" />
+                  <span>or continue with email</span>
+                  <div className="h-px flex-1 bg-white/[0.07]" />
+                </div>
 
                 <form onSubmit={handleSubmit} noValidate className="space-y-4">
                   {mode === 'signup' && (
@@ -483,15 +669,56 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
                   {mode === 'signup' && (
                     <p className="text-[11px] leading-relaxed text-zinc-400 pt-0.5">
                       By registering, you agree to EDOC&apos;s{' '}
-                      <span className="text-zinc-200 underline decoration-zinc-500/70 underline-offset-2">
+                      <a
+                        href="/terms"
+                        onClick={(e) => {
+                          if (
+                            e.metaKey ||
+                            e.ctrlKey ||
+                            e.shiftKey ||
+                            e.altKey ||
+                            e.button !== 0
+                          ) {
+                            return;
+                          }
+                          e.preventDefault();
+                          navigateToPath('/terms');
+                        }}
+                        className="text-zinc-200 hover:text-white underline decoration-zinc-500/70 underline-offset-2 transition-colors"
+                      >
                         Terms of Service
-                      </span>{' '}
+                      </a>{' '}
                       and{' '}
-                      <span className="text-zinc-200 underline decoration-zinc-500/70 underline-offset-2">
+                      <a
+                        href="/privacy-policy"
+                        onClick={(e) => {
+                          if (
+                            e.metaKey ||
+                            e.ctrlKey ||
+                            e.shiftKey ||
+                            e.altKey ||
+                            e.button !== 0
+                          ) {
+                            return;
+                          }
+                          e.preventDefault();
+                          navigateToPath('/privacy-policy');
+                        }}
+                        className="text-zinc-200 hover:text-white underline decoration-zinc-500/70 underline-offset-2 transition-colors"
+                      >
                         Privacy Policy
-                      </span>
+                      </a>
                       .
                     </p>
+                  )}
+
+                  {TURNSTILE_SITE_KEY && (
+                    <TurnstileCaptcha
+                      siteKey={TURNSTILE_SITE_KEY}
+                      resetSignal={turnstileResetSignal}
+                      onTokenChange={setCaptchaToken}
+                      onLoadError={(msg) => setErrorMsg(msg)}
+                    />
                   )}
 
                   <button
@@ -499,13 +726,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
                     disabled={isSubmitting || !isSupabaseConfigured}
                     className="w-full mt-1 py-3 px-5 rounded-[10px] bg-[#a6eb2e] hover:bg-[#b5f245] active:bg-[#94d622] disabled:opacity-55 disabled:cursor-not-allowed text-[#090d04] font-display font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_28px_rgba(166,235,46,0.28)] transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a6eb2e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#101412]"
                   >
-                    {isSubmitting ? (
+                    {authAction === 'signin' || authAction === 'signup' ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
                         <span>
-                          {mode === 'signup'
+                          {authAction === 'signup'
                             ? 'Creating Account...'
-                            : 'Signing In...'}
+                            : 'Signing in...'}
                         </span>
                       </>
                     ) : (
@@ -544,6 +771,41 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
                 </div>
               </div>
             </section>
+
+            {/* Subtle Public Legal & Compliance Links Below Card */}
+            <nav
+              aria-label="Legal and Support Links"
+              className="w-full max-w-[432px] mt-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] text-zinc-500"
+            >
+              {PUBLIC_LEGAL_ROUTES.map((route, idx) => (
+                <React.Fragment key={route.path}>
+                  {idx > 0 && (
+                    <span className="text-zinc-700" aria-hidden="true">
+                      ·
+                    </span>
+                  )}
+                  <a
+                    href={route.path}
+                    onClick={(e) => {
+                      if (
+                        e.metaKey ||
+                        e.ctrlKey ||
+                        e.shiftKey ||
+                        e.altKey ||
+                        e.button !== 0
+                      ) {
+                        return;
+                      }
+                      e.preventDefault();
+                      navigateToPath(route.path);
+                    }}
+                    className="hover:text-zinc-300 transition-colors whitespace-nowrap"
+                  >
+                    {route.shortLabel}
+                  </a>
+                </React.Fragment>
+              ))}
+            </nav>
           </div>
         </div>
       </main>
