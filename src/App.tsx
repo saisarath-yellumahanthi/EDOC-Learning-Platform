@@ -3,12 +3,19 @@ import type { User as SupabaseAuthUser } from '@supabase/supabase-js';
 import { Loader2 } from 'lucide-react';
 import { AuthScreen, AuthenticatedUser } from './components/AuthScreen';
 import { DashboardShell } from './components/DashboardShell';
+import { EdocHomePage } from './components/EdocHomePage';
 import { LegalCompliancePages } from './components/LegalCompliancePages';
 import {
   ROUTE_CHANGE_EVENT,
   matchPublicLegalRoute,
+  navigateToPath,
+  normalizePathname,
 } from './utils/publicRoutes';
-import { calculateLevelFromXp, isEduEmail } from './utils/edocLogic';
+import {
+  calculateLevelFromXp,
+  isEduEmail,
+  type NavSectionId,
+} from './utils/edocLogic';
 import {
   supabase,
   isSupabaseConfigured,
@@ -62,6 +69,24 @@ function saveUserProgress(userId: string, progress: StoredProgressSnapshot): voi
   }
 }
 
+const AUTH_ROUTE_PATHS = new Set(['/login', '/signin', '/signup', '/auth']);
+
+function resolveInitialWorkspaceSection(): NavSectionId {
+  if (typeof window === 'undefined') return 'home';
+  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  const pathname = window.location.pathname.replace(/^\/+/, '').toLowerCase();
+  const params = new URLSearchParams(window.location.search);
+  const sectionParam = (
+    params.get('section') ||
+    params.get('tab') ||
+    ''
+  ).toLowerCase();
+  if (hash === 'admin' || pathname === 'admin' || sectionParam === 'admin') {
+    return 'admin';
+  }
+  return 'home';
+}
+
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
@@ -70,10 +95,32 @@ export default function App() {
   const [isAuthInitializing, setIsAuthInitializing] = useState<boolean>(
     isSupabaseConfigured
   );
+  const [activeWorkspaceSection, setActiveWorkspaceSection] =
+    useState<NavSectionId>(resolveInitialWorkspaceSection);
+  const [pendingSectionAfterAuth, setPendingSectionAfterAuth] =
+    useState<NavSectionId | null>(null);
+  const [authInitialMode, setAuthInitialMode] = useState<'signin' | 'signup'>(
+    () =>
+      typeof window !== 'undefined' &&
+      normalizePathname(window.location.pathname) === '/signup'
+        ? 'signup'
+        : 'signin'
+  );
 
   useEffect(() => {
     const syncPathname = () => {
-      setCurrentPath(window.location.pathname);
+      const nextPath = window.location.pathname;
+      setCurrentPath(nextPath);
+      const normalized = normalizePathname(nextPath);
+      if (normalized === '/signup') {
+        setAuthInitialMode('signup');
+      } else if (
+        normalized === '/login' ||
+        normalized === '/signin' ||
+        normalized === '/auth'
+      ) {
+        setAuthInitialMode('signin');
+      }
     };
     window.addEventListener('popstate', syncPathname);
     window.addEventListener(ROUTE_CHANGE_EVENT, syncPathname);
@@ -256,6 +303,43 @@ export default function App() {
     });
   };
 
+  // When a user completes sign-in from /login or /signup, route cleanly into their destination
+  useEffect(() => {
+    if (!user) return;
+    const normalized = normalizePathname(currentPath);
+    if (AUTH_ROUTE_PATHS.has(normalized)) {
+      if (pendingSectionAfterAuth) {
+        setActiveWorkspaceSection(pendingSectionAfterAuth);
+        setPendingSectionAfterAuth(null);
+      }
+      navigateToPath('/');
+    } else if (pendingSectionAfterAuth) {
+      setActiveWorkspaceSection(pendingSectionAfterAuth);
+      setPendingSectionAfterAuth(null);
+    }
+  }, [user, currentPath, pendingSectionAfterAuth]);
+
+  const handleOpenAuthPage = (mode: 'signin' | 'signup') => {
+    setAuthInitialMode(mode);
+    navigateToPath(mode === 'signup' ? '/signup' : '/login');
+  };
+
+  const handleSelectHomeModule = (section: NavSectionId) => {
+    if (!user) {
+      setPendingSectionAfterAuth(section);
+      handleOpenAuthPage('signin');
+      return;
+    }
+    setActiveWorkspaceSection(section);
+  };
+
+  const handleReturnToHome = () => {
+    setActiveWorkspaceSection('home');
+    if (normalizePathname(currentPath) !== '/') {
+      navigateToPath('/');
+    }
+  };
+
   const publicLegalPath = matchPublicLegalRoute(currentPath);
   if (publicLegalPath) {
     return (
@@ -268,28 +352,56 @@ export default function App() {
 
   if (isAuthInitializing) {
     return (
-      <main className="min-h-screen w-full bg-[#060911] text-slate-100 flex items-center justify-center px-4">
+      <main className="min-h-screen w-full bg-[#06060b] text-slate-100 flex items-center justify-center px-4">
         <div
           role="status"
           aria-live="polite"
-          className="inline-flex items-center gap-3 rounded-xl bg-[#0b101d] border border-cyan-500/30 px-5 py-3.5 text-xs font-mono text-cyan-300 shadow-[0_0_25px_rgba(34,211,238,0.12)]"
+          className="inline-flex items-center gap-3 rounded-xl bg-[#0d0c18] border border-violet-500/30 px-5 py-3.5 text-xs font-mono text-violet-200 shadow-[0_0_25px_rgba(139,92,246,0.16)]"
         >
-          <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
+          <Loader2 className="w-4 h-4 animate-spin text-violet-400" />
           <span>Verifying EDOC Workspace session...</span>
         </div>
       </main>
     );
   }
 
-  // Strict authentication enforcement: Unauthenticated users are always locked to Sign-In / Sign-Up
+  const normalizedPath = normalizePathname(currentPath);
+
   if (!user) {
-    return <AuthScreen />;
+    if (AUTH_ROUTE_PATHS.has(normalizedPath)) {
+      return <AuthScreen initialMode={authInitialMode} />;
+    }
+
+    return (
+      <EdocHomePage
+        user={null}
+        onSelectModule={handleSelectHomeModule}
+        onOpenAuth={handleOpenAuthPage}
+        onSignOut={handleSignOut}
+      />
+    );
+  }
+
+  if (activeWorkspaceSection === 'home') {
+    return (
+      <EdocHomePage
+        user={user}
+        onSelectModule={handleSelectHomeModule}
+        onOpenAuth={handleOpenAuthPage}
+        onSignOut={handleSignOut}
+      />
+    );
   }
 
   return (
     <DashboardShell
       user={user}
-      onSignOut={handleSignOut}
+      initialSection={activeWorkspaceSection}
+      onReturnHome={handleReturnToHome}
+      onSignOut={() => {
+        setActiveWorkspaceSection('home');
+        void handleSignOut();
+      }}
       onAddXp={handleAddXp}
       onMarkDsaProblemSolved={handleMarkDsaProblemSolved}
       onMarkTopicCompleted={handleMarkTopicCompleted}

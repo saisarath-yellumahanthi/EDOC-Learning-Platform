@@ -52,6 +52,8 @@ import { PUBLIC_LEGAL_ROUTES, navigateToPath } from '../utils/publicRoutes';
 
 interface DashboardShellProps {
   user: AuthenticatedUser;
+  initialSection?: NavSectionId;
+  onReturnHome?: () => void;
   onSignOut: () => void;
   onAddXp: (delta: number) => void;
   onMarkDsaProblemSolved: (problemId: number, xpReward: number) => void;
@@ -88,6 +90,8 @@ const HOME_STAR_POSITIONS = [
 
 export const DashboardShell: React.FC<DashboardShellProps> = ({
   user,
+  initialSection,
+  onReturnHome,
   onSignOut,
   onAddXp,
   onMarkDsaProblemSolved,
@@ -96,7 +100,10 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   const isAdmin = isAdminRole(user.role);
 
   const resolveInitialSection = (): NavSectionId => {
-    if (typeof window === 'undefined') return 'home';
+    if (initialSection && initialSection !== 'home') {
+      return initialSection;
+    }
+    if (typeof window === 'undefined') return initialSection ?? 'home';
     const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
     const pathname = window.location.pathname.replace(/^\/+/, '').toLowerCase();
     const params = new URLSearchParams(window.location.search);
@@ -104,10 +111,16 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
     if (hash === 'admin' || pathname === 'admin' || sectionParam === 'admin') {
       return 'admin';
     }
-    return 'home';
+    return initialSection ?? 'home';
   };
 
   const [activeSection, setActiveSection] = useState<NavSectionId>(resolveInitialSection);
+
+  useEffect(() => {
+    if (initialSection && initialSection !== 'home') {
+      setActiveSection(initialSection);
+    }
+  }, [initialSection]);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isKeymapsOpen, setIsKeymapsOpen] = useState(false);
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
@@ -181,6 +194,12 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   };
 
   const navigateTo = (section: NavSectionId) => {
+    if (section === 'home' && onReturnHome) {
+      setMobileSidebarOpen(false);
+      setIsCommandPaletteOpen(false);
+      onReturnHome();
+      return;
+    }
     setActiveSection(section);
     setMobileSidebarOpen(false);
     setIsCommandPaletteOpen(false);

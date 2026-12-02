@@ -64,6 +64,7 @@ export type AuthenticatedUser = UserProfile;
 
 interface AuthScreenProps {
   onSignedIn?: () => void;
+  initialMode?: 'signin' | 'signup';
 }
 
 const AuthBrandBadge: React.FC<{ size?: 'nav' | 'card' }> = ({
@@ -94,8 +95,11 @@ const AuthBrandBadge: React.FC<{ size?: 'nav' | 'card' }> = ({
   );
 };
 
-export const AuthScreen: React.FC<AuthScreenProps> = ({ onSignedIn }) => {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+export const AuthScreen: React.FC<AuthScreenProps> = ({
+  onSignedIn,
+  initialMode = 'signin',
+}) => {
+  const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
