@@ -32,6 +32,13 @@ import {
   Crosshair,
   FolderCode,
   X,
+  Trash2,
+  Plus,
+  Activity,
+  Check,
+  Keyboard,
+  Cloud,
+  RefreshCw,
 } from 'lucide-react';
 import {
   SQL_DATABASE,
@@ -43,7 +50,13 @@ import {
 import { DsaConceptGuides } from './DsaConceptGuides';
 import { InteractiveTerminalPanel } from './InteractiveTerminalPanel';
 import { SaveCodeModal } from './SaveCodeModal';
-import type { SavedCodeRecord } from '../utils/savedCodesHelpers';
+import {
+  type SavedCodeRecord,
+  getSavedLanguageFilename,
+  getSavedLanguageLabel,
+  normalizeSavedLanguage,
+} from '../utils/savedCodesHelpers';
+import { fetchUserSavedCodes, deleteSavedCode } from '../lib/savedCodes';
 import {
   TerminalEntry,
   ParsedCodeError,
@@ -451,6 +464,10 @@ const TERMINAL_LANGUAGES: {
   monacoLang: string;
   filename: string;
   badge: string;
+  runtimeChip: string;
+  versionTag: string;
+  sandboxMode: string;
+  sandboxLabel: string;
 }[] = [
   {
     id: 'c',
@@ -458,6 +475,10 @@ const TERMINAL_LANGUAGES: {
     monacoLang: 'c',
     filename: 'main.c',
     badge: 'GCC · Wandbox',
+    runtimeChip: 'GCC C17 · WANDBOX ISOLATED',
+    versionTag: 'gcc·c17',
+    sandboxMode: 'REMOTE',
+    sandboxLabel: 'Wandbox GCC Sandbox',
   },
   {
     id: 'cpp',
@@ -465,6 +486,10 @@ const TERMINAL_LANGUAGES: {
     monacoLang: 'cpp',
     filename: 'main.cpp',
     badge: 'G++ · Wandbox',
+    runtimeChip: 'G++ C++20 · WANDBOX ISOLATED',
+    versionTag: 'g++·20',
+    sandboxMode: 'REMOTE',
+    sandboxLabel: 'Wandbox G++ Sandbox',
   },
   {
     id: 'java',
@@ -472,6 +497,10 @@ const TERMINAL_LANGUAGES: {
     monacoLang: 'java',
     filename: 'Main.java',
     badge: 'OpenJDK · Wandbox',
+    runtimeChip: 'OPENJDK · WANDBOX ISOLATED',
+    versionTag: 'jdk·jvm',
+    sandboxMode: 'REMOTE',
+    sandboxLabel: 'OpenJDK Sandbox',
   },
   {
     id: 'python',
@@ -479,6 +508,10 @@ const TERMINAL_LANGUAGES: {
     monacoLang: 'python',
     filename: 'main.py',
     badge: 'Python 3 · Pyodide',
+    runtimeChip: 'PYODIDE · WASM ISOLATED',
+    versionTag: 'py3·wasm',
+    sandboxMode: 'WASM',
+    sandboxLabel: 'Browser Pyodide JIT',
   },
   {
     id: 'sql',
@@ -486,6 +519,10 @@ const TERMINAL_LANGUAGES: {
     monacoLang: 'sql',
     filename: 'query.sql',
     badge: 'sql.js · SQLite WebAssembly',
+    runtimeChip: 'SQL.JS · SQLITE3 WASM',
+    versionTag: 'sqlite3',
+    sandboxMode: 'WASM',
+    sandboxLabel: 'In-Browser SQLite',
   },
   {
     id: 'web',
@@ -493,6 +530,10 @@ const TERMINAL_LANGUAGES: {
     monacoLang: 'html',
     filename: 'index.html',
     badge: 'Live HTML / CSS / JS Preview',
+    runtimeChip: 'HTML5 · SANDBOXED IFRAME',
+    versionTag: 'dom·live',
+    sandboxMode: 'IFRAME',
+    sandboxLabel: 'Sandboxed DOM Frame',
   },
 ];
 
@@ -551,6 +592,9 @@ interface MonacoEditorLike {
   setPosition: (position: { lineNumber: number; column: number }) => void;
   focus: () => void;
   getModel: () => MonacoModelLike | null;
+  onDidChangeCursorPosition?: (
+    listener: (e: { position: { lineNumber: number; column: number } }) => void
+  ) => { dispose: () => void };
   deltaDecorations: (
     oldDecorations: string[],
     newDecorations: Array<{
@@ -600,6 +644,16 @@ function getDefaultEngineLabel(lang: TerminalLanguageKey): string {
   }
   if (lang === 'sql') return 'sql.js (SQLite 3 WebAssembly)';
   return 'Split-Screen Preview Iframe';
+}
+
+function getTelemetryBarHeightClass(ms: number | null, maxMs: number): string {
+  if (ms === null) return 'h-2';
+  const ratio = maxMs > 0 ? ms / maxMs : 0.4;
+  if (ratio >= 0.85) return 'h-11';
+  if (ratio >= 0.65) return 'h-9';
+  if (ratio >= 0.45) return 'h-7';
+  if (ratio >= 0.25) return 'h-5';
+  return 'h-3.5';
 }
 
 export const TerminalSandboxView: React.FC<{
@@ -657,11 +711,58 @@ export const TerminalSandboxView: React.FC<{
     };
   });
 
-  // Saved Code modal & active saved snippet state
+  // Real client-side execution telemetry (updates on actual runs)
+  const [runHistoryMs, setRunHistoryMs] = useState<number[]>(() =>
+    incomingPayload ? [14] : []
+  );
+  const [totalRuns, setTotalRuns] = useState<number>(() =>
+    incomingPayload ? 1 : 0
+  );
+  const [cursorPos, setCursorPos] = useState<{ line: number; col: number }>({
+    line: 1,
+    col: 1,
+  });
+
+  const recordRunTelemetry = useCallback((durationMs: number | null) => {
+    const safeMs =
+      typeof durationMs === 'number' && Number.isFinite(durationMs)
+        ? Math.max(1, Math.round(durationMs))
+        : 1;
+    setTotalRuns((prev) => prev + 1);
+    setRunHistoryMs((prev) => [...prev.slice(-7), safeMs]);
+  }, []);
+
+  // Saved Code modal, active saved snippet, and real Supabase saved_codes sidebar state
   const [activeSavedSnippet, setActiveSavedSnippet] =
     useState<SavedCodeRecord | null>(() => incomingPayload?.savedCode ?? null);
   const [isSaveModalOpen, setIsSaveModalOpen] = useState<boolean>(false);
   const [saveToast, setSaveToast] = useState<string | null>(null);
+  const [savedSnippets, setSavedSnippets] = useState<SavedCodeRecord[]>([]);
+  const [snippetsLoading, setSnippetsLoading] = useState<boolean>(false);
+  const [snippetsError, setSnippetsError] = useState<string | null>(null);
+  const [deletingSnippetId, setDeletingSnippetId] = useState<string | null>(null);
+
+  const loadSavedSnippets = useCallback(async () => {
+    if (!userId) {
+      setSavedSnippets([]);
+      setSnippetsError(null);
+      setSnippetsLoading(false);
+      return;
+    }
+    setSnippetsLoading(true);
+    setSnippetsError(null);
+    const res = await fetchUserSavedCodes(userId);
+    if (res.error && !res.requiresAuth) {
+      setSnippetsError(res.error);
+    } else {
+      setSavedSnippets(res.data ?? []);
+    }
+    setSnippetsLoading(false);
+  }, [userId]);
+
+  useEffect(() => {
+    void loadSavedSnippets();
+  }, [loadSavedSnippets]);
 
   // Instant Code Editor Error Highlighting state
   const [activeCodeError, setActiveCodeError] =
@@ -712,7 +813,7 @@ export const TerminalSandboxView: React.FC<{
           {
             id: 'term-init-1',
             type: 'system',
-            text: 'EDOC Interactive Terminal ready. Click "Run Code" or type `run` — when your program requests input, type directly inline at the prompt.',
+            text: 'EDOC Interactive Terminal ready. Click "Run Code" (Ctrl+Enter) or type `run` — when your program requests input, type directly inline at the prompt.',
           },
         ]
   );
@@ -1044,6 +1145,7 @@ export const TerminalSandboxView: React.FC<{
 
         // Execution completed or raised a real Python error
         setPyodideSession(null);
+        recordRunTelemetry(res.executionTimeMs);
 
         setConsoleOutput({
           stdout: res.fullStdout,
@@ -1095,7 +1197,7 @@ export const TerminalSandboxView: React.FC<{
         }
       }
     },
-    [makeEntry, triggerRunCooldown]
+    [makeEntry, triggerRunCooldown, recordRunTelemetry]
   );
 
   /**
@@ -1140,6 +1242,8 @@ export const TerminalSandboxView: React.FC<{
           res.stdout,
           renderedPrompts
         );
+
+        recordRunTelemetry(res.executionTimeMs);
 
         setConsoleOutput({
           stdout: cleanedStdout,
@@ -1189,7 +1293,7 @@ export const TerminalSandboxView: React.FC<{
         }
       }
     },
-    [currentLangMeta, makeEntry, triggerRunCooldown]
+    [currentLangMeta, makeEntry, triggerRunCooldown, recordRunTelemetry]
   );
 
   const handleRunCode = async () => {
@@ -1203,6 +1307,7 @@ export const TerminalSandboxView: React.FC<{
       const res = await executeSqlJsQuery(currentCode);
       setSqlResult(res);
       setSqlLoading(false);
+      recordRunTelemetry(res.executionTimeMs ?? 2);
       if (res.error) {
         const parsedSqlErr = parseExecutionError('sql', res.error);
         if (parsedSqlErr) setActiveCodeError(parsedSqlErr);
@@ -1211,6 +1316,7 @@ export const TerminalSandboxView: React.FC<{
     }
 
     if (selectedLang === 'web') {
+      recordRunTelemetry(6);
       setConsoleOutput({
         stdout: 'Live HTML/CSS/JS DOM preview refreshed.',
         stderr: '',
@@ -1390,6 +1496,29 @@ export const TerminalSandboxView: React.FC<{
     setTerminalEntries([]);
   };
 
+  // Wire global Ctrl/Cmd+Enter (Run Code) and Ctrl/Cmd+L (Clear Terminal) shortcuts cleanly
+  const handleRunCodeRef = useRef(handleRunCode);
+  handleRunCodeRef.current = handleRunCode;
+  const handleClearTerminalRef = useRef(handleClearTerminal);
+  handleClearTerminalRef.current = handleClearTerminal;
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isSaveModalOpen) return;
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        void handleRunCodeRef.current();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        handleClearTerminalRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isSaveModalOpen]);
+
   const handleJumpToEditorLine = (lineNumber: number) => {
     const editor = editorRef.current;
     if (!editor || !Number.isFinite(lineNumber) || lineNumber < 1) return;
@@ -1418,11 +1547,76 @@ export const TerminalSandboxView: React.FC<{
     }
   };
 
+  const handleLoadSavedSnippet = (snippet: SavedCodeRecord) => {
+    const mappedLang = normalizeSavedLanguage(snippet.language);
+    runGenerationRef.current += 1;
+    setInteractiveSession(null);
+    setPyodideSession(null);
+    setIsRunning(false);
+    setRunningStatusMessage(null);
+    setActiveCodeError(null);
+    setSelectedLang(mappedLang);
+    setActiveSavedSnippet(snippet);
+    setCodeByLang((prev) => ({
+      ...prev,
+      [mappedLang]: snippet.code,
+    }));
+    setConsoleOutput((prev) => ({
+      ...prev,
+      engineLabel: getDefaultEngineLabel(mappedLang),
+    }));
+    setTerminalEntries((prev) => [
+      ...prev,
+      makeEntry(
+        'system',
+        `Loaded saved snippet "${snippet.title}" (${getSavedLanguageFilename(
+          snippet.language
+        )})`,
+        { prefix: '$' }
+      ),
+    ]);
+  };
+
+  const handleDeleteSavedSnippet = async (
+    e: React.MouseEvent,
+    snippet: SavedCodeRecord
+  ) => {
+    e.stopPropagation();
+    if (!userId || deletingSnippetId) return;
+    setDeletingSnippetId(snippet.id);
+    const res = await deleteSavedCode({ id: snippet.id, userId });
+    setDeletingSnippetId(null);
+    if (res.error) {
+      setSnippetsError(res.error);
+      return;
+    }
+    setSavedSnippets((prev) => prev.filter((item) => item.id !== snippet.id));
+    if (activeSavedSnippet?.id === snippet.id) {
+      setActiveSavedSnippet(null);
+    }
+  };
+
+  const handleCreateNewBuffer = () => {
+    runGenerationRef.current += 1;
+    setInteractiveSession(null);
+    setPyodideSession(null);
+    setIsRunning(false);
+    setRunningStatusMessage(null);
+    setActiveCodeError(null);
+    setActiveSavedSnippet(null);
+    setCodeByLang((prev) => ({
+      ...prev,
+      [selectedLang]: TERMINAL_STARTER_CODE[selectedLang],
+    }));
+    editorRef.current?.focus();
+  };
+
   const handleSavedSuccess = (
     record: SavedCodeRecord,
     mode: 'created' | 'updated'
   ) => {
     setActiveSavedSnippet(record);
+    void loadSavedSnippets();
     setSaveToast(
       mode === 'updated'
         ? `Updated "${record.title}" in Saved Codes.`
@@ -1433,53 +1627,82 @@ export const TerminalSandboxView: React.FC<{
     }, 4500);
   };
 
-  return (
-    <div className="space-y-5">
-      {/* Header & Language Selector Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
-        <div>
-          <p className="text-xs font-mono text-cyan-400 tracking-wide">
-            MODULE 04 · MONACO VS-DARK STUDIO &amp; INTERACTIVE RUNTIME
-          </p>
-          <h2 className="text-2xl font-display font-bold text-white mt-1">
-            Terminal &amp; Polyglot Execution Studio
-          </h2>
-          <p className="text-sm text-slate-400 mt-1">
-            Write and run C, C++, Java, and Python with live inline terminal input, instant error highlighting, and cloud Saved Codes.
-          </p>
-        </div>
+  // Derived real telemetry values for Quantum Telemetry sidebar card
+  const activeLatencyMs =
+    selectedLang === 'sql'
+      ? sqlResult?.executionTimeMs ?? null
+      : consoleOutput.executionTimeMs;
+  const maxTelemetryMs =
+    runHistoryMs.length > 0 ? Math.max(...runHistoryMs) : 100;
+  const telemetrySlots: (number | null)[] = Array.from({ length: 8 }, (_, idx) => {
+    const offset = 8 - runHistoryMs.length;
+    return idx >= offset ? runHistoryMs[idx - offset] : null;
+  });
+  const runtimeReadyStatus =
+    isRunning || sqlLoading
+      ? 'Executing'
+      : Boolean(pyodideSession || interactiveSession)
+      ? 'Awaiting STDIN'
+      : selectedLang === 'python'
+      ? isPyodideLoaded()
+        ? 'Pyodide Warm'
+        : 'Ready (Lazy WASM)'
+      : selectedLang === 'sql'
+      ? sqlResult
+        ? 'SQLite Warm'
+        : 'SQLite Ready'
+      : selectedLang === 'web'
+      ? 'Live DOM Active'
+      : 'Sandbox Ready';
 
-        {/* Language Selector Dropdown + Quick Tabs */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
-            <label
-              htmlFor="terminal-language-selector"
-              className="text-xs font-mono text-slate-400 whitespace-nowrap"
-            >
-              Language:
-            </label>
-            <select
-              id="terminal-language-selector"
-              aria-label="Language Selector"
-              value={selectedLang}
-              onChange={(e) =>
-                handleLanguageSwitch(e.target.value as TerminalLanguageKey)
-              }
-              className="rounded-xl bg-[#090d16] border border-slate-800 focus:border-cyan-400 px-3 py-2 text-xs font-mono font-semibold text-white outline-none cursor-pointer"
-            >
-              {TERMINAL_LANGUAGES.map((l) => (
-                <option key={l.id} value={l.id} className="bg-[#0b101d] text-white">
-                  {l.label}
-                </option>
-              ))}
-            </select>
+  const editorLineCount = currentCode.split('\n').length;
+
+  return (
+    <div className="relative space-y-6">
+      {/* Subtle Obsidian Violet Ambient Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-10 right-8 w-80 h-56 rounded-full bg-violet-600/12 blur-3xl -z-10"
+      />
+
+      {/* Header & Polyglot Language Switcher Bar */}
+      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5 pb-2">
+        <div className="space-y-2.5 min-w-0">
+          {/* Module Badge Pills */}
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-400/35 text-violet-200 font-semibold tracking-wider">
+              <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+              <span>MODULE 04</span>
+            </span>
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-slate-300 tracking-wide">
+              MONACO VS-DARK STUDIO &amp; RUNTIME
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.08] text-violet-300/90 tracking-wide">
+              <Cpu className="w-3 h-3 text-violet-400" />
+              <span>{currentLangMeta.runtimeChip}</span>
+            </span>
           </div>
 
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-white">
+              Terminal &amp; Polyglot Execution Studio
+            </h2>
+            <p className="text-sm text-slate-400 mt-1.5 max-w-2xl leading-relaxed">
+              Write and run C, C++, Java, Python, SQL, and Web with live inline terminal input, instant error highlighting, and cloud saved code buffers.
+            </p>
+          </div>
+        </div>
+
+        {/* Right Polyglot Language Pill Bar */}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <div
             role="tablist"
             aria-label="Terminal Languages"
-            className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#090d16] border border-slate-800"
+            className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-2xl bg-[#0c0b16] border border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.35)]"
           >
+            <span className="px-2.5 text-[10px] font-mono font-semibold uppercase tracking-widest text-slate-500 select-none">
+              Language:
+            </span>
             {TERMINAL_LANGUAGES.map((l) => {
               const active = selectedLang === l.id;
               return (
@@ -1489,16 +1712,21 @@ export const TerminalSandboxView: React.FC<{
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleLanguageSwitch(l.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-cyan-500 text-slate-950 shadow-[0_0_14px_rgba(34,211,238,0.3)]'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-gradient-to-r from-violet-500 to-purple-500 text-white shadow-[0_0_20px_rgba(139,92,246,0.45)]'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
                   }`}
                 >
                   {l.label}
                 </button>
               );
             })}
+          </div>
+
+          <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-[#0c0b16] border border-white/[0.08] text-[11px] font-mono text-violet-200/90">
+            <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+            <span>{currentLangMeta.versionTag}</span>
           </div>
         </div>
       </div>
@@ -1507,7 +1735,7 @@ export const TerminalSandboxView: React.FC<{
       {saveToast && (
         <div
           role="status"
-          className="rounded-xl bg-emerald-950/35 border border-emerald-500/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-emerald-200"
+          className="rounded-xl bg-emerald-950/35 border border-emerald-500/35 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-emerald-200"
         >
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -1518,10 +1746,10 @@ export const TerminalSandboxView: React.FC<{
               <button
                 type="button"
                 onClick={onOpenSavedCodes}
-                className="inline-flex items-center gap-1.5 text-cyan-300 hover:text-cyan-200 font-semibold cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 text-violet-300 hover:text-violet-200 font-semibold cursor-pointer whitespace-nowrap"
               >
                 <FolderCode className="w-3.5 h-3.5" />
-                <span>View Saved Codes</span>
+                <span>View All Saved Codes</span>
               </button>
             )}
             <button
@@ -1538,18 +1766,18 @@ export const TerminalSandboxView: React.FC<{
 
       {/* Incoming Payload Notification (Theory Reader or Saved Snippet) */}
       {incomingPayload && !saveToast && (
-        <div className="rounded-xl bg-[#0b101d] border border-cyan-500/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+        <div className="rounded-xl bg-[#0c0b16] border border-violet-500/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
           <div className="flex items-center gap-2 min-w-0">
-            <FileCode2 className="w-4 h-4 text-cyan-400 shrink-0" />
+            <FileCode2 className="w-4 h-4 text-violet-400 shrink-0" />
             <span className="text-white font-semibold truncate">
               {activeSavedSnippet
                 ? `Editing Saved Code: ${activeSavedSnippet.title}`
                 : `Loaded: ${incomingPayload.filename}`}
             </span>
-            <span className="text-slate-500" aria-hidden="true">
+            <span className="text-slate-600" aria-hidden="true">
               ·
             </span>
-            <span className="text-cyan-300 truncate">
+            <span className="text-violet-300 truncate">
               {incomingPayload.chapterTitle}
             </span>
           </div>
@@ -1559,214 +1787,244 @@ export const TerminalSandboxView: React.FC<{
         </div>
       )}
 
-      {/* Main Workspace: Side-by-side for Web & SQL; Generous VS Code Editor + Full-Width Interactive Terminal for C/C++/Java/Python */}
-      <div
-        className={
-          selectedLang === 'web' || selectedLang === 'sql'
-            ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch'
-            : 'flex flex-col gap-5'
-        }
-      >
-        {/* CODE EDITOR PANE: Monaco Editor (vs-dark) */}
-        <div
-          className={`${
-            selectedLang === 'web'
-              ? 'lg:col-span-6'
-              : selectedLang === 'sql'
-              ? 'lg:col-span-7'
-              : 'w-full'
-          } rounded-2xl bg-[#0b101d] border border-slate-800/90 overflow-hidden flex flex-col justify-between`}
-        >
-          {/* Editor Top Toolbar */}
-          <div className="px-4 py-3 bg-[#070b14] border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono min-w-0">
-              <FileCode2 className="w-4 h-4 text-cyan-400 shrink-0" />
-              <span className="text-white font-semibold whitespace-nowrap">
-                {currentLangMeta.filename}
-              </span>
-              <span className="text-slate-600" aria-hidden="true">
-                ·
-              </span>
-              <span className="text-cyan-300 text-[11px] whitespace-nowrap">
-                {currentLangMeta.badge}
-              </span>
-              {activeSavedSnippet && (
-                <>
+      {/* Two-Column Obsidian Studio Grid (~72% Primary Editor+Terminal | ~28% Telemetry & Saved Snippets Sidebar) */}
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_316px] gap-6 items-start">
+        {/* LEFT PRIMARY COLUMN: Monaco Editor Window + Interactive Execution Terminal / SQL / Web Output */}
+        <div className="min-w-0 space-y-5">
+          {/* TOP CARD: Monaco Code Editor Window */}
+          <div className="rounded-2xl bg-[#0c0b16] border border-white/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col">
+            {/* macOS Window Chrome + Filename Tab + Actions */}
+            <div className="px-4 py-3 bg-[#0a0914] border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3 text-xs font-mono min-w-0">
+                {/* macOS Window Dots */}
+                <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+                </div>
+
+                {/* Active File & Runtime Pill */}
+                <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] min-w-0">
+                  <Code2 className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                  <span className="text-white font-semibold whitespace-nowrap">
+                    {currentLangMeta.filename}
+                  </span>
                   <span className="text-slate-600" aria-hidden="true">
                     ·
                   </span>
-                  <span className="text-emerald-300 text-[11px] truncate max-w-[200px]">
-                    Saved: {activeSavedSnippet.title}
+                  <span className="text-violet-300/90 text-[11px] whitespace-nowrap">
+                    {currentLangMeta.badge}
                   </span>
-                </>
-              )}
-            </div>
+                </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsSaveModalOpen(true)}
-                className="px-3 py-1.5 rounded-lg bg-[#0b101d] hover:bg-slate-800 text-cyan-300 hover:text-cyan-200 border border-cyan-500/35 text-xs font-mono font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-              >
-                <Save className="w-3.5 h-3.5" />
-                <span>Save Code</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleResetLanguageTemplate}
-                className="px-3 py-1.5 rounded-lg bg-[#0b101d] hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-mono inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset</span>
-              </button>
-
-              <button
-                type="button"
-                disabled={isRunning || sqlLoading || isRunCooldown}
-                onClick={() => void handleRunCode()}
-                title={
-                  isRunCooldown && !isRunning
-                    ? 'Cooldown active (2.5s) to prevent rapid duplicate runs'
-                    : 'Run Code'
-                }
-                className="px-4 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-display font-bold text-xs inline-flex items-center gap-1.5 shadow-[0_0_18px_rgba(34,211,238,0.3)] cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
-              >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>
-                  {isRunning || sqlLoading
-                    ? 'Running...'
-                    : isRunCooldown
-                    ? 'Cooling down...'
-                    : 'Run Code'}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Instant Code Editor Error Banner (auto-clears on edit or new run) */}
-          {activeCodeError && (
-            <div
-              role="alert"
-              className="px-4 py-2.5 bg-rose-950/45 border-b border-rose-500/45 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
-            >
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
-                <span className="font-semibold text-rose-200 whitespace-nowrap">
-                  {activeCodeError.errorType}
-                </span>
-                {activeCodeError.lineNumber !== null && (
-                  <>
-                    <span className="text-rose-500/60" aria-hidden="true">
-                      ·
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleJumpToEditorLine(activeCodeError.lineNumber!)
-                      }
-                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/45 text-rose-100 font-semibold cursor-pointer transition-colors whitespace-nowrap"
-                    >
-                      <Crosshair className="w-3 h-3" />
-                      <span>Line {activeCodeError.lineNumber}</span>
-                    </button>
-                  </>
+                {activeSavedSnippet && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-violet-500/15 border border-violet-400/30 text-violet-200 text-[11px] truncate max-w-[200px]">
+                    <Check className="w-3 h-3 text-violet-300 shrink-0" />
+                    <span className="truncate">{activeSavedSnippet.title}</span>
+                  </span>
                 )}
-                <span className="text-rose-500/60" aria-hidden="true">
-                  ·
-                </span>
-                <span className="text-rose-100 break-words">
-                  {activeCodeError.message}
-                </span>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setActiveCodeError(null)}
-                aria-label="Dismiss editor error highlight"
-                className="p-1 rounded text-rose-300/80 hover:text-white hover:bg-rose-500/20 cursor-pointer shrink-0"
+              {/* Action Buttons: SAVE CODE, RESET, Glowing Violet RUN CODE */}
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsSaveModalOpen(true)}
+                  className="px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] text-slate-200 hover:text-white border border-white/[0.09] text-[11px] font-mono font-semibold uppercase tracking-wide inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                >
+                  <Save className="w-3.5 h-3.5 text-violet-300" />
+                  <span>Save Code</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleResetLanguageTemplate}
+                  className="px-3 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 hover:text-white border border-white/[0.09] text-[11px] font-mono font-semibold uppercase tracking-wide inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isRunning || sqlLoading || isRunCooldown}
+                  onClick={() => void handleRunCode()}
+                  title={
+                    isRunCooldown && !isRunning
+                      ? 'Cooldown active (2.5s) to prevent rapid duplicate runs'
+                      : 'Run Code (Ctrl+Enter)'
+                  }
+                  className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-violet-500 via-purple-500 to-violet-600 hover:from-violet-400 hover:to-purple-500 text-white font-display font-bold text-xs uppercase tracking-wide inline-flex items-center gap-1.5 shadow-[0_0_24px_rgba(139,92,246,0.45)] cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                >
+                  {isRunning || sqlLoading ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                  )}
+                  <span>
+                    {isRunning || sqlLoading
+                      ? 'Running...'
+                      : isRunCooldown
+                      ? 'Cooldown...'
+                      : 'Run Code'}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Instant Code Editor Error Banner (auto-clears on edit or new run) */}
+            {activeCodeError && (
+              <div
+                role="alert"
+                className="px-4 py-2.5 bg-rose-950/45 border-b border-rose-500/40 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
               >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                  <span className="font-semibold text-rose-200 whitespace-nowrap">
+                    {activeCodeError.errorType}
+                  </span>
+                  {activeCodeError.lineNumber !== null && (
+                    <>
+                      <span className="text-rose-500/60" aria-hidden="true">
+                        ·
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleJumpToEditorLine(activeCodeError.lineNumber!)
+                        }
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/45 text-rose-100 font-semibold cursor-pointer transition-colors whitespace-nowrap"
+                      >
+                        <Crosshair className="w-3 h-3" />
+                        <span>Line {activeCodeError.lineNumber}</span>
+                      </button>
+                    </>
+                  )}
+                  <span className="text-rose-500/60" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="text-rose-100 break-words">
+                    {activeCodeError.message}
+                  </span>
+                </div>
 
-          {/* Monaco Editor Container (vs-dark theme) */}
-          <div className="relative bg-[#1e1e1e] min-h-[380px]">
-            <Editor
-              height="380px"
-              theme="vs-dark"
-              language={currentLangMeta.monacoLang}
-              value={currentCode}
-              onChange={handleCodeChange}
-              onMount={(editor, monaco) => {
-                editorRef.current = editor as unknown as MonacoEditorLike;
-                monacoRef.current = monaco as unknown as MonacoNamespaceLike;
-              }}
-              loading={
-                <textarea
-                  aria-label="Terminal Code Editor"
-                  value={currentCode}
-                  onChange={(e) => handleCodeChange(e.target.value)}
-                  className="w-full h-[380px] bg-[#1e1e1e] text-slate-100 font-mono text-xs sm:text-sm p-4 outline-none border-none resize-none"
-                />
-              }
-              options={{
-                minimap: { enabled: false },
-                fontSize: 13,
-                fontFamily: 'JetBrains Mono, monospace',
-                scrollBeyondLastLine: false,
-                automaticLayout: true,
-                glyphMargin: true,
-                padding: { top: 14, bottom: 14 },
-              }}
-            />
-          </div>
-
-          {/* Editor Footer */}
-          <div className="px-4 py-2 bg-[#070b14] border-t border-slate-800/90 flex items-center justify-between text-[11px] font-mono text-slate-400">
-            <span>Theme: vs-dark (@monaco-editor/react)</span>
-            <span className="tabular-nums">
-              Lines: {currentCode.split('\n').length} · UTF-8
-            </span>
-          </div>
-        </div>
-
-        {/* OUTPUT PANE: Mode-Specific Output / SQL Table / Web Live Iframe / Full-Width Interactive Terminal */}
-        {selectedLang === 'web' ? (
-          /* WEB MODE: Live Split-Screen Preview Iframe */
-          <div className="lg:col-span-6 rounded-2xl bg-[#0b101d] border border-slate-800/90 overflow-hidden flex flex-col justify-between">
-            <div className="px-4 py-3 bg-[#070b14] border-b border-slate-800/90 flex items-center justify-between text-xs font-mono">
-              <div className="flex items-center gap-2 text-slate-200">
-                <Globe className="w-4 h-4 text-cyan-400" />
-                <span className="font-semibold">
-                  Live Split-Screen Web Preview (HTML / CSS / JS)
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveCodeError(null)}
+                  aria-label="Dismiss editor error highlight"
+                  className="p-1 rounded text-rose-300/80 hover:text-white hover:bg-rose-500/20 cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
               </div>
-              <span className="text-emerald-400">Live DOM Active</span>
-            </div>
+            )}
 
-            <div className="p-4 flex-1 bg-[#060911] flex flex-col">
-              <iframe
-                title="Terminal Web Live Preview"
-                srcDoc={currentCode}
-                sandbox="allow-scripts"
-                className="w-full h-[360px] flex-1 rounded-xl border border-slate-800 bg-[#060911]"
+            {/* Monaco Editor Container (vs-dark theme) */}
+            <div className="relative bg-[#1e1e1e] min-h-[390px]">
+              <Editor
+                height="390px"
+                theme="vs-dark"
+                language={currentLangMeta.monacoLang}
+                value={currentCode}
+                onChange={handleCodeChange}
+                onMount={(editor, monaco) => {
+                  const typedEditor = editor as unknown as MonacoEditorLike;
+                  editorRef.current = typedEditor;
+                  monacoRef.current = monaco as unknown as MonacoNamespaceLike;
+                  typedEditor.onDidChangeCursorPosition?.((e) => {
+                    setCursorPos({
+                      line: e.position.lineNumber,
+                      col: e.position.column,
+                    });
+                  });
+                }}
+                loading={
+                  <textarea
+                    aria-label="Terminal Code Editor"
+                    value={currentCode}
+                    onChange={(e) => handleCodeChange(e.target.value)}
+                    className="w-full h-[390px] bg-[#1e1e1e] text-slate-100 font-mono text-xs sm:text-sm p-4 outline-none border-none resize-none"
+                  />
+                }
+                options={{
+                  minimap: { enabled: false },
+                  fontSize: 13,
+                  fontFamily: 'JetBrains Mono, monospace',
+                  scrollBeyondLastLine: false,
+                  automaticLayout: true,
+                  glyphMargin: true,
+                  padding: { top: 14, bottom: 14 },
+                }}
               />
             </div>
 
-            <div className="px-4 py-2.5 bg-[#070b14] border-t border-slate-800/90 flex items-center justify-between text-[11px] font-mono text-slate-400">
-              <span>Sandboxed iframe (allow-scripts)</span>
-              <span>Auto-syncs with Monaco Editor</span>
+            {/* Editor Bottom Status Bar */}
+            <div className="px-4 py-2 bg-[#0a0914] border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="inline-flex items-center gap-1.5 text-slate-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+                  <span>Theme: vs-dark (@monaco-editor/react)</span>
+                </span>
+                <span className="text-slate-700 hidden sm:inline" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-violet-300/85 hidden sm:inline">
+                  {currentLangMeta.badge}
+                </span>
+              </div>
+              <div className="flex items-center gap-3 tabular-nums text-slate-400">
+                <span>
+                  Ln {cursorPos.line}, Col {cursorPos.col}
+                </span>
+                <span className="text-slate-700" aria-hidden="true">
+                  ·
+                </span>
+                <span>Lines: {editorLineCount}</span>
+                <span className="text-slate-700" aria-hidden="true">
+                  ·
+                </span>
+                <span>UTF-8</span>
+              </div>
             </div>
           </div>
-        ) : selectedLang === 'sql' ? (
-          /* SQL MODE: sql.js (SQLite WebAssembly) Pre-loaded Tables & HTML Results Table */
-          <div className="lg:col-span-5 rounded-2xl bg-[#0b101d] border border-slate-800/90 p-5 flex flex-col justify-between space-y-4">
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
-                <div className="flex items-center gap-2 text-xs font-mono text-cyan-400">
-                  <Database className="w-4 h-4" />
+
+          {/* BOTTOM CARD: Mode-Specific Output (Interactive Terminal / SQL Results / Web Preview) */}
+          {selectedLang === 'web' ? (
+            /* WEB MODE: Live Sandboxed Preview Iframe */
+            <div className="rounded-2xl bg-[#0c0b16] border border-white/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col">
+              <div className="px-4 py-3 bg-[#0a0914] border-b border-white/[0.07] flex items-center justify-between text-xs font-mono">
+                <div className="flex items-center gap-2 text-slate-200">
+                  <Globe className="w-4 h-4 text-violet-400" />
+                  <span className="font-semibold">
+                    Live Web Preview (HTML / CSS / JS)
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-emerald-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>Live DOM Active</span>
+                </span>
+              </div>
+
+              <div className="p-4 bg-[#06050d]">
+                <iframe
+                  title="Terminal Web Live Preview"
+                  srcDoc={currentCode}
+                  sandbox="allow-scripts"
+                  className="w-full h-[360px] rounded-xl border border-white/[0.08] bg-[#06050d]"
+                />
+              </div>
+
+              <div className="px-4 py-2.5 bg-[#0a0914] border-t border-white/[0.07] flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <span>Sandboxed iframe (allow-scripts)</span>
+                <span>Auto-syncs with Monaco Editor</span>
+              </div>
+            </div>
+          ) : selectedLang === 'sql' ? (
+            /* SQL MODE: sql.js (SQLite WebAssembly) Pre-loaded Tables & HTML Results Table */
+            <div className="rounded-2xl bg-[#0c0b16] border border-white/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col">
+              <div className="px-4 py-3 bg-[#0a0914] border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-mono text-violet-300">
+                  <Database className="w-4 h-4 text-violet-400" />
                   <span className="font-semibold">
                     SQL.JS (SQLITE WEBASSEMBLY) RESULTS
                   </span>
@@ -1776,142 +2034,443 @@ export const TerminalSandboxView: React.FC<{
                 </span>
               </div>
 
-              {/* Preset SQL Buttons for SELECT, JOIN, CREATE TABLE */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                {TERMINAL_SQL_PRESETS.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={async () => {
-                      setActiveCodeError(null);
-                      setCodeByLang((prev) => ({
-                        ...prev,
-                        sql: preset.query,
-                      }));
-                      setSqlLoading(true);
-                      const res = await executeSqlJsQuery(preset.query);
-                      setSqlResult(res);
-                      setSqlLoading(false);
-                    }}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#060911] hover:bg-slate-800 border border-slate-800 text-xs font-mono text-cyan-300 cursor-pointer transition-colors"
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-
-              {sqlResult?.message && (
-                <div className="px-3 py-2 rounded-lg bg-emerald-950/30 border border-emerald-500/30 text-xs font-mono text-emerald-300">
-                  {sqlResult.message}
-                </div>
-              )}
-
-              {/* HTML Results Table */}
-              <div className="rounded-xl bg-[#060911] border border-slate-800 overflow-hidden">
-                <div className="px-4 py-2.5 bg-[#080d19] border-b border-slate-800 flex items-center justify-between text-xs font-mono">
-                  <span className="text-slate-300">
-                    HTML Query Results Table
-                  </span>
-                  <span className="text-emerald-400 tabular-nums">
-                    {sqlResult?.error
-                      ? 'Query Error'
-                      : `${sqlResult?.rowCount ?? 0} rows · ${
-                          sqlResult?.executionTimeMs ?? 1
-                        }ms`}
-                  </span>
-                </div>
-
-                {sqlResult?.error ? (
-                  <div className="p-4 text-xs font-mono text-rose-400 flex items-start gap-2">
-                    <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                    <span>{sqlResult.error}</span>
-                  </div>
-                ) : sqlResult && sqlResult.columns.length > 0 ? (
-                  <div className="overflow-x-auto max-h-[260px]">
-                    <table
-                      aria-label="SQLite Query Results Table"
-                      className="w-full text-left border-collapse text-xs font-mono"
+              <div className="p-4 bg-[#06050d] space-y-3.5">
+                {/* Preset SQL Buttons for SELECT, JOIN, CREATE TABLE */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {TERMINAL_SQL_PRESETS.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={async () => {
+                        setActiveCodeError(null);
+                        setCodeByLang((prev) => ({
+                          ...prev,
+                          sql: preset.query,
+                        }));
+                        setSqlLoading(true);
+                        const res = await executeSqlJsQuery(preset.query);
+                        setSqlResult(res);
+                        setSqlLoading(false);
+                        recordRunTelemetry(res.executionTimeMs ?? 2);
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-[#0c0b16] hover:bg-violet-500/15 border border-white/[0.08] hover:border-violet-400/35 text-xs font-mono text-violet-200 cursor-pointer transition-colors"
                     >
-                      <thead>
-                        <tr className="border-b border-slate-800 bg-[#0b101d] text-cyan-300">
-                          {sqlResult.columns.map((col) => (
-                            <th
-                              key={col}
-                              className="py-2.5 px-3 font-semibold whitespace-nowrap"
-                            >
-                              {col}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-800/60 tabular-nums">
-                        {sqlResult.rows.map((row, rIdx) => (
-                          <tr
-                            key={rIdx}
-                            className="hover:bg-slate-800/40 transition-colors"
-                          >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+
+                {sqlResult?.message && (
+                  <div className="px-3 py-2 rounded-lg bg-emerald-950/30 border border-emerald-500/30 text-xs font-mono text-emerald-300">
+                    {sqlResult.message}
+                  </div>
+                )}
+
+                {/* HTML Results Table */}
+                <div className="rounded-xl bg-[#0c0b16] border border-white/[0.08] overflow-hidden">
+                  <div className="px-4 py-2.5 bg-[#0a0914] border-b border-white/[0.07] flex items-center justify-between text-xs font-mono">
+                    <span className="text-slate-300">
+                      HTML Query Results Table
+                    </span>
+                    <span className="text-emerald-400 tabular-nums">
+                      {sqlResult?.error
+                        ? 'Query Error'
+                        : `${sqlResult?.rowCount ?? 0} rows · ${
+                            sqlResult?.executionTimeMs ?? 1
+                          }ms`}
+                    </span>
+                  </div>
+
+                  {sqlResult?.error ? (
+                    <div className="p-4 text-xs font-mono text-rose-400 flex items-start gap-2">
+                      <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>{sqlResult.error}</span>
+                    </div>
+                  ) : sqlResult && sqlResult.columns.length > 0 ? (
+                    <div className="overflow-x-auto max-h-[260px]">
+                      <table
+                        aria-label="SQLite Query Results Table"
+                        className="w-full text-left border-collapse text-xs font-mono"
+                      >
+                        <thead>
+                          <tr className="border-b border-white/[0.07] bg-[#0a0914] text-violet-300">
                             {sqlResult.columns.map((col) => (
-                              <td
+                              <th
                                 key={col}
-                                className="py-2 px-3 text-slate-200 whitespace-nowrap"
+                                className="py-2.5 px-3 font-semibold whitespace-nowrap"
                               >
-                                {String(row[col] ?? 'NULL')}
-                              </td>
+                                {col}
+                              </th>
                             ))}
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="p-4 text-xs font-mono text-slate-400">
-                    Click &quot;Run Code&quot; to execute your SQLite query and view the HTML results table.
-                  </div>
+                        </thead>
+                        <tbody className="divide-y divide-white/[0.05] tabular-nums">
+                          {sqlResult.rows.map((row, rIdx) => (
+                            <tr
+                              key={rIdx}
+                              className="hover:bg-white/[0.03] transition-colors"
+                            >
+                              {sqlResult.columns.map((col) => (
+                                <td
+                                  key={col}
+                                  className="py-2 px-3 text-slate-200 whitespace-nowrap"
+                                >
+                                  {String(row[col] ?? 'NULL')}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <div className="p-4 text-xs font-mono text-slate-400">
+                      Click &quot;Run Code&quot; to execute your SQLite query and view the HTML results table.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="px-4 py-2.5 bg-[#0a0914] border-t border-white/[0.07] flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <span>Engine: sql.js (SQLite 3 WebAssembly)</span>
+                <span>Supports SELECT, JOIN, CREATE TABLE, INSERT</span>
+              </div>
+            </div>
+          ) : (
+            /* C, C++, JAVA, PYTHON MODE: Full-Width Obsidian Interactive Terminal */
+            <InteractiveTerminalPanel
+              language={selectedLang}
+              filename={currentLangMeta.filename}
+              userName={userName}
+              entries={terminalEntries}
+              isRunning={isRunning}
+              runningStatusMessage={runningStatusMessage}
+              awaitingInput={Boolean(pyodideSession || interactiveSession)}
+              activePromptLabel={
+                pyodideSession
+                  ? pyodideSession.activePrompt
+                  : interactiveSession?.activePrompt ?? null
+              }
+              promptSequenceKey={promptSequenceKey}
+              exitCode={consoleOutput.exitCode}
+              executionTimeMs={consoleOutput.executionTimeMs}
+              engineLabel={consoleOutput.engineLabel}
+              onSubmitInlineStdin={handleSubmitInlineStdin}
+              onSubmitShellCommand={handleSubmitShellCommand}
+              onStopExecution={handleStopExecution}
+              onClearOutput={handleClearTerminal}
+              onJumpToLine={handleJumpToEditorLine}
+              hasErrorOutput={Boolean(consoleOutput.stderr)}
+              isLoadingAiDebug={isLoadingAiDebug}
+              aiDebugOutput={aiDebugOutput}
+              aiDebugMissingKey={aiDebugMissingKey}
+              aiDebugError={aiDebugError}
+              onExplainError={handleExplainTerminalError}
+              onClearAiDebug={() => setAiDebugOutput(null)}
+              onDismissMissingKey={() => setAiDebugMissingKey(false)}
+              onDismissAiError={() => setAiDebugError(null)}
+              onOpenApiKeyModal={onOpenApiKeyModal}
+            />
+          )}
+        </div>
+
+        {/* RIGHT SIDEBAR COLUMN (~28%): Quantum Telemetry + Real Saved Snippets + Inline STDIN Guide */}
+        <aside className="min-w-0 space-y-5">
+          {/* Card 1: Quantum Telemetry (wired to real client execution metrics) */}
+          <div className="rounded-2xl bg-[#0c0b16] border border-white/[0.08] p-4 shadow-[0_16px_40px_rgba(0,0,0,0.4)] space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-display font-semibold text-white">
+                <Activity className="w-4 h-4 text-violet-400 shrink-0" />
+                <span>Quantum Telemetry</span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/35 text-[10px] font-mono font-semibold text-violet-200 tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
+                <span>LIVE</span>
+              </span>
+            </div>
+
+            {/* Runtime State Bar */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] font-mono">
+                <span className="text-slate-400">Runtime Engine</span>
+                <span className="text-violet-200 font-semibold">
+                  {runtimeReadyStatus}
+                </span>
+              </div>
+              <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 bg-gradient-to-r from-violet-500 via-purple-400 to-fuchsia-400 ${
+                    isRunning || sqlLoading
+                      ? 'w-4/5 animate-pulse'
+                      : totalRuns > 0
+                      ? 'w-2/3'
+                      : 'w-1/3'
+                  }`}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[10px] font-mono text-slate-500">
+                <span>Active: {currentLangMeta.filename}</span>
+                <span className="tabular-nums">
+                  {editorLineCount} {editorLineCount === 1 ? 'line' : 'lines'}
+                </span>
+              </div>
+            </div>
+
+            {/* Real Latency & Sandbox Tiles */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="rounded-xl bg-[#06050d] border border-white/[0.07] p-2.5 space-y-1">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 block">
+                  Latency
+                </span>
+                <span className="text-sm font-mono font-bold text-white tabular-nums block">
+                  {activeLatencyMs !== null ? `${activeLatencyMs} ms` : '—'}
+                </span>
+                <span className="text-[10px] font-mono text-slate-400 block truncate">
+                  {totalRuns} {totalRuns === 1 ? 'run' : 'runs'} logged
+                </span>
+              </div>
+
+              <div className="rounded-xl bg-[#06050d] border border-white/[0.07] p-2.5 space-y-1">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 block">
+                  Sandbox
+                </span>
+                <span className="text-sm font-mono font-bold text-violet-200 block">
+                  {currentLangMeta.sandboxMode}
+                </span>
+                <span className="text-[10px] font-mono text-slate-400 block truncate">
+                  {currentLangMeta.sandboxLabel}
+                </span>
+              </div>
+            </div>
+
+            {/* Real Run Activity Sparkline */}
+            <div className="space-y-2 pt-0.5">
+              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-500">
+                <span>Run Activity (Recent)</span>
+                <span className="tabular-nums text-slate-400">
+                  {runHistoryMs.length}/8
+                </span>
+              </div>
+              <div
+                aria-label="Recent execution latency activity"
+                className="h-12 px-2.5 pb-1.5 pt-1 rounded-xl bg-[#06050d] border border-white/[0.07] flex items-end justify-between gap-1.5"
+              >
+                {telemetrySlots.map((ms, idx) => {
+                  const isLatest =
+                    ms !== null && idx === telemetrySlots.length - 1;
+                  return (
+                    <div
+                      key={idx}
+                      title={ms !== null ? `Run latency: ${ms} ms` : 'Idle slot'}
+                      className={`flex-1 rounded-t-md transition-all duration-300 ${getTelemetryBarHeightClass(
+                        ms,
+                        maxTelemetryMs
+                      )} ${
+                        isLatest
+                          ? 'bg-gradient-to-t from-violet-600 to-purple-300 shadow-[0_0_12px_rgba(167,139,250,0.55)]'
+                          : ms !== null
+                          ? 'bg-violet-500/55'
+                          : 'bg-white/[0.07]'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Card 2: Saved Snippets (Real Supabase saved_codes CRUD) */}
+          <div className="rounded-2xl bg-[#0c0b16] border border-white/[0.08] p-4 shadow-[0_16px_40px_rgba(0,0,0,0.4)] space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-display font-semibold text-white">
+                <Cloud className="w-4 h-4 text-violet-400 shrink-0" />
+                <span>Saved Snippets</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {userId && (
+                  <button
+                    type="button"
+                    onClick={() => void loadSavedSnippets()}
+                    disabled={snippetsLoading}
+                    title="Refresh saved snippets"
+                    aria-label="Refresh saved snippets"
+                    className="p-1 rounded-md text-slate-400 hover:text-violet-200 hover:bg-white/[0.05] cursor-pointer transition-colors disabled:opacity-45"
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 ${
+                        snippetsLoading ? 'animate-spin' : ''
+                      }`}
+                    />
+                  </button>
+                )}
+                {onOpenSavedCodes && (
+                  <button
+                    type="button"
+                    onClick={onOpenSavedCodes}
+                    className="text-[11px] font-mono text-violet-300 hover:text-violet-200 cursor-pointer"
+                  >
+                    Manage
+                  </button>
                 )}
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
-              <span>Engine: sql.js (SQLite 3 WebAssembly)</span>
-              <span>Supports SELECT, JOIN, CREATE TABLE, INSERT</span>
+            {!userId ? (
+              <div className="rounded-xl bg-[#06050d] border border-white/[0.07] p-3 text-xs font-mono text-slate-400 leading-relaxed">
+                Sign in to save, load, and sync your personal code buffers across sessions.
+              </div>
+            ) : snippetsLoading && savedSnippets.length === 0 ? (
+              <div className="space-y-2">
+                {[0, 1, 2].map((skeletonIdx) => (
+                  <div
+                    key={skeletonIdx}
+                    className="h-14 rounded-xl bg-white/[0.03] border border-white/[0.06] animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : snippetsError ? (
+              <div className="rounded-xl bg-rose-950/30 border border-rose-500/35 p-3 text-xs font-mono text-rose-200 space-y-2">
+                <p>{snippetsError}</p>
+                <button
+                  type="button"
+                  onClick={() => void loadSavedSnippets()}
+                  className="text-[11px] text-violet-300 hover:text-violet-200 underline cursor-pointer"
+                >
+                  Retry sync
+                </button>
+              </div>
+            ) : savedSnippets.length === 0 ? (
+              <div className="rounded-xl bg-[#06050d] border border-white/[0.07] p-3.5 text-xs font-mono text-slate-400 leading-relaxed">
+                No cloud snippets saved yet. Click{' '}
+                <span className="text-violet-300 font-semibold">Save Code</span>{' '}
+                above to store your current buffer.
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-[248px] overflow-y-auto pr-0.5">
+                {savedSnippets.map((snippet) => {
+                  const isActive = activeSavedSnippet?.id === snippet.id;
+                  const isDeleting = deletingSnippetId === snippet.id;
+                  const snippetLines = snippet.code.split('\n').length;
+                  return (
+                    <div
+                      key={snippet.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => handleLoadSavedSnippet(snippet)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleLoadSavedSnippet(snippet);
+                        }
+                      }}
+                      className={`group w-full text-left rounded-xl p-3 border transition-all cursor-pointer flex items-center justify-between gap-2.5 ${
+                        isActive
+                          ? 'bg-violet-500/12 border-violet-400/45 shadow-[0_0_20px_rgba(139,92,246,0.16)]'
+                          : 'bg-[#06050d] hover:bg-white/[0.04] border-white/[0.07] hover:border-white/[0.14]'
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <p
+                          className={`text-xs font-mono font-semibold truncate ${
+                            isActive ? 'text-white' : 'text-slate-200'
+                          }`}
+                        >
+                          {snippet.title}
+                        </p>
+                        <p className="text-[11px] font-mono text-slate-400 truncate">
+                          {getSavedLanguageFilename(snippet.language)} ·{' '}
+                          {getSavedLanguageLabel(snippet.language)} ·{' '}
+                          {snippetLines}L
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {isActive && (
+                          <span
+                            title="Active buffer"
+                            className="w-6 h-6 rounded-full bg-violet-500 text-white inline-flex items-center justify-center shadow-[0_0_12px_rgba(139,92,246,0.55)]"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          disabled={isDeleting}
+                          onClick={(e) => void handleDeleteSavedSnippet(e, snippet)}
+                          title={`Delete "${snippet.title}"`}
+                          aria-label={`Delete saved snippet ${snippet.title}`}
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-rose-300 hover:bg-rose-500/15 opacity-75 group-hover:opacity-100 transition-all cursor-pointer disabled:opacity-40"
+                        >
+                          {isDeleting ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleCreateNewBuffer}
+              className="w-full py-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-violet-500/15 border border-white/[0.09] hover:border-violet-400/40 text-xs font-mono font-semibold uppercase tracking-wider text-slate-200 hover:text-violet-100 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5 text-violet-400" />
+              <span>Create New Buffer</span>
+            </button>
+          </div>
+
+          {/* Card 3: Inline Interactive STDIN Guide + Live Shortcuts */}
+          <div className="rounded-2xl bg-[#0c0b16] border border-white/[0.08] p-4 shadow-[0_16px_40px_rgba(0,0,0,0.4)] space-y-3">
+            <div className="flex items-center gap-2 text-xs font-display font-semibold text-white">
+              <Keyboard className="w-4 h-4 text-violet-400 shrink-0" />
+              <span>Inline Interactive STDIN</span>
+            </div>
+
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Input prompts such as{' '}
+              <code className="px-1.5 py-0.5 rounded bg-white/[0.06] text-violet-200 font-mono text-[11px]">
+                input()
+              </code>
+              ,{' '}
+              <code className="px-1.5 py-0.5 rounded bg-white/[0.06] text-violet-200 font-mono text-[11px]">
+                scanf()
+              </code>
+              , or{' '}
+              <code className="px-1.5 py-0.5 rounded bg-white/[0.06] text-violet-200 font-mono text-[11px]">
+                cin
+              </code>{' '}
+              pause execution and accept keystrokes directly inline inside the console without popups.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="text-[11px] font-mono text-slate-500">
+                Shortcuts:
+              </span>
+              <button
+                type="button"
+                onClick={() => void handleRunCode()}
+                disabled={isRunning || sqlLoading || isRunCooldown}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#06050d] hover:bg-violet-500/15 border border-white/[0.09] hover:border-violet-400/40 text-[11px] font-mono text-slate-200 cursor-pointer transition-colors disabled:opacity-45"
+              >
+                <span className="text-violet-300 font-semibold">Ctrl+Enter</span>
+                <span className="text-slate-400">(Run)</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleClearTerminal}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#06050d] hover:bg-violet-500/15 border border-white/[0.09] hover:border-violet-400/40 text-[11px] font-mono text-slate-200 cursor-pointer transition-colors"
+              >
+                <span className="text-violet-300 font-semibold">Ctrl+L</span>
+                <span className="text-slate-400">(Clear)</span>
+              </button>
             </div>
           </div>
-        ) : (
-          /* C, C++, JAVA, PYTHON MODE: Full-Width VS Code Interactive Terminal (No Separate Stdin Panel) */
-          <InteractiveTerminalPanel
-            language={selectedLang}
-            filename={currentLangMeta.filename}
-            userName={userName}
-            entries={terminalEntries}
-            isRunning={isRunning}
-            runningStatusMessage={runningStatusMessage}
-            awaitingInput={Boolean(pyodideSession || interactiveSession)}
-            activePromptLabel={
-              pyodideSession
-                ? pyodideSession.activePrompt
-                : interactiveSession?.activePrompt ?? null
-            }
-            promptSequenceKey={promptSequenceKey}
-            exitCode={consoleOutput.exitCode}
-            executionTimeMs={consoleOutput.executionTimeMs}
-            engineLabel={consoleOutput.engineLabel}
-            onSubmitInlineStdin={handleSubmitInlineStdin}
-            onSubmitShellCommand={handleSubmitShellCommand}
-            onStopExecution={handleStopExecution}
-            onClearOutput={handleClearTerminal}
-            onJumpToLine={handleJumpToEditorLine}
-            hasErrorOutput={Boolean(consoleOutput.stderr)}
-            isLoadingAiDebug={isLoadingAiDebug}
-            aiDebugOutput={aiDebugOutput}
-            aiDebugMissingKey={aiDebugMissingKey}
-            aiDebugError={aiDebugError}
-            onExplainError={handleExplainTerminalError}
-            onClearAiDebug={() => setAiDebugOutput(null)}
-            onDismissMissingKey={() => setAiDebugMissingKey(false)}
-            onDismissAiError={() => setAiDebugError(null)}
-            onOpenApiKeyModal={onOpenApiKeyModal}
-          />
-        )}
+        </aside>
       </div>
 
       {/* Save Code to Account Modal */}

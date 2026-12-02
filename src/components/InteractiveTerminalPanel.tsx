@@ -1,9 +1,10 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   Terminal as TerminalIcon,
   Trash2,
   Copy,
   Check,
+  CheckCircle2,
   Minus,
   Plus,
   Maximize2,
@@ -18,6 +19,7 @@ import {
   ChevronUp,
   AlertTriangle,
   Crosshair,
+  Keyboard,
 } from 'lucide-react';
 import type { TerminalLanguageKey } from '../utils/dsaAndTerminalLogic';
 import {
@@ -68,6 +70,8 @@ export interface InteractiveTerminalPanelProps {
   onOpenApiKeyModal?: () => void;
 }
 
+type TerminalPanelTab = 'terminal' | 'stdin';
+
 export const InteractiveTerminalPanel: React.FC<
   InteractiveTerminalPanelProps
 > = ({
@@ -99,6 +103,7 @@ export const InteractiveTerminalPanel: React.FC<
   onDismissAiError,
   onOpenApiKeyModal,
 }) => {
+  const [activeTab, setActiveTab] = useState<TerminalPanelTab>('terminal');
   const [fontSize, setFontSize] = useState<number>(TERMINAL_DEFAULT_FONT_SIZE);
   const [terminalHeight, setTerminalHeight] = useState<number>(
     TERMINAL_DEFAULT_HEIGHT
@@ -133,16 +138,49 @@ export const InteractiveTerminalPanel: React.FC<
       .trim()
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '.')
-      .replace(/^\.+|\.+$/g, '') || 'student';
+      .replace(/^\.+|\.+$/g, '') || 'edoc';
+
+  const stdinEntries = useMemo(
+    () => entries.filter((entry) => entry.type === 'prompt-echo'),
+    [entries]
+  );
+
+  // Identify latest stdout entry to render in the clean obsidian output highlight card when finished cleanly
+  const latestStdoutId = useMemo(() => {
+    for (let i = entries.length - 1; i >= 0; i -= 1) {
+      if (entries[i].type === 'stdout' && entries[i].text.trim().length > 0) {
+        return entries[i].id;
+      }
+      if (entries[i].type === 'stderr' || entries[i].type === 'error-report') {
+        return null;
+      }
+    }
+    return null;
+  }, [entries]);
+
+  // Switch back to main Terminal tab automatically when execution starts or awaits inline input
+  useEffect(() => {
+    if (isRunning || awaitingInput) {
+      setActiveTab('terminal');
+    }
+  }, [isRunning, awaitingInput]);
 
   // Auto-scroll to newest output line on every update
   useEffect(() => {
-    if (isCollapsed) return;
+    if (isCollapsed || activeTab !== 'terminal') return;
     const container = outputContainerRef.current;
     if (container) {
       container.scrollTop = container.scrollHeight;
     }
-  }, [entries, isRunning, awaitingInput, activePromptLabel, promptSequenceKey, isCollapsed]);
+  }, [
+    entries,
+    isRunning,
+    awaitingInput,
+    activePromptLabel,
+    promptSequenceKey,
+    isCollapsed,
+    activeTab,
+  ]);
 
   // Auto-focus inline stdin input immediately when program waits for input (and on every loop prompt)
   useEffect(() => {
@@ -151,6 +189,7 @@ export const InteractiveTerminalPanel: React.FC<
       return;
     }
     setIsCollapsed(false);
+    setActiveTab('terminal');
     setInlineStdinValue('');
     requestAnimationFrame(() => {
       inlineStdinRef.current?.focus();
@@ -344,29 +383,39 @@ export const InteractiveTerminalPanel: React.FC<
   const statusText = isRunning
     ? 'Running'
     : awaitingInput
-    ? 'Waiting for input...'
+    ? 'Awaiting STDIN'
     : exitCode === null
     ? 'Ready'
     : exitCode === 0
-    ? 'Exit 0'
+    ? 'Exit 0 (OK)'
     : `Exit ${exitCode}`;
 
-  const statusColorClass = isRunning
-    ? 'text-cyan-300'
+  const statusDotClass = isRunning
+    ? 'bg-violet-400 animate-pulse'
+    : awaitingInput
+    ? 'bg-amber-400 animate-pulse'
+    : exitCode === null
+    ? 'bg-slate-400'
+    : exitCode === 0
+    ? 'bg-emerald-400'
+    : 'bg-rose-400';
+
+  const statusTextClass = isRunning
+    ? 'text-violet-300'
     : awaitingInput
     ? 'text-amber-300'
     : exitCode === null
     ? 'text-slate-300'
     : exitCode === 0
-    ? 'text-emerald-400'
-    : 'text-rose-400';
+    ? 'text-emerald-300'
+    : 'text-rose-300';
 
   const renderStderrLine = (line: string, lineIdx: number) => {
     const segments = parseErrorLineSegments(line);
     return (
       <div
         key={lineIdx}
-        className="text-rose-300/95 bg-rose-950/20 px-2 py-0.5 rounded-sm leading-relaxed break-words"
+        className="text-rose-300/95 bg-rose-950/25 px-2.5 py-0.5 rounded-md leading-relaxed break-words"
       >
         {segments.map((seg, segIdx) => {
           if (seg.isLineRef) {
@@ -380,7 +429,7 @@ export const InteractiveTerminalPanel: React.FC<
                     onJumpToLine(seg.lineNumber!);
                   }}
                   title={`Jump to line ${seg.lineNumber} in editor`}
-                  className="inline px-1.5 py-0.2 mx-0.5 rounded bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/45 text-rose-100 font-semibold underline decoration-rose-300/70 underline-offset-2 cursor-pointer transition-colors"
+                  className="inline px-1.5 py-0.5 mx-0.5 rounded bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/45 text-rose-100 font-semibold underline decoration-rose-300/70 underline-offset-2 cursor-pointer transition-colors"
                 >
                   {seg.text}
                 </button>
@@ -389,7 +438,7 @@ export const InteractiveTerminalPanel: React.FC<
             return (
               <span
                 key={segIdx}
-                className="inline px-1.5 py-0.2 mx-0.5 rounded bg-rose-500/25 border border-rose-400/40 text-rose-100 font-semibold"
+                className="inline px-1.5 py-0.5 mx-0.5 rounded bg-rose-500/25 border border-rose-400/40 text-rose-100 font-semibold"
               >
                 {seg.text}
               </span>
@@ -404,59 +453,66 @@ export const InteractiveTerminalPanel: React.FC<
   return (
     <section
       aria-label="Interactive Terminal"
-      className={`rounded-2xl bg-[#0b101d] border border-slate-800/90 overflow-hidden flex flex-col ${
+      className={`rounded-2xl bg-[#0c0b16] border border-white/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col min-w-0 ${
         isDragging ? 'select-none' : ''
       }`}
     >
-      {/* VS Code-Style Top Toolbar */}
-      <div className="px-4 py-2.5 bg-[#070b14] border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-3">
-        {/* Left Zone: Terminal Title + Runtime Status + Waiting for input badge + Execution Time */}
-        <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono min-w-0">
-          <div className="flex items-center gap-2 text-slate-100 font-semibold whitespace-nowrap shrink-0">
-            <TerminalIcon className="w-4 h-4 text-cyan-400 shrink-0" />
-            <span>Terminal</span>
+      {/* Obsidian Top Tab & Utility Bar */}
+      <div className="px-4 py-2.5 bg-[#0a0914] border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
+        {/* Left Zone: Real Terminal Tabs + Live Awaiting Input Badge */}
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono min-w-0">
+          <div
+            role="tablist"
+            aria-label="Terminal Views"
+            className="inline-flex items-center gap-1.5"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'terminal'}
+              onClick={() => setActiveTab('terminal')}
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'terminal'
+                  ? 'bg-violet-500/15 border border-violet-400/35 text-violet-100 shadow-[0_0_16px_rgba(139,92,246,0.16)]'
+                  : 'border border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+              }`}
+            >
+              <TerminalIcon className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+              <span className="font-semibold">Terminal</span>
+              <span className="px-1.5 py-0.5 rounded bg-white/[0.06] text-[10px] text-violet-200/90 font-medium">
+                {runtimeLabel}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'stdin'}
+              onClick={() => setActiveTab('stdin')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'stdin'
+                  ? 'bg-violet-500/15 border border-violet-400/35 text-violet-100'
+                  : 'border border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+              }`}
+            >
+              <span>STDIN Stream</span>
+              {stdinEntries.length > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-violet-500/25 text-[10px] text-violet-200 tabular-nums">
+                  {stdinEntries.length}
+                </span>
+              )}
+            </button>
           </div>
 
-          <span className="text-slate-600" aria-hidden="true">
-            ·
-          </span>
-
-          <span className="text-slate-300 whitespace-nowrap shrink-0">
-            {runtimeLabel}
-          </span>
-
-          <span className="text-slate-600" aria-hidden="true">
-            ·
-          </span>
-
-          {awaitingInput ? (
+          {awaitingInput && (
             <span
               role="status"
               aria-live="polite"
-              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 text-amber-300 font-semibold whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-semibold whitespace-nowrap shrink-0"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 edoc-terminal-cursor" />
               <span>Waiting for input...</span>
             </span>
-          ) : (
-            <span
-              aria-live="polite"
-              className={`inline-flex items-center gap-1.5 font-semibold whitespace-nowrap shrink-0 ${statusColorClass}`}
-            >
-              {isRunning && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              <span>{statusText}</span>
-            </span>
-          )}
-
-          {executionTimeMs !== null && !isRunning && !awaitingInput && (
-            <>
-              <span className="text-slate-600" aria-hidden="true">
-                ·
-              </span>
-              <span className="text-slate-400 tabular-nums whitespace-nowrap shrink-0">
-                {executionTimeMs} ms
-              </span>
-            </>
           )}
         </div>
 
@@ -468,7 +524,7 @@ export const InteractiveTerminalPanel: React.FC<
               onClick={onStopExecution}
               title="Stop execution / cancel waiting input"
               aria-label="Stop execution"
-              className="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/45 text-rose-300 text-xs font-mono font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/70"
+              className="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 text-xs font-mono font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/70"
             >
               <Square className="w-3 h-3 fill-current" />
               <span>Stop</span>
@@ -479,7 +535,7 @@ export const InteractiveTerminalPanel: React.FC<
           <div
             role="group"
             aria-label="Terminal font size controls"
-            className="inline-flex items-center rounded-lg bg-[#0b101d] border border-slate-800 overflow-hidden shrink-0"
+            className="inline-flex items-center rounded-lg bg-[#06050d] border border-white/[0.08] overflow-hidden shrink-0"
           >
             <button
               type="button"
@@ -487,11 +543,11 @@ export const InteractiveTerminalPanel: React.FC<
               disabled={fontSize <= TERMINAL_MIN_FONT_SIZE}
               aria-label="Decrease terminal font size"
               title="Decrease font size"
-              className="px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/80 disabled:opacity-35 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+              className="px-2 py-1.5 text-slate-400 hover:text-white hover:bg-white/[0.05] disabled:opacity-35 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70"
             >
-              <Minus className="w-3.5 h-3.5" />
+              <Minus className="w-3 h-3" />
             </button>
-            <span className="px-2 text-[11px] font-mono text-slate-400 tabular-nums select-none border-x border-slate-800/80">
+            <span className="px-2 text-[11px] font-mono text-slate-300 tabular-nums select-none border-x border-white/[0.07]">
               {fontSize}px
             </span>
             <button
@@ -500,9 +556,9 @@ export const InteractiveTerminalPanel: React.FC<
               disabled={fontSize >= TERMINAL_MAX_FONT_SIZE}
               aria-label="Increase terminal font size"
               title="Increase font size"
-              className="px-2 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800/80 disabled:opacity-35 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+              className="px-2 py-1.5 text-slate-400 hover:text-white hover:bg-white/[0.05] disabled:opacity-35 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3 h-3" />
             </button>
           </div>
 
@@ -512,7 +568,7 @@ export const InteractiveTerminalPanel: React.FC<
             onClick={() => void handleCopyOutput()}
             title="Copy terminal output"
             aria-label="Copy terminal output"
-            className="px-2.5 py-1.5 rounded-lg bg-[#0b101d] hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-xs font-mono inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+            className="px-2.5 py-1.5 rounded-lg bg-[#06050d] hover:bg-white/[0.06] border border-white/[0.08] text-slate-300 hover:text-white text-xs font-mono inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70"
           >
             {copiedOutput ? (
               <>
@@ -522,7 +578,7 @@ export const InteractiveTerminalPanel: React.FC<
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5" />
-                <span>Copy</span>
+                <span className="hidden sm:inline">Copy</span>
               </>
             )}
           </button>
@@ -533,10 +589,10 @@ export const InteractiveTerminalPanel: React.FC<
             onClick={onClearOutput}
             title="Clear terminal (Ctrl+L)"
             aria-label="Clear terminal output"
-            className="px-2.5 py-1.5 rounded-lg bg-[#0b101d] hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-xs font-mono inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+            className="px-2.5 py-1.5 rounded-lg bg-[#06050d] hover:bg-white/[0.06] border border-white/[0.08] text-slate-300 hover:text-white text-xs font-mono inline-flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>Clear</span>
+            <span className="hidden sm:inline">Clear</span>
           </button>
 
           {/* Expand / Standard Height Toggle */}
@@ -545,7 +601,7 @@ export const InteractiveTerminalPanel: React.FC<
             onClick={handleToggleExpand}
             title={isExpanded ? 'Restore terminal height' : 'Expand terminal'}
             aria-label={isExpanded ? 'Restore terminal height' : 'Expand terminal'}
-            className="p-1.5 rounded-lg bg-[#0b101d] hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white cursor-pointer transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+            className="p-1.5 rounded-lg bg-[#06050d] hover:bg-white/[0.06] border border-white/[0.08] text-slate-300 hover:text-white cursor-pointer transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70"
           >
             {isExpanded ? (
               <Minimize2 className="w-3.5 h-3.5" />
@@ -562,7 +618,7 @@ export const InteractiveTerminalPanel: React.FC<
             aria-label={
               isCollapsed ? 'Show terminal panel' : 'Collapse terminal panel'
             }
-            className="p-1.5 rounded-lg bg-[#0b101d] hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white cursor-pointer transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+            className="p-1.5 rounded-lg bg-[#06050d] hover:bg-white/[0.06] border border-white/[0.08] text-slate-300 hover:text-white cursor-pointer transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70"
           >
             {isCollapsed ? (
               <ChevronUp className="w-3.5 h-3.5" />
@@ -573,198 +629,295 @@ export const InteractiveTerminalPanel: React.FC<
         </div>
       </div>
 
-      {/* Full-Width Terminal Output Console (No Separate Custom Input / Stdin Panel) */}
+      {/* Console Body */}
       {!isCollapsed && (
         <div
-          className="flex flex-col bg-[#050811] overflow-hidden"
+          className="flex flex-col bg-[#06050d] overflow-hidden"
           style={{ height: `${terminalHeight}px` }}
         >
-          {/* Scrollback Output Buffer with Seamless Inline Active Prompt Line */}
-          <div
-            ref={outputContainerRef}
-            onClick={handleConsoleAreaClick}
-            aria-label="Interactive Terminal Output Console"
-            role="log"
-            aria-live="polite"
-            style={{ fontSize: `${fontSize}px` }}
-            className="flex-1 overflow-y-auto px-4 py-3 font-mono leading-relaxed space-y-1 cursor-text"
-          >
-            {entries.length === 0 && !isRunning && !awaitingInput ? (
-              <div className="text-slate-500 text-xs py-2">
-                Terminal cleared. Click <span className="text-slate-300">Run Code</span>{' '}
-                above or type <span className="text-cyan-400">run</span> /{' '}
-                <span className="text-cyan-400">help</span> below to interact with{' '}
-                <span className="text-slate-300">{filename}</span>.
+          {activeTab === 'stdin' ? (
+            /* Real STDIN Stream Inspector Tab */
+            <div className="flex-1 overflow-y-auto px-4 py-3.5 font-mono text-xs space-y-2.5">
+              <div className="flex items-center justify-between text-[11px] text-slate-400 pb-2 border-b border-white/[0.06]">
+                <span className="inline-flex items-center gap-1.5 text-violet-300 font-semibold">
+                  <Keyboard className="w-3.5 h-3.5" />
+                  <span>Captured Inline STDIN Prompts</span>
+                </span>
+                <span className="tabular-nums text-slate-500">
+                  {stdinEntries.length}{' '}
+                  {stdinEntries.length === 1 ? 'token' : 'tokens'} buffered
+                </span>
               </div>
-            ) : (
-              entries.map((entry) => {
-                // Detailed formatted Error Report Card
-                if (entry.type === 'error-report' && entry.parsedError) {
-                  const err = entry.parsedError;
-                  return (
+
+              {stdinEntries.length === 0 ? (
+                <div className="py-8 text-center text-slate-500 space-y-1.5">
+                  <p className="text-slate-300">
+                    No inline STDIN values captured in this session yet.
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Run a program using{' '}
+                    <span className="text-violet-300">input()</span>,{' '}
+                    <span className="text-violet-300">scanf()</span>,{' '}
+                    <span className="text-violet-300">cin</span>, or{' '}
+                    <span className="text-violet-300">Scanner</span> to enter values inline in the Terminal tab.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  {stdinEntries.map((item, idx) => (
                     <div
-                      key={entry.id}
-                      role="alert"
-                      className="my-1.5 rounded-lg bg-rose-950/35 border border-rose-500/45 px-3.5 py-2.5 space-y-1.5"
+                      key={item.id}
+                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0c0b16] border border-white/[0.07]"
                     >
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-rose-300">
-                          <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                          <span>Error Type: {err.errorType}</span>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-400 tabular-nums shrink-0">
+                          #{idx + 1}
                         </span>
-                        <span className="text-rose-500/60" aria-hidden="true">
-                          |
-                        </span>
-                        {err.lineNumber !== null ? (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onJumpToLine?.(err.lineNumber!);
-                            }}
-                            title={`Click to scroll to and focus Line ${err.lineNumber} in the code editor`}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-rose-100 font-semibold cursor-pointer transition-colors"
-                          >
-                            <Crosshair className="w-3 h-3 shrink-0" />
-                            <span>Line {err.lineNumber}</span>
-                          </button>
-                        ) : (
-                          <span className="text-rose-200/90 font-semibold">
-                            Line N/A
-                          </span>
-                        )}
-                        <span className="text-rose-500/60" aria-hidden="true">
-                          |
-                        </span>
-                        <span className="text-rose-100 break-words">
-                          <span className="text-rose-300/90 font-semibold">
-                            Details:{' '}
-                          </span>
-                          {err.message}
+                        <span className="text-slate-300 truncate">
+                          {item.promptLabel?.trim() || 'STDIN Prompt'}
                         </span>
                       </div>
+                      <span className="px-2.5 py-0.5 rounded-md bg-violet-500/20 border border-violet-400/35 text-violet-100 font-semibold">
+                        {item.text || '(empty)'}
+                      </span>
                     </div>
-                  );
-                }
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            /* Scrollback Output Buffer with Seamless Inline Active Prompt Line */
+            <div
+              ref={outputContainerRef}
+              onClick={handleConsoleAreaClick}
+              aria-label="Interactive Terminal Output Console"
+              role="log"
+              aria-live="polite"
+              style={{ fontSize: `${fontSize}px` }}
+              className="flex-1 overflow-y-auto px-4 py-3.5 font-mono leading-relaxed space-y-1.5 cursor-text"
+            >
+              {entries.length === 0 && !isRunning && !awaitingInput ? (
+                <div className="text-slate-500 text-xs py-2">
+                  Terminal cleared. Press{' '}
+                  <span className="text-violet-300 font-semibold">Run Code</span>{' '}
+                  (<span className="text-slate-300">Ctrl+Enter</span>) or type{' '}
+                  <span className="text-violet-300">run</span> /{' '}
+                  <span className="text-violet-300">help</span> below to execute{' '}
+                  <span className="text-slate-300">{filename}</span>.
+                </div>
+              ) : (
+                entries.map((entry) => {
+                  // Detailed formatted Error Report Card
+                  if (entry.type === 'error-report' && entry.parsedError) {
+                    const err = entry.parsedError;
+                    return (
+                      <div
+                        key={entry.id}
+                        role="alert"
+                        className="my-1.5 rounded-xl bg-rose-950/35 border border-rose-500/40 px-3.5 py-2.5 space-y-1.5"
+                      >
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-rose-300">
+                            <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                            <span>Error Type: {err.errorType}</span>
+                          </span>
+                          <span className="text-rose-500/60" aria-hidden="true">
+                            |
+                          </span>
+                          {err.lineNumber !== null ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onJumpToLine?.(err.lineNumber!);
+                              }}
+                              title={`Click to scroll to and focus Line ${err.lineNumber} in the code editor`}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-rose-100 font-semibold cursor-pointer transition-colors"
+                            >
+                              <Crosshair className="w-3 h-3 shrink-0" />
+                              <span>Line {err.lineNumber}</span>
+                            </button>
+                          ) : (
+                            <span className="text-rose-200/90 font-semibold">
+                              Line N/A
+                            </span>
+                          )}
+                          <span className="text-rose-500/60" aria-hidden="true">
+                            |
+                          </span>
+                          <span className="text-rose-100 break-words">
+                            <span className="text-rose-300/90 font-semibold">
+                              Details:{' '}
+                            </span>
+                            {err.message}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  }
 
-                // Echoed inline interactive prompt + user-entered value on the exact same line
-                if (entry.type === 'prompt-echo') {
+                  // Echoed inline interactive prompt + user-entered value pill on the exact same line
+                  if (entry.type === 'prompt-echo') {
+                    return (
+                      <div
+                        key={entry.id}
+                        className="whitespace-pre-wrap break-words leading-relaxed flex flex-wrap items-baseline gap-1"
+                      >
+                        <span className="text-slate-300">{entry.promptLabel}</span>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-violet-500/20 border border-violet-400/35 text-violet-100 font-semibold">
+                          {entry.text}
+                        </span>
+                      </div>
+                    );
+                  }
+
+                  if (entry.type === 'stderr') {
+                    const errLines = entry.text.replace(/\r\n/g, '\n').split('\n');
+                    return (
+                      <div key={entry.id} className="space-y-0.5 py-0.5">
+                        {errLines.map((ln, idx) =>
+                          ln.length > 0 ? renderStderrLine(ln, idx) : null
+                        )}
+                      </div>
+                    );
+                  }
+
+                  if (entry.type === 'stdout') {
+                    const isHighlightedResult =
+                      entry.id === latestStdoutId &&
+                      exitCode === 0 &&
+                      !isRunning &&
+                      !awaitingInput;
+
+                    if (isHighlightedResult) {
+                      return (
+                        <div
+                          key={entry.id}
+                          className="my-2 rounded-xl bg-[#0e0d1b] border border-violet-400/25 px-3.5 py-3 shadow-[inset_0_1px_0_rgba(167,139,250,0.12)] space-y-1.5"
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <CheckCircle2 className="w-4 h-4 text-violet-400 shrink-0 mt-0.5" />
+                            <pre className="whitespace-pre-wrap break-words text-white font-mono font-medium m-0 flex-1">
+                              {entry.text}
+                            </pre>
+                          </div>
+                          {executionTimeMs !== null && (
+                            <div className="pl-6 text-[11px] text-slate-400 flex flex-wrap items-center gap-2">
+                              <span>
+                                &gt;&gt;&gt; Completed in {executionTimeMs}ms ·{' '}
+                                {runtimeLabel}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <pre
+                        key={entry.id}
+                        className="whitespace-pre-wrap break-words text-slate-100 font-mono m-0"
+                      >
+                        {entry.text}
+                      </pre>
+                    );
+                  }
+
+                  if (entry.type === 'input') {
+                    return (
+                      <div
+                        key={entry.id}
+                        className="flex items-start gap-2 text-violet-200 whitespace-pre-wrap break-words"
+                      >
+                        <span className="text-violet-400 font-semibold select-none shrink-0">
+                          {entry.prefix || '❯'}
+                        </span>
+                        <span className="font-medium">{entry.text}</span>
+                      </div>
+                    );
+                  }
+
+                  // system
                   return (
                     <div
                       key={entry.id}
-                      className="whitespace-pre-wrap break-words leading-relaxed"
+                      className="text-slate-400 whitespace-pre-wrap break-words"
                     >
-                      <span className="text-slate-100">{entry.promptLabel}</span>
-                      <span className="text-cyan-300 font-semibold">
-                        {entry.text}
-                      </span>
-                    </div>
-                  );
-                }
-
-                if (entry.type === 'stderr') {
-                  const errLines = entry.text.replace(/\r\n/g, '\n').split('\n');
-                  return (
-                    <div key={entry.id} className="space-y-0.5 py-0.5">
-                      {errLines.map((ln, idx) =>
-                        ln.length > 0 ? renderStderrLine(ln, idx) : null
+                      {entry.prefix === '$' ? (
+                        <span className="inline-flex items-center gap-2">
+                          <span className="text-violet-400 font-semibold select-none">
+                            {safeUserHandle}@edoc:~$
+                          </span>
+                          <span className="text-slate-100 font-medium">
+                            {entry.text}
+                          </span>
+                        </span>
+                      ) : (
+                        <>
+                          {entry.prefix && (
+                            <span className="text-violet-400/80 mr-1.5 select-none">
+                              {entry.prefix}
+                            </span>
+                          )}
+                          <span className="text-violet-300/85">{entry.text}</span>
+                        </>
                       )}
                     </div>
                   );
-                }
+                })
+              )}
 
-                if (entry.type === 'stdout') {
-                  return (
-                    <pre
-                      key={entry.id}
-                      className="whitespace-pre-wrap break-words text-slate-100 font-mono m-0"
-                    >
-                      {entry.text}
-                    </pre>
-                  );
-                }
-
-                if (entry.type === 'input') {
-                  return (
-                    <div
-                      key={entry.id}
-                      className="flex items-start gap-2 text-cyan-300 whitespace-pre-wrap break-words"
-                    >
-                      <span className="text-cyan-500 font-semibold select-none shrink-0">
-                        {entry.prefix || '❯'}
-                      </span>
-                      <span className="font-medium">{entry.text}</span>
-                    </div>
-                  );
-                }
-
-                // system
-                return (
-                  <div
-                    key={entry.id}
-                    className="text-cyan-400/90 whitespace-pre-wrap break-words"
-                  >
-                    {entry.prefix && (
-                      <span className="text-slate-500 mr-1.5 select-none">
-                        {entry.prefix}
-                      </span>
-                    )}
-                    <span>{entry.text}</span>
-                  </div>
-                );
-              })
-            )}
-
-            {/* SEAMLESS INLINE INPUT DIRECTLY AT THE END OF THE CURRENT TERMINAL OUTPUT LINE */}
-            {awaitingInput && (
-              <div className="flex items-center flex-wrap gap-0 leading-relaxed pt-0.5">
-                <span className="text-slate-100 whitespace-pre">
-                  {activePromptLabel ?? ''}
-                </span>
-                <span className="relative inline-flex items-center flex-1 min-w-[160px]">
-                  <input
-                    ref={inlineStdinRef}
-                    type="text"
-                    autoComplete="off"
-                    spellCheck={false}
-                    aria-label="Inline interactive terminal input"
-                    value={inlineStdinValue}
-                    onChange={(e) => setInlineStdinValue(e.target.value)}
-                    onFocus={() => setIsInlineFocused(true)}
-                    onBlur={() => setIsInlineFocused(false)}
-                    onKeyDown={handleInlineStdinKeyDown}
-                    style={{ fontSize: `${fontSize}px` }}
-                    className="w-full bg-transparent text-cyan-300 font-mono font-medium outline-none caret-cyan-400"
-                  />
-                  {!inlineStdinValue && (
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute left-0 w-[7px] h-[16px] bg-cyan-400/90 edoc-terminal-cursor ${
-                        isInlineFocused ? 'opacity-100' : 'opacity-65'
-                      }`}
+              {/* SEAMLESS INLINE INPUT DIRECTLY AT THE END OF THE CURRENT TERMINAL OUTPUT LINE */}
+              {awaitingInput && (
+                <div className="flex items-center flex-wrap gap-1 leading-relaxed pt-0.5">
+                  <span className="text-slate-200 whitespace-pre">
+                    {activePromptLabel ?? ''}
+                  </span>
+                  <span className="relative inline-flex items-center flex-1 min-w-[160px] px-2 py-0.5 rounded-md bg-violet-500/10 border border-violet-400/35">
+                    <input
+                      ref={inlineStdinRef}
+                      type="text"
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-label="Inline interactive terminal input"
+                      value={inlineStdinValue}
+                      onChange={(e) => setInlineStdinValue(e.target.value)}
+                      onFocus={() => setIsInlineFocused(true)}
+                      onBlur={() => setIsInlineFocused(false)}
+                      onKeyDown={handleInlineStdinKeyDown}
+                      style={{ fontSize: `${fontSize}px` }}
+                      className="w-full bg-transparent text-violet-100 font-mono font-semibold outline-none caret-violet-400"
                     />
-                  )}
-                </span>
-              </div>
-            )}
+                    {!inlineStdinValue && (
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute left-2 w-[7px] h-[16px] bg-violet-400/90 edoc-terminal-cursor ${
+                          isInlineFocused ? 'opacity-100' : 'opacity-65'
+                        }`}
+                      />
+                    )}
+                  </span>
+                </div>
+              )}
 
-            {isRunning && (
-              <div className="flex items-center gap-2 text-cyan-300 pt-1">
-                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                <span>{runningStatusMessage || `Executing ${filename}...`}</span>
-              </div>
-            )}
-          </div>
+              {isRunning && (
+                <div className="flex items-center gap-2 text-violet-300 pt-1">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                  <span>{runningStatusMessage || `Executing ${filename}...`}</span>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Bottom Interactive Shell Prompt Bar (visible when not paused mid-program for inline stdin) */}
-          {!awaitingInput && (
-            <div className="border-t border-slate-800/90 bg-[#080d18] px-4 py-2">
-              <div className="flex items-start gap-2 font-mono">
+          {!awaitingInput && activeTab === 'terminal' && (
+            <div className="border-t border-white/[0.07] bg-[#080712] px-4 py-2.5">
+              <div className="flex items-start gap-2.5 font-mono rounded-xl bg-[#0e0c1a] border border-white/[0.08] focus-within:border-violet-400/45 px-3 py-2 transition-colors">
                 <span
-                  className="pt-0.5 text-cyan-400 font-semibold select-none shrink-0 whitespace-nowrap"
+                  className="pt-0.5 text-violet-400 font-semibold select-none shrink-0 whitespace-nowrap"
                   style={{ fontSize: `${fontSize}px` }}
                 >
-                  {safeUserHandle}@edoc ❯
+                  {safeUserHandle}@edoc:~$
                 </span>
 
                 <div className="relative flex-1 min-w-0 flex items-start">
@@ -782,12 +935,12 @@ export const InteractiveTerminalPanel: React.FC<
                     onKeyDown={handleShellKeyDown}
                     placeholder="Type command (run, help, ls, clear)… ↑/↓ history"
                     style={{ fontSize: `${fontSize}px` }}
-                    className="w-full bg-transparent text-cyan-200 placeholder:text-slate-500 font-mono leading-relaxed outline-none resize-none caret-cyan-400 py-0.5 pr-4"
+                    className="w-full bg-transparent text-slate-100 placeholder:text-slate-500 font-mono leading-relaxed outline-none resize-none caret-violet-400 py-0.5 pr-4"
                   />
                   {!shellInput && (
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute left-0 top-1 w-[7px] h-[15px] bg-cyan-400/90 edoc-terminal-cursor ${
+                      className={`pointer-events-none absolute left-0 top-1 w-[7px] h-[15px] bg-violet-400/90 edoc-terminal-cursor ${
                         isShellFocused ? 'opacity-100' : 'opacity-55'
                       }`}
                     />
@@ -800,7 +953,7 @@ export const InteractiveTerminalPanel: React.FC<
                   disabled={isRunning}
                   title="Submit command (Enter)"
                   aria-label="Submit terminal command"
-                  className="px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-cyan-500/20 border border-slate-700/80 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-200 text-[11px] font-mono inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap disabled:opacity-45"
+                  className="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-violet-500/20 border border-white/[0.09] hover:border-violet-400/40 text-slate-300 hover:text-violet-100 text-[11px] font-mono inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap disabled:opacity-45"
                 >
                   <CornerDownLeft className="w-3 h-3" />
                   <span className="hidden sm:inline">Enter</span>
@@ -811,31 +964,47 @@ export const InteractiveTerminalPanel: React.FC<
         </div>
       )}
 
-      {/* BYOK AI Debugger Strip (preserved unchanged) */}
-      <div className="px-4 py-2.5 bg-[#070b14] border-t border-slate-800/90 space-y-2.5">
+      {/* Obsidian Footer Status Bar + BYOK AI Debugger Strip (preserved intact) */}
+      <div className="px-4 py-2.5 bg-[#0a0914] border-t border-white/[0.07] space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-slate-400">
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="truncate">{engineLabel}</span>
-            <span className="text-slate-600" aria-hidden="true">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+            <span className={`inline-flex items-center gap-1.5 font-semibold ${statusTextClass}`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${statusDotClass}`} />
+              <span>Status: {statusText}</span>
+            </span>
+
+            {executionTimeMs !== null && !isRunning && !awaitingInput && (
+              <>
+                <span className="text-slate-700" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-slate-300 tabular-nums">
+                  Execution: {executionTimeMs}ms
+                </span>
+              </>
+            )}
+
+            <span className="text-slate-700 hidden md:inline" aria-hidden="true">
               ·
             </span>
-            <span className="text-slate-500 hidden sm:inline whitespace-nowrap">
-              {awaitingInput
-                ? 'Type input directly in terminal and press Enter · Esc or Stop to cancel'
-                : 'Enter to run command · ↑/↓ history · Click error line to jump'}
+            <span className="text-slate-500 hidden md:inline truncate max-w-[260px]">
+              {engineLabel}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="text-slate-500 hidden sm:inline-flex items-center gap-1">
-              <Bug className="w-3.5 h-3.5 text-amber-400" />
-              <span>AI Assist</span>
-            </span>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {stdinEntries.length > 0 && (
+              <span className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-[10px] text-slate-300 tabular-nums">
+                STDIN: {stdinEntries.length}{' '}
+                {stdinEntries.length === 1 ? 'token' : 'tokens'}
+              </span>
+            )}
+
             <button
               type="button"
               disabled={isLoadingAiDebug}
               onClick={onExplainError}
-              className="px-3 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 font-mono text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-55 whitespace-nowrap"
+              className="px-3 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/35 text-violet-200 font-mono text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-55 whitespace-nowrap"
             >
               {isLoadingAiDebug ? (
                 <>
@@ -844,7 +1013,11 @@ export const InteractiveTerminalPanel: React.FC<
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-3.5 h-3.5" />
+                  {hasErrorOutput ? (
+                    <Bug className="w-3.5 h-3.5 text-amber-300" />
+                  ) : (
+                    <Sparkles className="w-3.5 h-3.5 text-violet-300" />
+                  )}
                   <span>
                     {hasErrorOutput ? 'AI Explain Error' : 'AI Debug / Review'}
                   </span>
@@ -872,8 +1045,8 @@ export const InteractiveTerminalPanel: React.FC<
         )}
 
         {aiDebugOutput && (
-          <div className="rounded-xl bg-[#050811] border border-cyan-500/35 p-3.5 text-xs text-slate-200 leading-relaxed max-h-[200px] overflow-y-auto space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] font-mono text-cyan-400 pb-1 border-b border-slate-800/80">
+          <div className="rounded-xl bg-[#06050d] border border-violet-500/35 p-3.5 text-xs text-slate-200 leading-relaxed max-h-[200px] overflow-y-auto space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] font-mono text-violet-300 pb-1.5 border-b border-white/[0.07]">
               <span>AI Debugger · {GEMINI_BYOK_MODEL}</span>
               <button
                 type="button"
@@ -896,9 +1069,9 @@ export const InteractiveTerminalPanel: React.FC<
           aria-label="Drag to resize terminal height"
           onPointerDown={handleDragStart}
           title="Drag vertically to resize terminal"
-          className="h-3.5 bg-[#060911] hover:bg-cyan-500/15 border-t border-slate-800/80 flex items-center justify-center cursor-ns-resize transition-colors group"
+          className="h-3.5 bg-[#07060f] hover:bg-violet-500/15 border-t border-white/[0.06] flex items-center justify-center cursor-ns-resize transition-colors group"
         >
-          <GripHorizontal className="w-4 h-3.5 text-slate-600 group-hover:text-cyan-400 transition-colors" />
+          <GripHorizontal className="w-4 h-3.5 text-slate-600 group-hover:text-violet-400 transition-colors" />
         </div>
       )}
     </section>
