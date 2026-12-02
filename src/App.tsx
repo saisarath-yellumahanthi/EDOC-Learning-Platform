@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import type { User as SupabaseAuthUser } from '@supabase/supabase-js';
 import { Loader2 } from 'lucide-react';
 import { AuthScreen, AuthenticatedUser } from './components/AuthScreen';
@@ -107,11 +107,54 @@ export default function App() {
         : 'signin'
   );
 
+  // Lightweight in-app navigation history stack for deterministic ← Back navigation
+  const navHistoryRef = useRef<Array<{ path: string; section: NavSectionId }>>(
+    []
+  );
+  const currentLocationRef = useRef<{ path: string; section: NavSectionId }>({
+    path: normalizePathname(currentPath),
+    section: activeWorkspaceSection,
+  });
+  const isPoppingBackRef = useRef<boolean>(false);
+
+  const pushPreviousLocation = useCallback(
+    (
+      prev: { path: string; section: NavSectionId },
+      next: { path: string; section: NavSectionId }
+    ) => {
+      if (isPoppingBackRef.current) return;
+      if (prev.path === next.path && prev.section === next.section) return;
+      const stack = navHistoryRef.current;
+      const top = stack[stack.length - 1];
+      if (!top || top.path !== prev.path || top.section !== prev.section) {
+        stack.push({ path: prev.path, section: prev.section });
+        if (stack.length > 50) {
+          stack.shift();
+        }
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    currentLocationRef.current = {
+      path: normalizePathname(currentPath),
+      section: activeWorkspaceSection,
+    };
+  }, [currentPath, activeWorkspaceSection]);
+
   useEffect(() => {
     const syncPathname = () => {
       const nextPath = window.location.pathname;
-      setCurrentPath(nextPath);
       const normalized = normalizePathname(nextPath);
+      const prevLoc = currentLocationRef.current;
+      if (normalized !== prevLoc.path) {
+        pushPreviousLocation(prevLoc, {
+          path: normalized,
+          section: prevLoc.section,
+        });
+      }
+      setCurrentPath(nextPath);
       if (normalized === '/signup') {
         setAuthInitialMode('signup');
       } else if (
@@ -128,7 +171,7 @@ export default function App() {
       window.removeEventListener('popstate', syncPathname);
       window.removeEventListener(ROUTE_CHANGE_EVENT, syncPathname);
     };
-  }, []);
+  }, [pushPreviousLocation]);
 
   const hydrateAuthenticatedUser = useCallback(
     async (authUser: SupabaseAuthUser): Promise<AuthenticatedUser> => {
@@ -330,15 +373,77 @@ export default function App() {
       handleOpenAuthPage('signin');
       return;
     }
+    const prevLoc = currentLocationRef.current;
+    const nextLoc = { path: '/', section };
+    pushPreviousLocation(prevLoc, nextLoc);
+    currentLocationRef.current = nextLoc;
     setActiveWorkspaceSection(section);
   };
 
+  const handleWorkspaceSectionChange = useCallback(
+    (nextSection: NavSectionId) => {
+      const prevLoc = currentLocationRef.current;
+      const nextLoc = { path: prevLoc.path, section: nextSection };
+      pushPreviousLocation(prevLoc, nextLoc);
+      currentLocationRef.current = nextLoc;
+      setActiveWorkspaceSection(nextSection);
+    },
+    [pushPreviousLocation]
+  );
+
   const handleReturnToHome = () => {
+    const prevLoc = currentLocationRef.current;
+    const nextLoc = { path: '/', section: 'home' as NavSectionId };
+    pushPreviousLocation(prevLoc, nextLoc);
+    currentLocationRef.current = nextLoc;
     setActiveWorkspaceSection('home');
     if (normalizePathname(currentPath) !== '/') {
       navigateToPath('/');
     }
   };
+
+  const handleNavigateBack = useCallback(() => {
+    const currentLoc = currentLocationRef.current;
+    const stack = navHistoryRef.current;
+
+    while (
+      stack.length > 0 &&
+      stack[stack.length - 1].path === currentLoc.path &&
+      stack[stack.length - 1].section === currentLoc.section
+    ) {
+      stack.pop();
+    }
+
+    const previous = stack.pop();
+
+    // Safe fallback for direct deep links with no prior in-app history: route cleanly to EDOC Home
+    if (!previous) {
+      isPoppingBackRef.current = true;
+      currentLocationRef.current = { path: '/', section: 'home' };
+      setActiveWorkspaceSection('home');
+      if (normalizePathname(window.location.pathname) !== '/') {
+        navigateToPath('/');
+      }
+      isPoppingBackRef.current = false;
+      return;
+    }
+
+    // Never leave the app or bounce an unauthenticated user into a gated section
+    const targetSection: NavSectionId =
+      !user && previous.path === '/' && previous.section !== 'home'
+        ? 'home'
+        : previous.section;
+    const targetPath =
+      AUTH_ROUTE_PATHS.has(previous.path) && user ? '/' : previous.path;
+
+    isPoppingBackRef.current = true;
+    currentLocationRef.current = { path: targetPath, section: targetSection };
+    setActiveWorkspaceSection(targetSection);
+    if (normalizePathname(window.location.pathname) !== targetPath) {
+      navigateToPath(targetPath);
+    }
+    isPoppingBackRef.current = false;
+  }, [user]);
 
   const publicLegalPath = matchPublicLegalRoute(currentPath);
   if (publicLegalPath) {
@@ -346,6 +451,7 @@ export default function App() {
       <LegalCompliancePages
         path={publicLegalPath}
         isAuthenticated={Boolean(user)}
+        onNavigateBack={handleNavigateBack}
       />
     );
   }
@@ -398,7 +504,10 @@ export default function App() {
       user={user}
       initialSection={activeWorkspaceSection}
       onReturnHome={handleReturnToHome}
+      onSectionChange={handleWorkspaceSectionChange}
+      onNavigateBack={handleNavigateBack}
       onSignOut={() => {
+        navHistoryRef.current = [];
         setActiveWorkspaceSection('home');
         void handleSignOut();
       }}

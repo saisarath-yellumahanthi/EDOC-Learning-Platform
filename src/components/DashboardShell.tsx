@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
+  ArrowLeft,
   Terminal as TerminalIcon,
   LogOut,
   Command,
@@ -9,6 +10,7 @@ import {
   ShieldCheck,
   KeyRound,
   FolderCode,
+  FileCode2,
   ChevronDown,
 } from 'lucide-react';
 import { AuthenticatedUser } from './AuthScreen';
@@ -30,6 +32,7 @@ import { AiTutorView } from './AiTutorView';
 import { AdminPanelView } from './AdminPanelView';
 import { ApiKeySettingsModal } from './ApiKeySettingsModal';
 import { ProfileDashboardView } from './ProfileDashboardView';
+import { CodingExamplesView } from './CodingExamplesView';
 import { isAdminRole } from '../utils/adminLogic';
 import {
   hasUserGeminiKey,
@@ -45,6 +48,8 @@ interface DashboardShellProps {
   user: AuthenticatedUser;
   initialSection?: NavSectionId;
   onReturnHome?: () => void;
+  onSectionChange?: (section: NavSectionId) => void;
+  onNavigateBack?: () => void;
   onSignOut: () => void;
   onAddXp: (delta: number) => void;
   onMarkDsaProblemSolved: (problemId: number, xpReward: number) => void;
@@ -111,6 +116,8 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   user,
   initialSection,
   onReturnHome,
+  onSectionChange,
+  onNavigateBack,
   onSignOut,
   onAddXp,
   onMarkDsaProblemSolved,
@@ -153,7 +160,11 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
         initialSection === 'webdev' ||
         initialSection === 'sql'
       ) {
-        setActiveCurriculumLang(defaultLangForSection(initialSection));
+        setActiveCurriculumLang((prevLang) =>
+          sectionForCurriculumLang(prevLang) === initialSection
+            ? prevLang
+            : defaultLangForSection(initialSection)
+        );
       }
     }
   }, [initialSection]);
@@ -265,6 +276,9 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
     if (section === 'languages' || section === 'webdev' || section === 'sql') {
       setActiveCurriculumLang(defaultLangForSection(section));
     }
+    if (section !== activeSection) {
+      onSectionChange?.(section);
+    }
     setActiveSection(section);
     setIsCommandPaletteOpen(false);
     setProfileMenuOpen(false);
@@ -273,6 +287,9 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   const handleSelectCurriculumLanguage = (langId: CurriculumLanguageId) => {
     setActiveCurriculumLang(langId);
     const targetSection = sectionForCurriculumLang(langId);
+    if (targetSection !== activeSection) {
+      onSectionChange?.(targetSection);
+    }
     setActiveSection(targetSection);
   };
 
@@ -342,8 +359,29 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
       {/* =================================================================== */}
       <header className="sticky top-0 z-30 w-full bg-[#07060f]/90 backdrop-blur-xl border-b border-white/[0.07]">
         <div className="max-w-[1440px] h-16 mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          {/* Left: Cleanly Aligned edoc Wordmark */}
-          <div className="flex items-center shrink-0">
+          {/* Left: Sleek Dark Glass Back Button + Cleanly Aligned edoc Wordmark */}
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (onNavigateBack) {
+                  onNavigateBack();
+                } else {
+                  navigateTo('home');
+                }
+              }}
+              aria-label="Go back to previous page"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-violet-500/15 backdrop-blur-md border border-white/[0.1] hover:border-violet-400/40 text-xs font-medium text-slate-200 hover:text-white transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/60"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-violet-300" aria-hidden="true" />
+              <span>Back</span>
+            </button>
+
+            <span
+              className="hidden sm:block h-4 w-px bg-white/[0.1]"
+              aria-hidden="true"
+            />
+
             <button
               type="button"
               onClick={() => navigateTo('home')}
@@ -510,6 +548,21 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
                   <button
                     type="button"
                     role="menuitem"
+                    onClick={() => navigateTo('examples')}
+                    className="w-full px-3 py-2 rounded-xl text-left text-xs text-slate-200 hover:bg-violet-500/15 hover:text-white flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <FileCode2 className="w-4 h-4 text-violet-400" />
+                      <span>Coding Examples</span>
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/35 text-[9px] font-mono text-violet-200">
+                      SOON
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
                     onClick={() => navigateTo('tutor')}
                     className="w-full px-3 py-2 rounded-xl text-left text-xs text-slate-200 hover:bg-violet-500/15 hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer"
                   >
@@ -663,6 +716,12 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
             onSolveProblem={handleSolveDsaProblem}
             onOpenInTerminal={handleOpenInTerminal}
             onOpenApiKeyModal={() => setIsApiKeyModalOpen(true)}
+          />
+        ) : activeSection === 'examples' ? (
+          <CodingExamplesView
+            onExploreCurriculum={handleSelectCurriculumLanguage}
+            onOpenTerminal={() => navigateTo('terminal')}
+            onOpenInTerminal={handleOpenInTerminal}
           />
         ) : activeSection === 'tutor' ? (
           <AiTutorView

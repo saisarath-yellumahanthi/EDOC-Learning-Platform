@@ -5,6 +5,7 @@ import {
   Code2,
   Cpu,
   Database,
+  FileCode2,
   FolderCode,
   Globe,
   HelpCircle,
@@ -47,6 +48,7 @@ const TOP_NAV_ITEMS: { id: NavSectionId; label: string }[] = [
   { id: 'terminal', label: 'TERMINAL' },
   { id: 'quiz', label: 'QUIZ' },
   { id: 'dsa', label: 'DSA' },
+  { id: 'examples', label: 'EXAMPLES' },
 ];
 
 const DRAWER_MODULE_ICONS: Record<NavSectionId, React.ReactNode> = {
@@ -57,6 +59,7 @@ const DRAWER_MODULE_ICONS: Record<NavSectionId, React.ReactNode> = {
   terminal: <TerminalIcon className="w-4 h-4" />,
   quiz: <HelpCircle className="w-4 h-4" />,
   dsa: <Cpu className="w-4 h-4" />,
+  examples: <FileCode2 className="w-4 h-4" />,
   tutor: <Sparkles className="w-4 h-4" />,
   profile: <User className="w-4 h-4" />,
   leaderboard: <Trophy className="w-4 h-4" />,
@@ -364,6 +367,31 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
         </div>
       ),
     },
+    {
+      index: '07',
+      id: 'examples',
+      title: 'Coding Examples',
+      subtitle: 'Organized by language, topic & subtopic',
+      meta: 'Coming soon',
+      icon: <FileCode2 className="w-4 h-4" aria-hidden="true" />,
+      preview: (
+        <div className="font-mono text-[10.5px] leading-[1.55] text-slate-300 space-y-0.5">
+          <div className="truncate text-slate-500">
+            # Python · Recursion
+          </div>
+          <div className="truncate">
+            <span className="text-violet-300 font-semibold">def</span>{' '}
+            <span className="text-sky-300">fact</span>(n):
+          </div>
+          <div className="truncate pl-2">
+            <span className="text-violet-300">return</span>{' '}
+            <span className="text-amber-300">1</span>{' '}
+            <span className="text-violet-300">if</span> n &lt; 2{' '}
+            <span className="text-violet-300">else</span> n * fact(n-1)
+          </div>
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -415,7 +443,7 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
           {/* Center: Minimal Uppercase Navigation Links */}
           <nav
             aria-label="Primary EDOC Modules"
-            className="hidden lg:flex items-center gap-7"
+            className="hidden lg:flex items-center gap-5 xl:gap-7"
           >
             {TOP_NAV_ITEMS.map((item) => (
               <button
@@ -662,7 +690,7 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
 
             <div>
               <div className="px-3 pb-2 text-[10px] font-mono font-semibold text-slate-500 tracking-wider uppercase">
-                CURRICULUM &amp; TOOLS (6)
+                CURRICULUM &amp; TOOLS (7)
               </div>
               <nav className="space-y-1" aria-label="Curriculum and Tools">
                 {SIDEBAR_NAV_ITEMS.map((item) => (
@@ -670,7 +698,7 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handleDrawerSelectModule(item.id)}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/[0.04] border border-transparent hover:border-white/[0.07] transition-all cursor-pointer whitespace-nowrap"
+                    className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/[0.04] border border-transparent hover:border-white/[0.07] transition-all cursor-pointer whitespace-nowrap"
                   >
                     <span className="flex items-center gap-2.5 truncate">
                       <span className="text-violet-400/85">
@@ -680,9 +708,15 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
                         {item.index}. {item.label}
                       </span>
                     </span>
-                    <span className="font-mono text-[10px] text-slate-500 tabular-nums shrink-0">
-                      0{item.index}
-                    </span>
+                    {item.id === 'examples' ? (
+                      <span className="px-1.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/35 font-mono text-[9px] font-semibold tracking-wider text-violet-200 uppercase shrink-0">
+                        SOON
+                      </span>
+                    ) : (
+                      <span className="font-mono text-[10px] text-slate-500 tabular-nums shrink-0">
+                        0{item.index}
+                      </span>
+                    )}
                   </button>
                 ))}
               </nav>
@@ -857,15 +891,15 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
           </div>
         </section>
 
-        {/* Six Numbered Frosted-Glass Module Showcase Cards (01 to 06) */}
+        {/* Seven Numbered Frosted-Glass Module Showcase Cards (01 to 07) */}
         <section aria-label="EDOC Workspace Modules">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4">
+          <div className="flex flex-wrap justify-center gap-4">
             {moduleCards.map((card) => (
               <button
                 key={card.id}
                 type="button"
                 onClick={() => onSelectModule(card.id)}
-                className="group relative text-left rounded-2xl bg-[#0d0c18]/74 hover:bg-[#131124]/88 backdrop-blur-xl border border-white/[0.09] hover:border-violet-400/45 shadow-[0_18px_50px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_22px_58px_rgba(124,58,237,0.22),inset_0_1px_0_rgba(196,181,253,0.22)] p-5 flex flex-col justify-between gap-4 transition-all duration-200 cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70"
+                className="group relative text-left w-full sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)] rounded-2xl bg-[#0d0c18]/74 hover:bg-[#131124]/88 backdrop-blur-xl border border-white/[0.09] hover:border-violet-400/45 shadow-[0_18px_50px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_22px_58px_rgba(124,58,237,0.22),inset_0_1px_0_rgba(196,181,253,0.22)] p-5 flex flex-col justify-between gap-4 transition-all duration-200 cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70"
               >
                 {/* Luminous top-edge rim highlight */}
                 <span
@@ -901,7 +935,13 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
 
                 {/* Bottom Metadata Line + Circular Arrow Action Button */}
                 <div className="pt-1 flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono text-slate-400 tabular-nums truncate">
+                  <span
+                    className={`text-[11px] font-mono tabular-nums truncate ${
+                      card.id === 'examples'
+                        ? 'text-violet-300/90'
+                        : 'text-slate-400'
+                    }`}
+                  >
                     {card.meta}
                   </span>
                   <span

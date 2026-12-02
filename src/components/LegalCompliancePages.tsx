@@ -21,6 +21,7 @@ import {
 interface LegalCompliancePagesProps {
   path: PublicLegalPath;
   isAuthenticated: boolean;
+  onNavigateBack?: () => void;
 }
 
 const SUPPORT_EMAIL = 'ceosarath7@gmail.com';
@@ -49,6 +50,7 @@ const LegalBrandBadge: React.FC = () => (
 export const LegalCompliancePages: React.FC<LegalCompliancePagesProps> = ({
   path,
   isAuthenticated,
+  onNavigateBack,
 }) => {
   useEffect(() => {
     const prevTitle = document.title;
@@ -80,14 +82,37 @@ export const LegalCompliancePages: React.FC<LegalCompliancePagesProps> = ({
       {/* Clean Public Header */}
       <header className="sticky top-0 z-20 w-full border-b border-slate-800/80 bg-[#070b14]/90 backdrop-blur-md">
         <div className="max-w-[1040px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <a
-            href="/"
-            onClick={(e) => handleLinkClick(e, '/')}
-            aria-label="Return to EDOC Learning Platform"
-            className="inline-flex items-center gap-3 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 rounded-lg"
-          >
-            <LegalBrandBadge />
-          </a>
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (onNavigateBack) {
+                  onNavigateBack();
+                } else {
+                  navigateToPath('/');
+                }
+              }}
+              aria-label="Go back to previous page"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-violet-500/15 backdrop-blur-md border border-white/[0.1] hover:border-violet-400/40 text-xs font-medium text-slate-200 hover:text-white transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/60"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-violet-300" aria-hidden="true" />
+              <span>Back</span>
+            </button>
+
+            <span
+              className="hidden sm:block h-4 w-px bg-white/[0.1]"
+              aria-hidden="true"
+            />
+
+            <a
+              href="/"
+              onClick={(e) => handleLinkClick(e, '/')}
+              aria-label="Return to EDOC Learning Platform"
+              className="inline-flex items-center gap-3 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 rounded-lg"
+            >
+              <LegalBrandBadge />
+            </a>
+          </div>
 
           <nav
             aria-label="Legal and Compliance Pages"

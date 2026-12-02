@@ -6,6 +6,7 @@ export type NavSectionId =
   | 'terminal'
   | 'quiz'
   | 'dsa'
+  | 'examples'
   | 'tutor'
   | 'profile'
   | 'leaderboard'
@@ -61,6 +62,13 @@ export const SIDEBAR_NAV_ITEMS: SidebarNavItem[] = [
     label: 'DSA Problems',
     shortDesc: 'Algorithmic IDE & automated test suite',
     badgeText: '5 Problems',
+  },
+  {
+    id: 'examples',
+    index: 7,
+    label: 'Coding Examples',
+    shortDesc: 'Curated runnable snippets by language, topic & subtopic',
+    badgeText: 'SOON',
   },
 ];
 
