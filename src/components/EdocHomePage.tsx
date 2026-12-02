@@ -8,6 +8,7 @@ import {
   FolderCode,
   Globe,
   HelpCircle,
+  Home,
   LogOut,
   Menu,
   ShieldCheck,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 import type { AuthenticatedUser } from './AuthScreen';
 import {
+  SIDEBAR_NAV_ITEMS,
   calculateLevelFromXp,
   type NavSectionId,
 } from '../utils/edocLogic';
@@ -46,6 +48,20 @@ const TOP_NAV_ITEMS: { id: NavSectionId; label: string }[] = [
   { id: 'quiz', label: 'QUIZ' },
   { id: 'dsa', label: 'DSA' },
 ];
+
+const DRAWER_MODULE_ICONS: Record<NavSectionId, React.ReactNode> = {
+  home: <Home className="w-4 h-4" />,
+  languages: <Code2 className="w-4 h-4" />,
+  webdev: <Globe className="w-4 h-4" />,
+  sql: <Database className="w-4 h-4" />,
+  terminal: <TerminalIcon className="w-4 h-4" />,
+  quiz: <HelpCircle className="w-4 h-4" />,
+  dsa: <Cpu className="w-4 h-4" />,
+  tutor: <Sparkles className="w-4 h-4" />,
+  profile: <User className="w-4 h-4" />,
+  leaderboard: <Trophy className="w-4 h-4" />,
+  admin: <ShieldCheck className="w-4 h-4" />,
+};
 
 const EdocWordmark: React.FC = () => (
   <span className="inline-flex items-center font-display font-extrabold text-[22px] tracking-[0.06em] text-white leading-none select-none whitespace-nowrap shrink-0">
@@ -98,6 +114,7 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
 }) => {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
 
   const levelInfo = useMemo(
@@ -151,6 +168,27 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
       document.removeEventListener('keydown', handleEscape);
     };
   }, [profileMenuOpen]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setDrawerOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [drawerOpen]);
+
+  const handleDrawerSelectModule = (section: NavSectionId) => {
+    setDrawerOpen(false);
+    if (section === 'home') {
+      navigateToPath('/');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    onSelectModule(section);
+  };
 
   const handleLegalLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -352,8 +390,18 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
       {/* ================================================================= */}
       <header className="sticky top-0 z-30 w-full border-b border-white/[0.06] bg-[#06060b]/78 backdrop-blur-xl">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 h-16 flex items-center justify-between gap-6">
-          {/* Left: Crisp EDOC wordmark with cyan/violet O ring */}
+          {/* Left: Sidebar Toggle Button + Crisp EDOC wordmark with cyan/violet O ring */}
           <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open navigation drawer"
+              aria-expanded={drawerOpen}
+              className="p-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/60"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+
             <button
               type="button"
               onClick={() => navigateToPath('/')}
@@ -560,6 +608,192 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
           </nav>
         )}
       </header>
+
+      {/* ================================================================= */}
+      {/* EXPANDING LEFT NAVIGATION DRAWER (HOME PAGE ONLY)                 */}
+      {/* ================================================================= */}
+      {drawerOpen && (
+        <div
+          onClick={() => setDrawerOpen(false)}
+          className="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs"
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        aria-label="EDOC Navigation Drawer"
+        className={`fixed inset-y-0 left-0 z-50 w-[272px] bg-[#090814] border-r border-white/[0.08] flex flex-col justify-between transition-transform duration-200 ${
+          drawerOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="overflow-y-auto">
+          <div className="h-16 px-5 border-b border-white/[0.07] flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => handleDrawerSelectModule('home')}
+              aria-label="EDOC Home"
+              className="flex items-center cursor-pointer"
+            >
+              <EdocWordmark />
+            </button>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Close navigation drawer"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="p-3 space-y-4">
+            <div>
+              <button
+                type="button"
+                onClick={() => handleDrawerSelectModule('home')}
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-violet-500/20 text-violet-100 border border-violet-400/40 transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Home className="w-4 h-4 text-violet-300" />
+                  <span>EDOC Home</span>
+                </span>
+              </button>
+            </div>
+
+            <div>
+              <div className="px-3 pb-2 text-[10px] font-mono font-semibold text-slate-500 tracking-wider uppercase">
+                CURRICULUM &amp; TOOLS (6)
+              </div>
+              <nav className="space-y-1" aria-label="Curriculum and Tools">
+                {SIDEBAR_NAV_ITEMS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleDrawerSelectModule(item.id)}
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/[0.04] border border-transparent hover:border-white/[0.07] transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    <span className="flex items-center gap-2.5 truncate">
+                      <span className="text-violet-400/85">
+                        {DRAWER_MODULE_ICONS[item.id]}
+                      </span>
+                      <span className="truncate">
+                        {item.index}. {item.label}
+                      </span>
+                    </span>
+                    <span className="font-mono text-[10px] text-slate-500 tabular-nums shrink-0">
+                      0{item.index}
+                    </span>
+                  </button>
+                ))}
+              </nav>
+            </div>
+
+            <div className="pt-3 border-t border-white/[0.07] space-y-1">
+              <div className="px-3 pb-1.5 text-[10px] font-mono font-semibold text-slate-500 tracking-wider uppercase">
+                RESOURCES &amp; COMMUNITY
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleDrawerSelectModule('tutor')}
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/[0.04] border border-transparent transition-all cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Sparkles className="w-4 h-4 text-amber-400" />
+                  <span>AI Tutor &amp; Doubts</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleDrawerSelectModule('leaderboard')}
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/[0.04] border border-transparent transition-all cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Trophy className="w-4 h-4 text-violet-400" />
+                  <span>Leaderboard</span>
+                </span>
+              </button>
+
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => handleDrawerSelectModule('admin')}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-amber-200 hover:bg-amber-500/15 border border-transparent transition-all cursor-pointer"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <ShieldCheck className="w-4 h-4 text-amber-400" />
+                    <span>Admin Panel</span>
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="p-4 border-t border-white/[0.07] space-y-2.5 bg-[#06060b]/80">
+          {user && levelInfo ? (
+            <>
+              <button
+                type="button"
+                onClick={() => handleDrawerSelectModule('profile')}
+                className="w-full text-left rounded-xl p-2.5 hover:bg-white/[0.05] transition-colors cursor-pointer space-y-1.5"
+              >
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-white truncate">
+                    {user.name}
+                  </span>
+                  <span className="font-mono text-violet-300 tabular-nums">
+                    Lvl {levelInfo.level}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 tabular-nums">
+                  <span>{levelInfo.currentXp.toLocaleString()} XP</span>
+                  <span className="inline-flex items-center gap-1 text-violet-300">
+                    <FolderCode className="w-3 h-3" />
+                    <span>Saved Codes</span>
+                  </span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  onSignOut();
+                }}
+                className="w-full py-2 px-3 rounded-xl bg-white/[0.03] hover:bg-rose-950/40 text-slate-400 hover:text-rose-300 border border-white/[0.08] hover:border-rose-500/30 text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
+            </>
+          ) : (
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  onOpenAuth('signin');
+                }}
+                className="w-full py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-semibold text-slate-200 hover:text-white transition-colors cursor-pointer"
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  onOpenAuth('signup');
+                }}
+                className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#7c3aed] via-[#8b5cf6] to-[#a78bfa] hover:from-[#8b5cf6] hover:to-[#c4b5fd] text-xs font-semibold text-white transition-all cursor-pointer"
+              >
+                Get Started
+              </button>
+            </div>
+          )}
+        </div>
+      </aside>
 
       {/* ================================================================= */}
       {/* MAIN HERO & SIX MODULE SHOWCASE CARDS                             */}

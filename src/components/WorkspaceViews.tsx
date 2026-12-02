@@ -117,481 +117,81 @@ export interface TerminalCodePayload {
 }
 
 // ============================================================================
-// 1. PROGRAMMING LANGUAGES VIEW (4 Track Cards: C, C++, Java, Python)
+// 1. PROGRAMMING LANGUAGES VIEW (C, C++, Java, Python + Unified 8-Track Reader)
 // ============================================================================
 export const ProgrammingLanguagesView: React.FC<{
   userId?: string;
+  activeLanguageId?: CurriculumLanguageId;
+  onSelectLanguage?: (langId: CurriculumLanguageId) => void;
   onAwardXp: (amount: number, reason: string) => void;
   onOpenInTerminal: (payload: TerminalCodePayload) => void;
   onCompleteTopic?: (topicLabel: string) => void;
-}> = ({ userId, onAwardXp, onOpenInTerminal, onCompleteTopic }) => {
-  const [selectedTrackId, setSelectedTrackId] = useState<
-    'c' | 'cpp' | 'java' | 'python'
-  >('c');
-  const activeMeta = CURRICULUM_LANGUAGES[selectedTrackId];
+}> = ({
+  userId,
+  activeLanguageId,
+  onSelectLanguage,
+  onAwardXp,
+  onOpenInTerminal,
+  onCompleteTopic,
+}) => {
+  const [localTrackId, setLocalTrackId] = useState<CurriculumLanguageId>('c');
+  const effectiveLangId: CurriculumLanguageId =
+    activeLanguageId ?? localTrackId;
 
   const handleSwitchLanguage = (langId: CurriculumLanguageId) => {
-    if (
-      langId === 'c' ||
-      langId === 'cpp' ||
-      langId === 'java' ||
-      langId === 'python'
-    ) {
-      setSelectedTrackId(langId);
-    }
+    setLocalTrackId(langId);
+    onSelectLanguage?.(langId);
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
-        <div>
-          <p className="text-xs font-mono text-cyan-400 tracking-wide">
-            MODULE 01 · SYSTEMS &amp; RUNTIME TRACKS
-          </p>
-          <h2 className="text-2xl font-display font-bold text-white mt-1">
-            Programming Languages Studio
-          </h2>
-          <p className="text-sm text-slate-400 mt-1">
-            Select any of the 4 core language tracks (C, C++, Java, Python) to study long-form academic course notes and execute code directly in the Terminal.
-          </p>
-        </div>
-        <div className="text-xs font-mono text-slate-400 tabular-nums shrink-0">
-          Active Track:{' '}
-          <span className="text-cyan-400 font-semibold">
-            {activeMeta.name} · {activeMeta.compilerTag}
-          </span>
-        </div>
-      </div>
-
-      {/* 4 Interactive Track Cards for C, C++, Java, and Python */}
-      <section
-        aria-label="Programming Language Tracks"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
-      >
-        {PROGRAMMING_LANGUAGE_IDS.map((langId) => {
-          const track = CURRICULUM_LANGUAGES[langId];
-          const isSelected = langId === selectedTrackId;
-          const available = isCurriculumAvailable(langId);
-          return (
-            <button
-              key={langId}
-              type="button"
-              onClick={() => handleSwitchLanguage(langId)}
-              className={`text-left rounded-xl p-5 border transition-all flex flex-col justify-between gap-3 cursor-pointer ${
-                isSelected
-                  ? 'bg-[#0d1526] border-cyan-400 shadow-[0_0_24px_rgba(34,211,238,0.18)]'
-                  : 'bg-[#0b101d] border-slate-800/90 hover:border-cyan-500/40 hover:bg-[#0d1424]'
-              }`}
-            >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2 text-[11px] font-mono whitespace-nowrap">
-                  <span
-                    className={
-                      available
-                        ? 'text-cyan-400 shrink-0'
-                        : 'text-amber-400/90 shrink-0'
-                    }
-                  >
-                    {available ? 'FULL NOTES' : 'COMING SOON'}
-                  </span>
-                  <span className="text-slate-500 truncate">
-                    {track.compilerTag}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xl font-display font-bold text-white">
-                    {track.shortName}
-                  </h3>
-                  <Code2
-                    className={`w-4 h-4 ${
-                      isSelected ? 'text-cyan-400' : 'text-slate-500'
-                    }`}
-                  />
-                </div>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  {track.description}
-                </p>
-              </div>
-
-              <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-                <span
-                  className={
-                    isSelected ? 'text-cyan-300 font-semibold' : 'text-slate-400'
-                  }
-                >
-                  {isSelected
-                    ? 'Viewing Course'
-                    : available
-                    ? 'Open Notes'
-                    : 'View Status'}
-                </span>
-                <ArrowRight
-                  className={`w-3.5 h-3.5 ${
-                    isSelected ? 'text-cyan-400' : 'text-slate-500'
-                  }`}
-                />
-              </div>
-            </button>
-          );
-        })}
-      </section>
-
-      {/* Academic Long-Form Curriculum Reader (Lazy-Loaded Local JSON) */}
-      <AcademicCurriculumReader
-        languageId={selectedTrackId}
-        userId={userId}
-        onAwardXp={onAwardXp}
-        onCompleteTopic={onCompleteTopic}
-        onOpenInTerminal={onOpenInTerminal}
-        onSwitchLanguage={handleSwitchLanguage}
-      />
-    </div>
+    <AcademicCurriculumReader
+      languageId={effectiveLangId}
+      userId={userId}
+      onAwardXp={onAwardXp}
+      onCompleteTopic={onCompleteTopic}
+      onOpenInTerminal={onOpenInTerminal}
+      onSwitchLanguage={handleSwitchLanguage}
+    />
   );
 };
 
 // ============================================================================
-// 2. WEB DEVELOPMENT VIEW (HTML, CSS, JAVASCRIPT SYLLABI + SANDBOX)
+// 2. WEB DEVELOPMENT VIEW (HTML, CSS, JAVASCRIPT + INTERACTIVE DOM SANDBOX)
 // ============================================================================
-interface WebPreset {
-  id: string;
-  title: string;
-  topic: string;
-  html: string;
-  css: string;
-}
-
-const WEB_PRESETS: WebPreset[] = [
-  {
-    id: 'grid-card',
-    title: '01. Responsive Telemetry Card',
-    topic: 'CSS Grid & Custom Properties',
-    html: `<div class="edoc-card">
-  <div class="edoc-kicker">EDGE CLUSTER · US-WEST</div>
-  <h3>Distributed Cache Node</h3>
-  <p>99.98% hit ratio across 12 edge PoPs with sub-millisecond read latency.</p>
-  <div class="edoc-metrics">
-    <div><strong>1.4ms</strong><span>P99 Latency</span></div>
-    <div><strong>42.8K</strong><span>Req / Sec</span></div>
-  </div>
-</div>`,
-    css: `.edoc-card {
-  background: #0d1526;
-  border: 1px solid rgba(34, 211, 238, 0.35);
-  border-radius: 12px;
-  padding: 20px;
-  color: #f1f5f9;
-  font-family: system-ui, sans-serif;
-}
-.edoc-kicker {
-  color: #22d3ee;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-.edoc-card h3 {
-  margin: 8px 0 6px;
-  font-size: 18px;
-}
-.edoc-card p {
-  color: #94a3b8;
-  font-size: 13px;
-  line-height: 1.5;
-}
-.edoc-metrics {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid #1e293b;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.edoc-metrics strong {
-  display: block;
-  color: #4ade80;
-  font-size: 18px;
-}
-.edoc-metrics span {
-  color: #64748b;
-  font-size: 12px;
-}`,
-  },
-  {
-    id: 'flex-navbar',
-    title: '02. Flexbox Command Bar',
-    topic: 'Flexbox Alignment & Spacing',
-    html: `<nav class="cmd-nav">
-  <span class="brand">edoc.dev</span>
-  <div class="links">
-    <span>Docs</span>
-    <span>Sandbox</span>
-    <span>Benchmarks</span>
-  </div>
-  <button class="cta">Deploy</button>
-</nav>`,
-    css: `.cmd-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #0b1120;
-  border: 1px solid #1e293b;
-  padding: 14px 20px;
-  border-radius: 10px;
-  color: #f8fafc;
-}
-.brand {
-  color: #22d3ee;
-  font-weight: 800;
-}
-.links {
-  display: flex;
-  gap: 18px;
-  font-size: 13px;
-  color: #cbd5e1;
-}
-.cta {
-  background: #f59e0b;
-  color: #090d16;
-  border: none;
-  padding: 6px 14px;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 12px;
-}`,
-  },
-];
-
 export const WebDevView: React.FC<{
   userId?: string;
+  activeLanguageId?: CurriculumLanguageId;
+  onSelectLanguage?: (langId: CurriculumLanguageId) => void;
   onAwardXp: (amount: number, reason: string) => void;
   onOpenInTerminal: (payload: TerminalCodePayload) => void;
   onCompleteTopic?: (topicLabel: string) => void;
-}> = ({ userId, onAwardXp, onOpenInTerminal, onCompleteTopic }) => {
-  const [selectedWebTrackId, setSelectedWebTrackId] = useState<
-    'html' | 'css' | 'javascript' | 'sandbox'
-  >('html');
+}> = ({
+  userId,
+  activeLanguageId,
+  onSelectLanguage,
+  onAwardXp,
+  onOpenInTerminal,
+  onCompleteTopic,
+}) => {
+  const [localWebTrackId, setLocalWebTrackId] =
+    useState<CurriculumLanguageId>('html');
+  const effectiveLangId: CurriculumLanguageId =
+    activeLanguageId ?? localWebTrackId;
 
-  // Live Sandbox states
-  const [presetId, setPresetId] = useState<string>(WEB_PRESETS[0].id);
-  const currentPreset =
-    WEB_PRESETS.find((p) => p.id === presetId) || WEB_PRESETS[0];
-  const [htmlCode, setHtmlCode] = useState(currentPreset.html);
-  const [cssCode, setCssCode] = useState(currentPreset.css);
-  const [activeEditorTab, setActiveEditorTab] = useState<'html' | 'css'>('html');
-  const [statusMessage, setStatusMessage] = useState<string>(
-    'Live DOM preview synced.'
-  );
-
-  const handleSelectWebTrack = (
-    id: 'html' | 'css' | 'javascript' | 'sandbox'
-  ) => {
-    setSelectedWebTrackId(id);
+  const handleSwitchLanguage = (langId: CurriculumLanguageId) => {
+    setLocalWebTrackId(langId);
+    onSelectLanguage?.(langId);
   };
-
-  const handleSelectPreset = (preset: WebPreset) => {
-    setPresetId(preset.id);
-    setHtmlCode(preset.html);
-    setCssCode(preset.css);
-    setStatusMessage(`Loaded template: ${preset.title}`);
-  };
-
-  const handleVerifyLayout = () => {
-    setStatusMessage('DOM structure & CSS layout verified (+25 XP).');
-    onAwardXp(25, 'Verified Web Development layout');
-  };
-
-  const srcDocContent = `<!doctype html>
-<html>
-<head>
-<style>
-  body { margin: 0; padding: 20px; background: #060911; color: #f8fafc; font-family: system-ui, sans-serif; }
-  ${cssCode}
-</style>
-</head>
-<body>${htmlCode}</body>
-</html>`;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
-        <div>
-          <p className="text-xs font-mono text-cyan-400 tracking-wide">
-            MODULE 02 · FRONTEND ARCHITECTURE & DOM
-          </p>
-          <h2 className="text-2xl font-display font-bold text-white mt-1">
-            Web Development Curriculum & Sandbox
-          </h2>
-          <p className="text-sm text-slate-400 mt-1">
-            Explore the complete HTML5, CSS3, and JavaScript theory modules or test live layouts in the DOM Sandbox.
-          </p>
-        </div>
-
-        {/* Track Switcher: HTML, CSS, JavaScript, Live Sandbox */}
-        <div
-          role="tablist"
-          aria-label="Web Development Tracks"
-          className="flex items-center gap-1.5 p-1.5 rounded-xl bg-[#090d16] border border-slate-800/90 shrink-0"
-        >
-          {WEB_LANGUAGE_IDS.map((langId) => {
-            const meta = CURRICULUM_LANGUAGES[langId];
-            return (
-              <button
-                key={langId}
-                type="button"
-                role="tab"
-                aria-selected={selectedWebTrackId === langId}
-                onClick={() =>
-                  handleSelectWebTrack(
-                    langId as 'html' | 'css' | 'javascript'
-                  )
-                }
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  selectedWebTrackId === langId
-                    ? 'bg-cyan-500 text-slate-950 shadow-[0_0_16px_rgba(34,211,238,0.28)]'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                {meta.shortName}
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={selectedWebTrackId === 'sandbox'}
-            onClick={() => handleSelectWebTrack('sandbox')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              selectedWebTrackId === 'sandbox'
-                ? 'bg-cyan-500 text-slate-950 shadow-[0_0_16px_rgba(34,211,238,0.28)]'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            DOM Sandbox
-          </button>
-        </div>
-      </div>
-
-      {selectedWebTrackId !== 'sandbox' ? (
-        <AcademicCurriculumReader
-          languageId={selectedWebTrackId}
-          userId={userId}
-          onAwardXp={onAwardXp}
-          onCompleteTopic={onCompleteTopic}
-          onOpenInTerminal={onOpenInTerminal}
-        />
-      ) : (
-        <div className="space-y-4">
-          <div className="flex items-center justify-end gap-2">
-            {WEB_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => handleSelectPreset(preset)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  preset.id === presetId
-                    ? 'bg-cyan-500 text-slate-950'
-                    : 'bg-[#0b101d] text-slate-300 border border-slate-800 hover:text-white'
-                }`}
-              >
-                {preset.title}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* Left HTML / CSS Code Editor */}
-            <div className="lg:col-span-6 rounded-xl bg-[#0b101d] border border-slate-800/90 p-5 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-1.5 bg-[#060911] p-1 rounded-lg border border-slate-800">
-                    <button
-                      type="button"
-                      onClick={() => setActiveEditorTab('html')}
-                      className={`px-3 py-1.5 rounded-md text-xs font-mono font-semibold cursor-pointer ${
-                        activeEditorTab === 'html'
-                          ? 'bg-cyan-500 text-slate-950'
-                          : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      index.html
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveEditorTab('css')}
-                      className={`px-3 py-1.5 rounded-md text-xs font-mono font-semibold cursor-pointer ${
-                        activeEditorTab === 'css'
-                          ? 'bg-cyan-500 text-slate-950'
-                          : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      styles.css
-                    </button>
-                  </div>
-                  <span className="text-xs font-mono text-slate-400">
-                    {currentPreset.topic}
-                  </span>
-                </div>
-
-                <label htmlFor="webdev-code-input" className="sr-only">
-                  Web Development Code Editor
-                </label>
-                <textarea
-                  id="webdev-code-input"
-                  rows={12}
-                  value={activeEditorTab === 'html' ? htmlCode : cssCode}
-                  onChange={(e) =>
-                    activeEditorTab === 'html'
-                      ? setHtmlCode(e.target.value)
-                      : setCssCode(e.target.value)
-                  }
-                  className="w-full rounded-xl bg-[#060911] border border-slate-800 focus:border-cyan-500/60 p-4 font-mono text-xs sm:text-sm text-slate-100 leading-relaxed outline-none"
-                />
-              </div>
-
-              <div className="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between gap-4">
-                <span className="text-xs text-emerald-400 font-mono">
-                  {statusMessage}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleVerifyLayout}
-                  className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  Verify Layout (+25 XP)
-                </button>
-              </div>
-            </div>
-
-            {/* Right Live Preview Surface */}
-            <div className="lg:col-span-6 rounded-xl bg-[#070a12] border border-slate-800/90 p-5 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-800/80">
-                  <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-                    <Globe className="w-4 h-4 text-cyan-400" />
-                    <span>Live Viewport Preview</span>
-                  </div>
-                  <span className="text-xs font-mono text-slate-400 tabular-nums">
-                    100% Scale
-                  </span>
-                </div>
-
-                <iframe
-                  title="Web Development Live Preview"
-                  srcDoc={srcDocContent}
-                  className="w-full h-[270px] rounded-xl border border-slate-800/80 bg-[#060911]"
-                  sandbox="allow-scripts"
-                />
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400 font-mono tabular-nums">
-                <span>HTML Nodes: {htmlCode.split('<').length - 1}</span>
-                <span>CSS Rules: {cssCode.split('{').length - 1}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+    <AcademicCurriculumReader
+      languageId={effectiveLangId}
+      userId={userId}
+      onAwardXp={onAwardXp}
+      onCompleteTopic={onCompleteTopic}
+      onOpenInTerminal={onOpenInTerminal}
+      onSwitchLanguage={handleSwitchLanguage}
+    />
   );
 };
 
@@ -622,10 +222,19 @@ const SQL_PRESETS = [
 
 export const SqlWorkbenchView: React.FC<{
   userId?: string;
+  activeLanguageId?: CurriculumLanguageId;
+  onSelectLanguage?: (langId: CurriculumLanguageId) => void;
   onAwardXp: (amount: number, reason: string) => void;
   onOpenInTerminal: (payload: TerminalCodePayload) => void;
   onCompleteTopic?: (topicLabel: string) => void;
-}> = ({ userId, onAwardXp, onOpenInTerminal, onCompleteTopic }) => {
+}> = ({
+  userId,
+  activeLanguageId,
+  onSelectLanguage,
+  onAwardXp,
+  onOpenInTerminal,
+  onCompleteTopic,
+}) => {
   const [sqlInput, setSqlInput] = useState<string>(SQL_PRESETS[0].query);
   const [result, setResult] = useState(() =>
     executeSqlQuery(SQL_PRESETS[0].query)
@@ -648,184 +257,187 @@ export const SqlWorkbenchView: React.FC<{
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
-        <div>
-          <p className="text-xs font-mono text-cyan-400 tracking-wide">
-            MODULE 03 · RELATIONAL DATABASE ENGINE &amp; CURRICULUM
-          </p>
-          <h2 className="text-2xl font-display font-bold text-white mt-1">
-            SQL Theory &amp; Query Workbench
-          </h2>
-          <p className="text-sm text-slate-400 mt-1">
-            Study relational algebra, DDL/DML, aggregations, and joins in the academic reader or run live queries below.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {SQL_PRESETS.map((preset, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => handleRunSql(preset.query)}
-              className="px-3 py-1.5 rounded-lg bg-[#0b101d] hover:bg-slate-800 text-xs font-medium text-slate-200 border border-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Academic SQL Curriculum Reader (Lazy-Loaded Local JSON) */}
       <AcademicCurriculumReader
-        languageId="sql"
+        languageId={activeLanguageId ?? 'sql'}
         userId={userId}
         onAwardXp={onAwardXp}
         onCompleteTopic={onCompleteTopic}
         onOpenInTerminal={onOpenInTerminal}
+        onSwitchLanguage={onSelectLanguage}
       />
 
       {/* Interactive SQL Query Workbench */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-2 border-t border-slate-800/80">
-        {/* Schema Explorer Column */}
-        <div className="lg:col-span-4 rounded-xl bg-[#0b101d] border border-slate-800/90 p-5">
-          <div className="flex items-center gap-2 text-xs font-mono text-cyan-400 mb-3">
-            <Database className="w-4 h-4" />
-            <span>SCHEMA EXPLORER (3 TABLES)</span>
+      <section
+        aria-label="Interactive SQL Query Workbench"
+        className="space-y-4 pt-6 border-t border-white/[0.07]"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-mono font-semibold text-violet-400 tracking-wider uppercase">
+              LIVE RELATIONAL SANDBOX
+            </p>
+            <h3 className="text-lg font-display font-bold text-white mt-0.5">
+              Interactive SQL Query Workbench
+            </h3>
           </div>
-
-          <div className="flex gap-1.5 mb-4 p-1 rounded-lg bg-[#060911] border border-slate-800">
-            {Object.keys(SQL_DATABASE).map((tName) => (
+          <div className="flex flex-wrap items-center gap-2">
+            {SQL_PRESETS.map((preset, i) => (
               <button
-                key={tName}
+                key={i}
                 type="button"
-                onClick={() => setActiveTableTab(tName)}
-                className={`flex-1 py-1.5 px-2 rounded-md text-xs font-mono font-semibold cursor-pointer ${
-                  activeTableTab === tName
-                    ? 'bg-cyan-500 text-slate-950'
-                    : 'text-slate-400 hover:text-white'
-                }`}
+                onClick={() => handleRunSql(preset.query)}
+                className="px-3 py-1.5 rounded-xl bg-[#0c0b16] hover:bg-violet-500/15 text-xs font-medium text-slate-200 border border-white/[0.08] hover:border-violet-400/40 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                {tName}
+                {preset.label}
               </button>
             ))}
-          </div>
-
-          <div className="divide-y divide-slate-800/70 text-xs font-mono">
-            {activeSchema.columns.map((col) => (
-              <div
-                key={col.name}
-                className="py-2 flex items-center justify-between"
-              >
-                <span className="text-slate-200 font-medium">
-                  {col.name}
-                  {col.key && (
-                    <span className="ml-2 text-[10px] text-amber-400">
-                      [{col.key}]
-                    </span>
-                  )}
-                </span>
-                <span className="text-slate-500">{col.type}</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 pt-3 border-t border-slate-800/80 text-xs text-slate-400 font-mono tabular-nums">
-            Total Rows in {activeSchema.tableName}: {activeSchema.rows.length}
           </div>
         </div>
 
-        {/* Query Editor & Results Table */}
-        <div className="lg:col-span-8 space-y-5">
-          <div className="rounded-xl bg-[#0b101d] border border-slate-800/90 p-5">
-            <div className="flex items-center justify-between mb-2">
-              <label
-                htmlFor="sql-query-input"
-                className="text-xs font-mono text-slate-400"
-              >
-                SQL Query Buffer (PostgreSQL / SQLite Compatible)
-              </label>
-              <span className="text-xs font-mono text-slate-500 tabular-nums">
-                Latency: {result.executionTimeMs}ms
-              </span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Schema Explorer Column */}
+          <div className="lg:col-span-4 rounded-2xl bg-[#0c0b16]/95 border border-white/[0.08] p-5">
+            <div className="flex items-center gap-2 text-xs font-mono text-violet-300 mb-3">
+              <Database className="w-4 h-4 text-violet-400" />
+              <span>SCHEMA EXPLORER (3 TABLES)</span>
             </div>
-            <textarea
-              id="sql-query-input"
-              rows={4}
-              value={sqlInput}
-              onChange={(e) => setSqlInput(e.target.value)}
-              className="w-full rounded-xl bg-[#060911] border border-slate-800 focus:border-cyan-500/60 p-3.5 font-mono text-xs sm:text-sm text-cyan-100 outline-none"
-            />
-            <div className="mt-3 flex items-center justify-between">
-              <span className="text-xs text-slate-400">
-                Supports <code className="text-cyan-300">SELECT</code>,{' '}
-                <code className="text-cyan-300">WHERE</code>,{' '}
-                <code className="text-cyan-300">ORDER BY</code>,{' '}
-                <code className="text-cyan-300">JOIN</code>, and{' '}
-                <code className="text-cyan-300">GROUP BY</code>.
-              </span>
-              <button
-                type="button"
-                onClick={() => handleRunSql()}
-                className="px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                Execute SQL Query
-              </button>
+
+            <div className="flex gap-1.5 mb-4 p-1 rounded-xl bg-[#07060f] border border-white/[0.08]">
+              {Object.keys(SQL_DATABASE).map((tName) => (
+                <button
+                  key={tName}
+                  type="button"
+                  onClick={() => setActiveTableTab(tName)}
+                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-colors ${
+                    activeTableTab === tName
+                      ? 'bg-gradient-to-r from-violet-600 to-purple-500 text-white'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {tName}
+                </button>
+              ))}
+            </div>
+
+            <div className="divide-y divide-white/[0.06] text-xs font-mono">
+              {activeSchema.columns.map((col) => (
+                <div
+                  key={col.name}
+                  className="py-2 flex items-center justify-between"
+                >
+                  <span className="text-slate-200 font-medium">
+                    {col.name}
+                    {col.key && (
+                      <span className="ml-2 text-[10px] text-amber-400">
+                        [{col.key}]
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-slate-500">{col.type}</span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 pt-3 border-t border-white/[0.07] text-xs text-slate-400 font-mono tabular-nums">
+              Total Rows in {activeSchema.tableName}: {activeSchema.rows.length}
             </div>
           </div>
 
-          {/* Results Grid */}
-          <div className="rounded-xl bg-[#070a12] border border-slate-800/90 overflow-hidden">
-            <div className="px-5 py-3 border-b border-slate-800/80 flex items-center justify-between text-xs font-mono">
-              <span className="text-slate-300">Query Result Set</span>
-              <span className="text-emerald-400 tabular-nums">
-                {result.error
-                  ? 'Query Error'
-                  : `${result.rowCount} rows returned`}
-              </span>
+          {/* Query Editor & Results Table */}
+          <div className="lg:col-span-8 space-y-5">
+            <div className="rounded-2xl bg-[#0c0b16]/95 border border-white/[0.08] p-5">
+              <div className="flex items-center justify-between mb-2">
+                <label
+                  htmlFor="sql-query-input"
+                  className="text-xs font-mono text-slate-400"
+                >
+                  SQL Query Buffer (PostgreSQL / SQLite Compatible)
+                </label>
+                <span className="text-xs font-mono text-slate-500 tabular-nums">
+                  Latency: {result.executionTimeMs}ms
+                </span>
+              </div>
+              <textarea
+                id="sql-query-input"
+                rows={4}
+                value={sqlInput}
+                onChange={(e) => setSqlInput(e.target.value)}
+                className="w-full rounded-xl bg-[#06050d] border border-white/[0.09] focus:border-violet-400/55 p-3.5 font-mono text-xs sm:text-sm text-violet-100 outline-none"
+              />
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-slate-400">
+                  Supports <code className="text-violet-300">SELECT</code>,{' '}
+                  <code className="text-violet-300">WHERE</code>,{' '}
+                  <code className="text-violet-300">ORDER BY</code>,{' '}
+                  <code className="text-violet-300">JOIN</code>, and{' '}
+                  <code className="text-violet-300">GROUP BY</code>.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleRunSql()}
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 hover:from-violet-500 hover:to-purple-400 text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-[0_0_20px_rgba(139,92,246,0.35)] transition-all cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  Execute SQL Query
+                </button>
+              </div>
             </div>
 
-            {result.error ? (
-              <div className="p-5 text-xs font-mono text-rose-400 flex items-center gap-2">
-                <XCircle className="w-4 h-4 shrink-0" />
-                <span>{result.error}</span>
+            {/* Results Grid */}
+            <div className="rounded-2xl bg-[#07060f] border border-white/[0.08] overflow-hidden">
+              <div className="px-5 py-3 border-b border-white/[0.07] flex items-center justify-between text-xs font-mono">
+                <span className="text-slate-300">Query Result Set</span>
+                <span className="text-emerald-400 tabular-nums">
+                  {result.error
+                    ? 'Query Error'
+                    : `${result.rowCount} rows returned`}
+                </span>
               </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="border-b border-slate-800 bg-[#0b101d]/70 font-mono text-[11px] text-slate-400">
-                      {result.columns.map((col) => (
-                        <th
-                          key={col}
-                          className="py-2.5 px-3 font-semibold whitespace-nowrap"
-                        >
-                          {col}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/60 font-mono tabular-nums">
-                    {result.rows.map((row, rIdx) => (
-                      <tr
-                        key={rIdx}
-                        className="hover:bg-slate-800/30 transition-colors"
-                      >
+
+              {result.error ? (
+                <div className="p-5 text-xs font-mono text-rose-400 flex items-center gap-2">
+                  <XCircle className="w-4 h-4 shrink-0" />
+                  <span>{result.error}</span>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-white/[0.08] bg-[#0e0d1a] font-mono text-[11px] text-violet-300">
                         {result.columns.map((col) => (
-                          <td
+                          <th
                             key={col}
-                            className="py-2.5 px-3 text-slate-200 whitespace-nowrap"
+                            className="py-2.5 px-3 font-semibold whitespace-nowrap"
                           >
-                            {String(row[col] ?? '')}
-                          </td>
+                            {col}
+                          </th>
                         ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.06] font-mono tabular-nums">
+                      {result.rows.map((row, rIdx) => (
+                        <tr
+                          key={rIdx}
+                          className="hover:bg-white/[0.025] transition-colors"
+                        >
+                          {result.columns.map((col) => (
+                            <td
+                              key={col}
+                              className="py-2.5 px-3 text-slate-200 whitespace-nowrap"
+                            >
+                              {String(row[col] ?? '')}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

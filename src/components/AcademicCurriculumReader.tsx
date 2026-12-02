@@ -14,21 +14,27 @@ import {
   Lightbulb,
   AlertTriangle,
   Info,
-  FileCode2,
   Loader2,
   Terminal as TerminalIcon,
   Search,
   X,
   Layers,
   Clock,
+  RotateCcw,
+  Sparkles,
+  ExternalLink,
+  Code2,
 } from 'lucide-react';
 import {
+  CURRICULUM_LANGUAGES,
   CurriculumCourse,
   CurriculumLanguageId,
   CurriculumLanguageMeta,
   CurriculumLoadResult,
   CurriculumTopic,
   CurriculumUnit,
+  PROGRAMMING_LANGUAGE_IDS,
+  WEB_LANGUAGE_IDS,
   getAvailableCurriculumIds,
   getCurriculumMeta,
   loadCurriculumByLanguage,
@@ -61,15 +67,249 @@ interface AcademicCurriculumReaderProps {
 
 const TOKEN_COLOR_MAP: Record<AcademicCodeToken['type'], string> = {
   plain: 'text-slate-200',
-  keyword: 'text-cyan-300 font-medium',
+  keyword: 'text-violet-300 font-medium',
   preprocessor: 'text-amber-300',
   string: 'text-emerald-300',
   comment: 'text-slate-500 italic',
   number: 'text-amber-300',
   function: 'text-sky-300',
-  tag: 'text-cyan-400',
-  property: 'text-sky-300',
+  tag: 'text-fuchsia-300',
+  property: 'text-cyan-300',
 };
+
+const WEB_TRACK_SET = new Set<CurriculumLanguageId>(['html', 'css', 'javascript']);
+
+function isWebTrackLanguage(langId: CurriculumLanguageId): boolean {
+  return WEB_TRACK_SET.has(langId);
+}
+
+function getHeaderCopyForLanguage(
+  langId: CurriculumLanguageId,
+  meta: CurriculumLanguageMeta
+): {
+  moduleBadge: string;
+  heading: string;
+  subtitle: string;
+} {
+  if (isWebTrackLanguage(langId)) {
+    return {
+      moduleBadge: 'MODULE 02 · WEB DEVELOPMENT',
+      heading: 'Web Development Curriculum & Sandbox',
+      subtitle:
+        'Explore structured HTML5, CSS3, and JavaScript lessons and test live code in the interactive DOM sandbox.',
+    };
+  }
+  if (langId === 'sql') {
+    return {
+      moduleBadge: 'MODULE 03 · RELATIONAL DATABASES',
+      heading: `${meta.name} Curriculum & Reference`,
+      subtitle: meta.description,
+    };
+  }
+  return {
+    moduleBadge: 'MODULE 01 · PROGRAMMING LANGUAGES',
+    heading: `${meta.name} Curriculum & Reference`,
+    subtitle: meta.description,
+  };
+}
+
+function getDefaultSandboxSnippet(
+  langId: CurriculumLanguageId,
+  topic: CurriculumTopic | undefined,
+  meta: CurriculumLanguageMeta
+): string {
+  if (topic?.code_example && topic.code_example.trim().length > 0) {
+    return topic.code_example;
+  }
+  if (topic?.code_examples && topic.code_examples.length > 0 && topic.code_examples[0].code.trim()) {
+    return topic.code_examples[0].code;
+  }
+  if (langId === 'html') {
+    return `<section class="card">\n  <span class="tag">EDOC DOM SANDBOX</span>\n  <h2>Semantic HTML5 Preview</h2>\n  <p>Edit this markup and click Run Sandbox to inspect live DOM output.</p>\n  <button onclick="this.textContent = 'Clicked!'">Test Interaction</button>\n</section>`;
+  }
+  if (langId === 'css') {
+    return `.demo-card {\n  background: linear-gradient(135deg, #16132b, #0c0a18);\n  border: 1px solid rgba(167, 139, 250, 0.35);\n  border-radius: 12px;\n  padding: 16px;\n}\n.demo-title {\n  color: #e9d5ff;\n  margin: 0 0 6px;\n}\n.demo-btn {\n  background: #7c3aed;\n  color: #ffffff;\n  border: none;\n  border-radius: 8px;\n  padding: 6px 12px;\n  font-weight: 600;\n}`;
+  }
+  if (langId === 'javascript') {
+    return `const tracks = ['HTML5', 'CSS3', 'ES2023'];\nconsole.log('Active tracks:', tracks.join(' · '));\n\nconst root = document.getElementById('app');\nroot.innerHTML = '<div style="padding:10px;border-radius:8px;background:#16132b;border:1px solid rgba(167,139,250,0.35);color:#e9d5ff;">Rendered ' + tracks.length + ' web tracks cleanly.</div>';`;
+  }
+  return meta.starterSnippet;
+}
+
+function buildLiveSandboxSrcDoc(
+  langId: CurriculumLanguageId,
+  code: string
+): string {
+  const baseStyles = `
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: #07060f;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    h1, h2, h3, h4 { color: #f8fafc; margin: 0 0 8px; line-height: 1.25; }
+    p { color: #cbd5e1; margin: 0 0 10px; }
+    a { color: #c4b5fd; }
+    button, input[type="submit"] {
+      background: linear-gradient(90deg, #7c3aed, #9333ea);
+      color: #ffffff;
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    input, select, textarea {
+      background: #110f1f;
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    th, td {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th { background: rgba(139, 92, 246, 0.16); color: #ddd6fe; }
+    .card {
+      background: #110f20;
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .tag {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: #c4b5fd;
+      margin-bottom: 6px;
+    }
+  `;
+
+  if (langId === 'html') {
+    const hasDocShell = /<html[\s>]|<!doctype/i.test(code);
+    if (hasDocShell) {
+      if (/<head[\s>]/i.test(code)) {
+        return code.replace(/<head([^>]*)>/i, `<head$1><style>${baseStyles}</style>`);
+      }
+      return `<style>${baseStyles}</style>${code}`;
+    }
+    return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>${baseStyles}</style>
+</head>
+<body>${code}</body>
+</html>`;
+  }
+
+  if (langId === 'css') {
+    return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+${baseStyles}
+.preview-stack { display: flex; flex-direction: column; gap: 10px; }
+.box, .container, .grid, .flex { padding: 10px; border-radius: 8px; border: 1px dashed rgba(167, 139, 250, 0.28); }
+.item { padding: 6px 10px; border-radius: 6px; background: rgba(139, 92, 246, 0.18); color: #ede9fe; font-size: 12px; }
+${code}
+</style>
+</head>
+<body>
+  <div class="preview-stack">
+    <div class="demo-card card box">
+      <h3 class="demo-title title">CSS Live Target</h3>
+      <p class="demo-text">Styled with your active stylesheet rules.</p>
+      <div class="container flex grid" style="display:flex;gap:8px;margin-bottom:10px;">
+        <span class="item">Item A</span>
+        <span class="item">Item B</span>
+        <span class="item">Item C</span>
+      </div>
+      <button class="demo-btn btn">Action Button</button>
+    </div>
+  </div>
+</body>
+</html>`;
+  }
+
+  // JavaScript sandbox with safe console capture + live DOM mount
+  const safeCode = code.replace(/<\/script>/gi, '<\\/script>');
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+${baseStyles}
+#app { margin-bottom: 10px; }
+#console-box {
+  background: #0c0a16;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: #a7f3d0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.log-err { color: #fda4af; }
+.log-muted { color: #64748b; }
+</style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="console-box"><span class="log-muted">// Console Output</span></div>
+  <script>
+    (function () {
+      const box = document.getElementById('console-box');
+      const lines = [];
+      const render = () => {
+        if (lines.length === 0) return;
+        box.innerHTML = lines.map((entry) =>
+          '<div class="' + (entry.err ? 'log-err' : '') + '">' +
+          entry.text.replace(/&/g, '&amp;').replace(/</g, '&lt;') +
+          '</div>'
+        ).join('');
+      };
+      const fmt = (args) => args.map((a) => {
+        if (typeof a === 'object' && a !== null) {
+          try { return JSON.stringify(a, null, 2); } catch { return String(a); }
+        }
+        return String(a);
+      }).join(' ');
+      console.log = (...args) => { lines.push({ text: '> ' + fmt(args), err: false }); render(); };
+      console.info = console.log;
+      console.warn = (...args) => { lines.push({ text: '! ' + fmt(args), err: false }); render(); };
+      console.error = (...args) => { lines.push({ text: 'Error: ' + fmt(args), err: true }); render(); };
+      try {
+        ${safeCode}
+      } catch (err) {
+        console.error(err && err.message ? err.message : String(err));
+      }
+      if (lines.length === 0 && !document.getElementById('app').innerHTML.trim()) {
+        box.innerHTML = '<span class="log-muted">// Executed with no console output.</span>';
+      }
+    })();
+  </script>
+</body>
+</html>`;
+}
 
 const AcademicCodeExampleBlock: React.FC<{
   code: string;
@@ -80,6 +320,7 @@ const AcademicCodeExampleBlock: React.FC<{
   blockTitle?: string;
   expectedOutput?: string;
   onTryInTerminal: (payload: CurriculumTerminalPayload) => void;
+  onLoadInSandbox?: (code: string) => void;
 }> = ({
   code,
   langId,
@@ -89,6 +330,7 @@ const AcademicCodeExampleBlock: React.FC<{
   blockTitle,
   expectedOutput,
   onTryInTerminal,
+  onLoadInSandbox,
 }) => {
   const [copied, setCopied] = useState(false);
 
@@ -105,12 +347,10 @@ const AcademicCodeExampleBlock: React.FC<{
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Fallback copy via temporary textarea if clipboard API is blocked
       const el = document.createElement('textarea');
       el.value = code;
       el.setAttribute('readonly', '');
-      el.style.position = 'absolute';
-      el.style.left = '-9999px';
+      el.className = 'fixed -left-[9999px] opacity-0';
       document.body.appendChild(el);
       el.select();
       document.execCommand('copy');
@@ -121,23 +361,30 @@ const AcademicCodeExampleBlock: React.FC<{
   };
 
   return (
-    <div className="rounded-xl bg-[#060911] border border-slate-800/90 overflow-hidden">
-      <div className="px-4 py-2.5 bg-[#0a0f1c] border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <FileCode2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-          <span className="text-xs font-mono text-slate-200 truncate">
-            {blockTitle || payload.filename}
-          </span>
-          <span className="text-[11px] font-mono text-slate-500 whitespace-nowrap shrink-0">
-            · {meta.shortName}
-          </span>
+    <div className="rounded-xl bg-[#06050d] border border-white/[0.09] overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.45)]">
+      {/* macOS Window Header */}
+      <div className="px-4 py-2.5 bg-[#0e0d1a] border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]/85" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]/85" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f]/85" />
+          </div>
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-xs font-mono text-slate-200 truncate">
+              {blockTitle || payload.filename}
+            </span>
+            <span className="text-[11px] font-mono text-slate-500 whitespace-nowrap shrink-0">
+              · {meta.shortName}
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={handleCopy}
-            className="px-2.5 py-1.5 rounded-lg bg-[#0d1424] hover:bg-slate-800 border border-slate-700/80 text-xs font-medium text-slate-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             aria-label={`Copy ${topic.title} code`}
           >
             {copied ? (
@@ -153,10 +400,21 @@ const AcademicCodeExampleBlock: React.FC<{
             )}
           </button>
 
+          {onLoadInSandbox && (
+            <button
+              type="button"
+              onClick={() => onLoadInSandbox(code)}
+              className="px-2.5 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/35 text-violet-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>Run in Sandbox</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => onTryInTerminal(payload)}
-            className="px-3 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-purple-500 hover:from-violet-500 hover:to-purple-400 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-[0_0_16px_rgba(139,92,246,0.3)] transition-all cursor-pointer whitespace-nowrap shrink-0"
           >
             <Play className="w-3 h-3 fill-current" />
             <span>Try in Terminal</span>
@@ -164,7 +422,7 @@ const AcademicCodeExampleBlock: React.FC<{
         </div>
       </div>
 
-      <div className="overflow-x-auto p-4 font-mono text-xs sm:text-[13px] leading-[1.65]">
+      <div className="overflow-x-auto p-4 font-mono text-xs sm:text-[13px] leading-[1.68]">
         <table className="w-full border-collapse">
           <tbody>
             {lines.map((line, lineIdx) => {
@@ -197,8 +455,8 @@ const AcademicCodeExampleBlock: React.FC<{
       </div>
 
       {expectedOutput && (
-        <div className="px-4 py-3 bg-[#080d18] border-t border-slate-800/80">
-          <div className="text-[11px] font-mono text-slate-400 mb-1">
+        <div className="px-4 py-3 bg-[#0a0914] border-t border-white/[0.07]">
+          <div className="text-[11px] font-mono text-violet-300/80 mb-1">
             Expected Output
           </div>
           <pre className="text-xs font-mono text-emerald-300 whitespace-pre-wrap leading-relaxed">
@@ -221,6 +479,7 @@ const AcademicTopicArticle: React.FC<{
   showSectionHeading: boolean;
   onToggleComplete: (topicKey: string, topicLabel: string) => void;
   onTryInTerminal: (payload: CurriculumTerminalPayload) => void;
+  onLoadInSandbox?: (code: string) => void;
 }> = ({
   langId,
   meta,
@@ -232,6 +491,7 @@ const AcademicTopicArticle: React.FC<{
   showSectionHeading,
   onToggleComplete,
   onTryInTerminal,
+  onLoadInSandbox,
 }) => {
   const explanationParagraphs = useMemo(
     () =>
@@ -247,6 +507,16 @@ const AcademicTopicArticle: React.FC<{
     [topic.table]
   );
 
+  const parsedPoints = useMemo(
+    () => (topic.points ? topic.points.map((pt) => ({ raw: pt, ...splitPointLabel(pt) })) : []),
+    [topic.points]
+  );
+
+  const useStageCards = useMemo(() => {
+    if (parsedPoints.length < 2 || parsedPoints.length > 4) return false;
+    return parsedPoints.every((p) => Boolean(p.label));
+  }, [parsedPoints]);
+
   const topicLabel = `${meta.shortName} · Unit ${unit.unit_number} · ${topic.topic_number}. ${topic.title}`;
 
   const renderCalloutBox = () => {
@@ -261,9 +531,9 @@ const AcademicTopicArticle: React.FC<{
       typeof callout === 'string' ? 'concept' : callout.variant || 'concept';
 
     const styleByVariant: Record<'concept' | 'warning' | 'tip', string> = {
-      concept: 'bg-cyan-500/[0.04] border-cyan-500/25 text-cyan-200',
-      tip: 'bg-emerald-500/[0.04] border-emerald-500/25 text-emerald-200',
-      warning: 'bg-amber-500/[0.05] border-amber-500/30 text-amber-200',
+      concept: 'bg-violet-500/[0.06] border-violet-400/25 text-violet-200',
+      tip: 'bg-emerald-500/[0.05] border-emerald-400/25 text-emerald-200',
+      warning: 'bg-amber-500/[0.06] border-amber-400/30 text-amber-200',
     };
 
     return (
@@ -287,31 +557,32 @@ const AcademicTopicArticle: React.FC<{
     <article
       id={anchorId}
       data-topic-key={topicKey}
-      className="scroll-mt-6 rounded-2xl bg-[#0b101d] border border-slate-800/90 p-5 sm:p-7 space-y-5"
+      className="scroll-mt-24 rounded-2xl bg-[#0c0b16]/95 border border-white/[0.08] p-5 sm:p-7 space-y-6 shadow-[0_14px_40px_rgba(0,0,0,0.35)]"
     >
       {/* Optional section banner when a unit introduces a new thematic sub-section */}
       {showSectionHeading && topic.section && (
-        <div className="pb-3 border-b border-slate-800/80 flex items-center gap-2 text-xs font-mono text-amber-400">
+        <div className="pb-3 border-b border-white/[0.07] flex items-center gap-2 text-xs font-mono text-violet-300">
           <Layers className="w-3.5 h-3.5 shrink-0" />
           <span>SECTION · {topic.section}</span>
         </div>
       )}
 
       {/* Topic Header */}
-      <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-        <div className="space-y-1.5 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400 tabular-nums">
-            <span className="text-cyan-400 font-semibold">
-              Unit {unit.unit_number} · Topic {String(topic.topic_number).padStart(2, '0')}
+      <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-white/[0.06]">
+        <div className="space-y-2 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-400 tabular-nums tracking-wider uppercase">
+            <span className="text-violet-300 font-semibold">
+              UNIT {unit.unit_number} • TOPIC{' '}
+              {String(topic.topic_number).padStart(2, '0')}
             </span>
             {topic.section && (
               <>
                 <span className="text-slate-600">·</span>
-                <span className="text-amber-300/90">{topic.section}</span>
+                <span className="text-fuchsia-300/90">{topic.section}</span>
               </>
             )}
           </div>
-          <h3 className="text-xl sm:text-[22px] font-display font-bold text-white leading-snug">
+          <h3 className="text-xl sm:text-2xl font-display font-bold text-white leading-snug tracking-tight">
             {topic.topic_number}. {topic.title}
           </h3>
         </div>
@@ -319,10 +590,10 @@ const AcademicTopicArticle: React.FC<{
         <button
           type="button"
           onClick={() => onToggleComplete(topicKey, topicLabel)}
-          className={`px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start ${
+          className={`px-3.5 py-2 rounded-xl text-[11px] font-mono font-semibold tracking-wider uppercase inline-flex items-center gap-1.5 border transition-all cursor-pointer whitespace-nowrap shrink-0 self-start ${
             isCompleted
-              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/20'
-              : 'bg-[#070b14] border-slate-700/80 text-slate-300 hover:text-white hover:border-cyan-500/40'
+              ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/20'
+              : 'bg-white/[0.03] border-white/[0.12] text-slate-200 hover:text-white hover:border-violet-400/50 hover:bg-violet-500/10'
           }`}
         >
           {isCompleted ? (
@@ -332,67 +603,90 @@ const AcademicTopicArticle: React.FC<{
             </>
           ) : (
             <>
-              <Circle className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <Circle className="w-3.5 h-3.5 text-violet-300 shrink-0" />
               <span>Mark Topic Complete</span>
             </>
           )}
         </button>
       </header>
 
-      {/* Verbatim Academic Explanation (comfortable 72ch measure & 1.75 leading) */}
+      {/* Verbatim Academic Explanation */}
       <div className="space-y-3.5 max-w-[72ch]">
         {explanationParagraphs.map((paragraph, idx) => (
           <p
             key={idx}
-            className="text-[15px] text-slate-200 leading-[1.75] whitespace-pre-line"
+            className="text-[15px] text-slate-200/95 leading-[1.78] whitespace-pre-line"
           >
             {paragraph}
           </p>
         ))}
       </div>
 
-      {/* Verbatim Structured Points Callout */}
-      {topic.points && topic.points.length > 0 && (
-        <div className="rounded-xl bg-[#080d18] border border-cyan-500/20 p-4 sm:p-5 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-cyan-300">
-            <Lightbulb className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-            <span>Key Points &amp; Rules</span>
+      {/* Verbatim Structured Points — Stage Cards for 2-4 labeled stages, or Bullet Breakdown */}
+      {parsedPoints.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-violet-300">
+            <Lightbulb className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+            <span>Key Points &amp; Breakdown</span>
           </div>
-          <ul className="space-y-2.5 max-w-[72ch]">
-            {topic.points.map((point, pIdx) => {
-              const { label, rest } = splitPointLabel(point);
-              return (
-                <li
+
+          {useStageCards ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {parsedPoints.map((pt, pIdx) => (
+                <div
                   key={pIdx}
-                  className="flex items-start gap-2.5 text-[14.5px] text-slate-300 leading-[1.7]"
+                  className="rounded-xl bg-[#080712] border border-violet-500/20 p-4 space-y-1.5"
                 >
-                  <span
-                    className="mt-2.5 w-1.5 h-1.5 rounded-full bg-cyan-400/80 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    {label ? (
-                      <>
-                        <strong className="font-semibold text-slate-100">
-                          {label}
-                        </strong>
-                        {rest}
-                      </>
-                    ) : (
-                      point
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+                  <div className="flex items-center gap-2 text-xs font-mono text-violet-300 tabular-nums">
+                    <span className="text-[10px] text-violet-400/80">
+                      {String(pIdx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="font-semibold text-white">
+                      {pt.label?.replace(/:$/, '')}
+                    </span>
+                  </div>
+                  <p className="text-[13.5px] text-slate-300 leading-relaxed">
+                    {pt.rest.trim()}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl bg-[#080712] border border-white/[0.07] p-4 sm:p-5">
+              <ul className="space-y-2.5 max-w-[72ch]">
+                {parsedPoints.map((pt, pIdx) => (
+                  <li
+                    key={pIdx}
+                    className="flex items-start gap-2.5 text-[14.5px] text-slate-300 leading-[1.7]"
+                  >
+                    <span
+                      className="mt-2.5 w-1.5 h-1.5 rounded-full bg-violet-400/85 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {pt.label ? (
+                        <>
+                          <strong className="font-semibold text-slate-100">
+                            {pt.label}
+                          </strong>
+                          {pt.rest}
+                        </>
+                      ) : (
+                        pt.raw
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
 
-      {/* Optional Key Concepts Callout (for future language JSONs) */}
+      {/* Optional Key Concepts Callout */}
       {topic.key_concepts && topic.key_concepts.length > 0 && (
-        <div className="rounded-xl bg-cyan-500/[0.04] border border-cyan-500/25 p-4 sm:p-5 space-y-2.5">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-cyan-300">
+        <div className="rounded-xl bg-violet-500/[0.05] border border-violet-400/25 p-4 sm:p-5 space-y-2.5">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-violet-300">
             <BookOpen className="w-3.5 h-3.5 shrink-0" />
             <span>Core Concepts</span>
           </div>
@@ -402,7 +696,10 @@ const AcademicTopicArticle: React.FC<{
                 key={idx}
                 className="text-sm text-slate-200 leading-[1.7] flex items-start gap-2.5"
               >
-                <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
+                <span
+                  className="mt-2.5 w-1.5 h-1.5 rounded-full bg-violet-400 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>{concept}</span>
               </li>
             ))}
@@ -410,9 +707,9 @@ const AcademicTopicArticle: React.FC<{
         </div>
       )}
 
-      {/* Optional Common Mistakes Callout (for future language JSONs) */}
+      {/* Optional Common Mistakes Callout */}
       {topic.common_mistakes && topic.common_mistakes.length > 0 && (
-        <div className="rounded-xl bg-amber-500/[0.04] border border-amber-500/25 p-4 sm:p-5 space-y-2.5">
+        <div className="rounded-xl bg-amber-500/[0.05] border border-amber-400/25 p-4 sm:p-5 space-y-2.5">
           <div className="flex items-center gap-2 text-xs font-mono font-semibold text-amber-300">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
             <span>Common Pitfalls &amp; Mistakes</span>
@@ -423,7 +720,10 @@ const AcademicTopicArticle: React.FC<{
                 key={idx}
                 className="text-sm text-slate-200 leading-[1.7] flex items-start gap-2.5"
               >
-                <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+                <span
+                  className="mt-2.5 w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>{mistake}</span>
               </li>
             ))}
@@ -435,7 +735,7 @@ const AcademicTopicArticle: React.FC<{
 
       {/* Optional Academic Notes */}
       {topic.notes && (
-        <div className="rounded-xl bg-[#080d18] border border-slate-800 p-4 sm:p-5 space-y-2">
+        <div className="rounded-xl bg-[#080712] border border-white/[0.07] p-4 sm:p-5 space-y-2">
           <div className="text-xs font-mono font-semibold text-slate-300">
             Study Notes
           </div>
@@ -460,26 +760,26 @@ const AcademicTopicArticle: React.FC<{
 
       {/* Verbatim Academic Reference Table */}
       {topic.table && topic.table.length > 0 && tableColumns.length > 0 && (
-        <div className="rounded-xl border border-slate-800/90 overflow-hidden bg-[#070a12]">
+        <div className="rounded-xl border border-white/[0.08] overflow-hidden bg-[#07060f]">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
               <thead>
-                <tr className="bg-[#0d1424] border-b border-slate-800">
+                <tr className="bg-[#110f20] border-b border-white/[0.08]">
                   {tableColumns.map((col) => (
                     <th
                       key={col}
-                      className="py-3 px-4 font-mono text-[11px] font-semibold text-cyan-300 tracking-wide whitespace-nowrap"
+                      className="py-3 px-4 font-mono text-[11px] font-semibold text-violet-300 tracking-wide whitespace-nowrap"
                     >
                       {col}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70 tabular-nums">
+              <tbody className="divide-y divide-white/[0.06] tabular-nums">
                 {topic.table.map((row, rIdx) => (
                   <tr
                     key={rIdx}
-                    className="hover:bg-slate-800/25 transition-colors"
+                    className="hover:bg-white/[0.025] transition-colors"
                   >
                     {tableColumns.map((col, cIdx) => {
                       const val = row[col] ?? '';
@@ -497,7 +797,7 @@ const AcademicTopicArticle: React.FC<{
                             cIdx === 0
                               ? 'font-medium text-slate-100'
                               : isCodeLike
-                              ? 'font-mono text-cyan-200'
+                              ? 'font-mono text-violet-200'
                               : 'text-slate-300'
                           }`}
                         >
@@ -513,13 +813,13 @@ const AcademicTopicArticle: React.FC<{
         </div>
       )}
 
-      {/* Optional Nested Subtopics (for future JSONs) */}
+      {/* Optional Nested Subtopics */}
       {topic.subtopics && topic.subtopics.length > 0 && (
         <div className="space-y-4 pt-1">
           {topic.subtopics.map((sub, sIdx) => (
             <div
               key={sIdx}
-              className="rounded-xl bg-[#080d18] border border-slate-800/90 p-4 sm:p-5 space-y-3"
+              className="rounded-xl bg-[#080712] border border-white/[0.07] p-4 sm:p-5 space-y-3"
             >
               <h4 className="text-base font-display font-semibold text-white">
                 {sub.title}
@@ -536,7 +836,10 @@ const AcademicTopicArticle: React.FC<{
                       key={idx}
                       className="text-sm text-slate-300 leading-[1.7] flex items-start gap-2"
                     >
-                      <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-cyan-400/70 shrink-0" />
+                      <span
+                        className="mt-2.5 w-1.5 h-1.5 rounded-full bg-violet-400/70 shrink-0"
+                        aria-hidden="true"
+                      />
                       <span>{pt}</span>
                     </li>
                   ))}
@@ -551,6 +854,7 @@ const AcademicTopicArticle: React.FC<{
                   topic={topic}
                   blockTitle={sub.title}
                   onTryInTerminal={onTryInTerminal}
+                  onLoadInSandbox={onLoadInSandbox}
                 />
               )}
             </div>
@@ -568,10 +872,11 @@ const AcademicTopicArticle: React.FC<{
           topic={topic}
           expectedOutput={topic.expected_output}
           onTryInTerminal={onTryInTerminal}
+          onLoadInSandbox={onLoadInSandbox}
         />
       )}
 
-      {/* Multiple Code Examples (for future JSONs) */}
+      {/* Multiple Code Examples */}
       {topic.code_examples &&
         topic.code_examples.length > 0 &&
         topic.code_examples.map((block, bIdx) => (
@@ -585,6 +890,7 @@ const AcademicTopicArticle: React.FC<{
             blockTitle={block.title}
             expectedOutput={block.output}
             onTryInTerminal={onTryInTerminal}
+            onLoadInSandbox={onLoadInSandbox}
           />
         ))}
     </article>
@@ -609,14 +915,21 @@ export const AcademicCurriculumReader: React.FC<
 
   const [selectedUnitIdx, setSelectedUnitIdx] = useState<number>(0);
   const [activeTopicKey, setActiveTopicKey] = useState<string>('');
-  const [readingMode, setReadingMode] = useState<'unit' | 'single'>('unit');
+  const [readingMode, setReadingMode] = useState<'unit' | 'single'>('single');
   const [mobileOutlineOpen, setMobileOutlineOpen] = useState<boolean>(false);
   const [outlineFilter, setOutlineFilter] = useState<string>('');
   const [completedKeys, setCompletedKeys] = useState<Set<string>>(() =>
     loadCompletedTopicKeys(userId)
   );
 
+  // Right-sidebar Sandbox / Live Snippet Launcher state
+  const [sandboxCode, setSandboxCode] = useState<string>('');
+  const [renderedSandboxCode, setRenderedSandboxCode] = useState<string>('');
+  const [sandboxStatus, setSandboxStatus] = useState<string>('Ready');
+  const [sandboxCopied, setSandboxCopied] = useState<boolean>(false);
+
   const readerTopRef = useRef<HTMLDivElement | null>(null);
+  const lessonStageRef = useRef<HTMLDivElement | null>(null);
   const pendingScrollAnchorRef = useRef<string | null>(null);
 
   // Sync completion set when user changes
@@ -680,6 +993,13 @@ export const AcademicCurriculumReader: React.FC<
     [languageId]
   );
 
+  const headerCopy = useMemo(
+    () => getHeaderCopyForLanguage(languageId, meta),
+    [languageId, meta]
+  );
+
+  const isWebTrack = useMemo(() => isWebTrackLanguage(languageId), [languageId]);
+
   const flatTopics = useMemo(
     () => (readyCourse ? flattenCourseTopics(languageId, readyCourse) : []),
     [languageId, readyCourse]
@@ -688,6 +1008,37 @@ export const AcademicCurriculumReader: React.FC<
   const activeUnit: CurriculumUnit | null = readyCourse
     ? readyCourse.units[selectedUnitIdx] ?? readyCourse.units[0] ?? null
     : null;
+
+  const activeSingleTopic: CurriculumTopic | undefined = useMemo(() => {
+    if (!activeUnit) return undefined;
+    return (
+      activeUnit.topics.find(
+        (t) =>
+          buildTopicKey(languageId, activeUnit.unit_number, t.topic_number) ===
+          activeTopicKey
+      ) ?? activeUnit.topics[0]
+    );
+  }, [activeUnit, languageId, activeTopicKey]);
+
+  // Seed sandbox / snippet launcher whenever language or active topic changes
+  useEffect(() => {
+    const initialSnippet = getDefaultSandboxSnippet(
+      languageId,
+      activeSingleTopic,
+      meta
+    );
+    setSandboxCode(initialSnippet);
+    setRenderedSandboxCode(initialSnippet);
+    setSandboxStatus('Synced with active topic');
+  }, [languageId, activeSingleTopic, meta]);
+
+  const sandboxSrcDoc = useMemo(
+    () =>
+      isWebTrack
+        ? buildLiveSandboxSrcDoc(languageId, renderedSandboxCode)
+        : '',
+    [isWebTrack, languageId, renderedSandboxCode]
+  );
 
   const completionStats = useMemo(
     () =>
@@ -715,7 +1066,7 @@ export const AcademicCurriculumReader: React.FC<
     });
   }, [selectedUnitIdx, readingMode, activeTopicKey]);
 
-  // Scroll-spy in continuous Unit View so "On This Page" highlights the topic being read
+  // Scroll-spy in continuous Unit View
   useEffect(() => {
     if (readingMode !== 'unit' || !activeUnit) return;
     const articleNodes = Array.from(
@@ -778,7 +1129,7 @@ export const AcademicCurriculumReader: React.FC<
         buildTopicKey(languageId, unit.unit_number, firstTopic.topic_number)
       );
     }
-    readerTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    lessonStageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleJumpToTopic = (
@@ -804,7 +1155,7 @@ export const AcademicCurriculumReader: React.FC<
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     } else {
-      readerTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      lessonStageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
@@ -825,17 +1176,184 @@ export const AcademicCurriculumReader: React.FC<
     [onAwardXp, onOpenInTerminal]
   );
 
+  const handleStartLesson = () => {
+    if (!readyCourse) return;
+    const firstUncompleted = flatTopics.find(
+      (entry) => !completedKeys.has(entry.topicKey)
+    );
+    if (firstUncompleted) {
+      const unit = readyCourse.units[firstUncompleted.unitIndex];
+      if (unit) {
+        handleJumpToTopic(firstUncompleted.unitIndex, unit, firstUncompleted.topic);
+        return;
+      }
+    }
+    lessonStageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleLaunchActiveInTerminal = (customCode?: string) => {
+    const codeToRun =
+      customCode ??
+      (sandboxCode.trim().length > 0 ? sandboxCode : meta.starterSnippet);
+    if (activeUnit && activeSingleTopic) {
+      const payload = buildTerminalPayloadForTopic(
+        meta,
+        activeUnit,
+        activeSingleTopic,
+        codeToRun
+      );
+      handleTryInTerminal(payload);
+      return;
+    }
+    handleTryInTerminal({
+      filename: meta.defaultFilename,
+      language: meta.terminalLanguage,
+      code: codeToRun,
+      command: meta.compilerTag,
+      output: [],
+      chapterTitle: `${meta.name} Practice Starter`,
+    });
+  };
+
+  const handleRunSandbox = () => {
+    setRenderedSandboxCode(sandboxCode);
+    setSandboxStatus('DOM rendered cleanly');
+  };
+
+  const handleLoadCodeIntoSandbox = useCallback((code: string) => {
+    setSandboxCode(code);
+    setRenderedSandboxCode(code);
+    setSandboxStatus('Loaded from lesson block');
+  }, []);
+
+  const handleCopySandboxSnippet = async () => {
+    try {
+      await navigator.clipboard.writeText(sandboxCode);
+      setSandboxCopied(true);
+      setTimeout(() => setSandboxCopied(false), 1800);
+    } catch {
+      const el = document.createElement('textarea');
+      el.value = sandboxCode;
+      el.setAttribute('readonly', '');
+      el.className = 'fixed -left-[9999px] opacity-0';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      setSandboxCopied(true);
+      setTimeout(() => setSandboxCopied(false), 1800);
+    }
+  };
+
+  const renderTrackSwitcherHeader = () => (
+    <header className="flex flex-col xl:flex-row xl:items-end justify-between gap-5 pb-1">
+      <div className="space-y-2.5 min-w-0">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-400/25 text-[11px] font-mono font-semibold tracking-wider text-violet-300 uppercase">
+          <Code2 className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+          <span>{headerCopy.moduleBadge}</span>
+        </div>
+
+        <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-display font-bold text-white tracking-tight leading-[1.14]">
+          {headerCopy.heading}
+        </h1>
+
+        <p className="text-sm sm:text-[15px] text-slate-400 max-w-2xl leading-relaxed">
+          {headerCopy.subtitle}
+        </p>
+      </div>
+
+      {/* Right-aligned Obsidian Dark Pill Switcher exposing ALL 8 EDOC Languages */}
+      {onSwitchLanguage && (
+        <div
+          role="tablist"
+          aria-label="Curriculum Language Tracks"
+          className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-2xl bg-[#0c0b16]/95 border border-white/[0.08] shadow-[0_8px_28px_rgba(0,0,0,0.35)] self-start xl:self-end shrink-0"
+        >
+          {PROGRAMMING_LANGUAGE_IDS.map((langId) => {
+            const itemMeta = CURRICULUM_LANGUAGES[langId];
+            const isSelected = langId === languageId;
+            return (
+              <button
+                key={langId}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => onSwitchLanguage(langId)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  isSelected
+                    ? 'bg-gradient-to-r from-violet-600 to-purple-500 text-white shadow-[0_0_20px_rgba(139,92,246,0.4)]'
+                    : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                }`}
+              >
+                {itemMeta.shortName}
+              </button>
+            );
+          })}
+
+          <span
+            className="hidden sm:inline-block w-px h-4 bg-white/[0.1] mx-0.5"
+            aria-hidden="true"
+          />
+
+          {WEB_LANGUAGE_IDS.map((langId) => {
+            const itemMeta = CURRICULUM_LANGUAGES[langId];
+            const isSelected = langId === languageId;
+            const displayLabel = langId === 'javascript' ? 'JS' : itemMeta.shortName;
+            return (
+              <button
+                key={langId}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => onSwitchLanguage(langId)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  isSelected
+                    ? 'bg-gradient-to-r from-violet-600 to-purple-500 text-white shadow-[0_0_20px_rgba(139,92,246,0.4)]'
+                    : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                }`}
+              >
+                {displayLabel}
+              </button>
+            );
+          })}
+
+          <span
+            className="hidden sm:inline-block w-px h-4 bg-white/[0.1] mx-0.5"
+            aria-hidden="true"
+          />
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={languageId === 'sql'}
+            onClick={() => onSwitchLanguage('sql')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              languageId === 'sql'
+                ? 'bg-gradient-to-r from-violet-600 to-purple-500 text-white shadow-[0_0_20px_rgba(139,92,246,0.4)]'
+                : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+            }`}
+          >
+            SQL
+          </button>
+        </div>
+      )}
+    </header>
+  );
+
   // Loading State
   if (loadState.phase === 'loading') {
     return (
-      <div className="rounded-2xl bg-[#0b101d] border border-slate-800/90 p-10 flex flex-col items-center justify-center text-center gap-3">
-        <Loader2 className="w-6 h-6 text-cyan-400 animate-spin" />
-        <p className="text-sm font-medium text-slate-200">
-          Loading {meta.name} academic curriculum…
-        </p>
-        <p className="text-xs font-mono text-slate-500">
-          src/data/curriculum/{meta.fileName}
-        </p>
+      <div ref={readerTopRef} className="space-y-6">
+        {renderTrackSwitcherHeader()}
+        <div className="rounded-2xl bg-[#0c0b16] border border-white/[0.08] p-12 flex flex-col items-center justify-center text-center gap-3">
+          <Loader2 className="w-6 h-6 text-violet-400 animate-spin" />
+          <p className="text-sm font-medium text-slate-200">
+            Loading {meta.name} curriculum…
+          </p>
+          <p className="text-xs font-mono text-slate-500">
+            src/data/curriculum/{meta.fileName}
+          </p>
+        </div>
       </div>
     );
   }
@@ -843,77 +1361,68 @@ export const AcademicCurriculumReader: React.FC<
   // Error State
   if (loadState.phase === 'error') {
     return (
-      <div className="rounded-2xl bg-[#0b101d] border border-rose-500/30 p-8 space-y-2">
-        <div className="flex items-center gap-2 text-sm font-semibold text-rose-300">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
-          <span>Unable to load {meta.name} curriculum</span>
+      <div ref={readerTopRef} className="space-y-6">
+        {renderTrackSwitcherHeader()}
+        <div className="rounded-2xl bg-[#0c0b16] border border-rose-500/30 p-8 space-y-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-rose-300">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>Unable to load {meta.name} curriculum</span>
+          </div>
+          <p className="text-xs text-slate-400 font-mono">{loadState.message}</p>
         </div>
-        <p className="text-xs text-slate-400 font-mono">{loadState.message}</p>
       </div>
     );
   }
 
-  // Clean "Coming Soon" State for any of the 8 languages whose JSON is not yet added
+  // Clean "Coming Soon" State
   if (loadState.result.status === 'coming-soon') {
     const availableIds = getAvailableCurriculumIds();
     const firstAvailable = availableIds[0];
 
     return (
-      <div className="rounded-2xl bg-[#0b101d] border border-slate-800/90 p-7 sm:p-10">
-        <div className="max-w-[64ch] space-y-5">
-          <div className="flex items-center gap-2 text-xs font-mono text-amber-400">
-            <Clock className="w-4 h-4 shrink-0" />
-            <span>ACADEMIC CURRICULUM · COMING SOON</span>
-          </div>
+      <div ref={readerTopRef} className="space-y-6">
+        {renderTrackSwitcherHeader()}
+        <div className="rounded-2xl bg-[#0c0b16] border border-white/[0.08] p-7 sm:p-10">
+          <div className="max-w-[64ch] space-y-5">
+            <div className="flex items-center gap-2 text-xs font-mono text-amber-400">
+              <Clock className="w-4 h-4 shrink-0" />
+              <span>ACADEMIC CURRICULUM · COMING SOON</span>
+            </div>
 
-          <div className="space-y-2">
-            <h3 className="text-2xl font-display font-bold text-white">
-              {meta.name} Course Notes Are Being Prepared
-            </h3>
-            <p className="text-sm text-slate-300 leading-[1.75]">
-              {meta.description} The complete unit-by-unit academic reference
-              notes for <span className="text-white font-medium">{meta.name}</span>{' '}
-              have not been published yet. Once{' '}
-              <code className="font-mono text-xs text-cyan-300">
-                src/data/curriculum/{meta.fileName}
-              </code>{' '}
-              is added, it will load here automatically.
-            </p>
-          </div>
+            <div className="space-y-2">
+              <h3 className="text-2xl font-display font-bold text-white">
+                {meta.name} Course Notes Are Being Prepared
+              </h3>
+              <p className="text-sm text-slate-300 leading-[1.75]">
+                {meta.description}
+              </p>
+            </div>
 
-          <div className="pt-2 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() =>
-                handleTryInTerminal({
-                  filename: meta.defaultFilename,
-                  language: meta.terminalLanguage,
-                  code: meta.starterSnippet,
-                  command: meta.compilerTag,
-                  output: [],
-                  chapterTitle: `${meta.name} Practice Starter`,
-                })
-              }
-              className="px-4 py-2.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <TerminalIcon className="w-3.5 h-3.5" />
-              <span>Practice {meta.shortName} in Terminal</span>
-            </button>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => handleLaunchActiveInTerminal(meta.starterSnippet)}
+                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 hover:from-violet-500 hover:to-purple-400 text-white text-xs font-semibold inline-flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <TerminalIcon className="w-3.5 h-3.5" />
+                <span>Practice {meta.shortName} in Terminal</span>
+              </button>
 
-            {onSwitchLanguage &&
-              firstAvailable &&
-              firstAvailable !== languageId && (
-                <button
-                  type="button"
-                  onClick={() => onSwitchLanguage(firstAvailable)}
-                  className="px-4 py-2.5 rounded-lg bg-[#070b14] hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>
-                    Read {getCurriculumMeta(firstAvailable).name} Notes
-                  </span>
-                </button>
-              )}
+              {onSwitchLanguage &&
+                firstAvailable &&
+                firstAvailable !== languageId && (
+                  <button
+                    type="button"
+                    onClick={() => onSwitchLanguage(firstAvailable)}
+                    className="px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.1] text-slate-200 text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-violet-400" />
+                    <span>
+                      Read {getCurriculumMeta(firstAvailable).name} Notes
+                    </span>
+                  </button>
+                )}
+            </div>
           </div>
         </div>
       </div>
@@ -933,20 +1442,18 @@ export const AcademicCurriculumReader: React.FC<
       String(t.topic_number).includes(normalizedFilter)
   );
 
-  // Topics to render in main reading column
-  const activeSingleTopic =
-    activeUnit.topics.find(
-      (t) =>
-        buildTopicKey(languageId, activeUnit.unit_number, t.topic_number) ===
-        activeTopicKey
-    ) ?? activeUnit.topics[0];
-
   const topicsToRender =
     readingMode === 'single'
       ? activeSingleTopic
         ? [activeSingleTopic]
         : []
       : activeUnit.topics;
+
+  const activeUnitCompletedCount = getUnitCompletionCount(
+    languageId,
+    activeUnit,
+    completedKeys
+  );
 
   const renderOutlineList = () => {
     let lastRenderedSection: string | undefined;
@@ -973,7 +1480,7 @@ export const AcademicCurriculumReader: React.FC<
             return (
               <React.Fragment key={key}>
                 {showGroupLabel && (
-                  <div className="pt-3 pb-1 px-2.5 text-[10px] font-mono font-semibold text-amber-400/90 tracking-wider uppercase">
+                  <div className="pt-3 pb-1 px-2.5 text-[10px] font-mono font-semibold text-fuchsia-300/80 tracking-wider uppercase">
                     {topic.section}
                   </div>
                 )}
@@ -982,18 +1489,22 @@ export const AcademicCurriculumReader: React.FC<
                   onClick={() =>
                     handleJumpToTopic(selectedUnitIdx, activeUnit, topic)
                   }
-                  className={`w-full text-left px-2.5 py-2 rounded-lg text-xs transition-colors flex items-start gap-2 cursor-pointer ${
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-all flex items-start gap-2.5 cursor-pointer ${
                     isActive
-                      ? 'bg-cyan-500/15 text-cyan-200 border border-cyan-500/35 font-medium'
-                      : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/40 border border-transparent'
+                      ? 'bg-violet-500/20 text-violet-100 border border-violet-400/40 font-medium shadow-[0_0_16px_rgba(139,92,246,0.18)]'
+                      : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent'
                   }`}
                 >
                   <span className="mt-0.5 shrink-0">
                     {isDone ? (
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                     ) : (
-                      <span className="inline-block w-3.5 text-center font-mono text-[10px] text-slate-500 tabular-nums">
-                        {topic.topic_number}
+                      <span
+                        className={`inline-block w-4 text-center font-mono text-[10px] tabular-nums ${
+                          isActive ? 'text-violet-300' : 'text-slate-500'
+                        }`}
+                      >
+                        {String(topic.topic_number).padStart(2, '0')}
                       </span>
                     )}
                   </span>
@@ -1009,171 +1520,207 @@ export const AcademicCurriculumReader: React.FC<
 
   return (
     <div ref={readerTopRef} className="space-y-6">
-      {/* Course Title, Verbatim Description & Course Progress Bar */}
-      <section className="rounded-2xl bg-[#0b101d] border border-slate-800/90 p-5 sm:p-7 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
-          <div className="space-y-2 max-w-[72ch]">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-cyan-400 tabular-nums">
-              <span>{meta.compilerTag}</span>
-              <span className="text-slate-600">·</span>
-              <span>{course.units.length} Units</span>
-              <span className="text-slate-600">·</span>
-              <span>{completionStats.totalCount} Topics</span>
-            </div>
-            <h2 className="text-2xl sm:text-[26px] font-display font-bold text-white leading-tight">
-              {course.title}
-            </h2>
-            {course.description && (
-              <p className="text-sm text-slate-300 leading-[1.75]">
-                {course.description}
-              </p>
-            )}
-          </div>
+      {/* 2. Page Header & 8-Language Track Switcher */}
+      {renderTrackSwitcherHeader()}
 
-          {/* Course Progress Card */}
-          <div className="lg:w-72 shrink-0 rounded-xl bg-[#070a12] border border-slate-800/90 p-4 space-y-2.5">
-            <div className="flex items-center justify-between text-xs font-mono tabular-nums">
-              <span className="text-slate-400">Course Progress</span>
-              <span className="text-cyan-300 font-semibold">
-                {completionStats.percent}%
-              </span>
+      {/* 3. Syllabus Overview Banner Card */}
+      <section className="relative rounded-2xl bg-gradient-to-br from-[#121024]/95 via-[#0c0b16]/95 to-[#090812]/95 border border-white/[0.08] p-5 sm:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.45)] overflow-hidden">
+        <div
+          className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-violet-600/[0.12] blur-3xl"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+            <div className="space-y-2 max-w-[70ch]">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-violet-300/90 tabular-nums">
+                <span>{meta.compilerTag}</span>
+                <span className="text-slate-600" aria-hidden="true">
+                  ·
+                </span>
+                <span>{course.units.length} Units</span>
+                <span className="text-slate-600" aria-hidden="true">
+                  ·
+                </span>
+                <span>{completionStats.totalCount} Topics</span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-display font-bold text-white leading-tight">
+                {course.title}
+              </h2>
+              {course.description && (
+                <p className="text-sm text-slate-300/90 leading-relaxed">
+                  {course.description}
+                </p>
+              )}
             </div>
-            <div
-              className="h-2 w-full rounded-full bg-slate-800/90 overflow-hidden"
-              role="progressbar"
-              aria-valuenow={completionStats.percent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={`${meta.name} completion progress`}
-            >
+
+            {/* Real-time Course Progress Card */}
+            <div className="lg:w-72 shrink-0 rounded-xl bg-[#07060f]/90 border border-white/[0.08] p-4 space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-mono tabular-nums">
+                <span className="text-slate-400">Course Progress</span>
+                <span className="text-violet-300 font-semibold">
+                  {completionStats.percent}%
+                </span>
+              </div>
               <div
-                className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300"
-                style={{ width: `${completionStats.percent}%` }}
-              />
-            </div>
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 tabular-nums">
-              <span>
+                className="h-2 w-full rounded-full bg-white/[0.07] overflow-hidden"
+                role="progressbar"
+                aria-valuenow={completionStats.percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`${meta.name} completion progress`}
+              >
+                <svg
+                  viewBox="0 0 100 8"
+                  preserveAspectRatio="none"
+                  className="w-full h-full block"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient
+                      id="edoc-curriculum-progress-grad"
+                      x1="0%"
+                      y1="0%"
+                      x2="100%"
+                      y2="0%"
+                    >
+                      <stop offset="0%" stopColor="#7c3aed" />
+                      <stop offset="60%" stopColor="#a78bfa" />
+                      <stop offset="100%" stopColor="#e879f9" />
+                    </linearGradient>
+                  </defs>
+                  <rect
+                    x="0"
+                    y="0"
+                    width={Math.max(0, Math.min(100, completionStats.percent))}
+                    height="8"
+                    rx="4"
+                    fill="url(#edoc-curriculum-progress-grad)"
+                  />
+                </svg>
+              </div>
+              <div className="text-[11px] font-mono text-slate-400 tabular-nums">
                 {completionStats.completedCount} of {completionStats.totalCount}{' '}
                 topics completed
-              </span>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Unit Selector Strip + Reading Mode Toggle */}
-        <div className="pt-4 border-t border-slate-800/80 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div
-            role="tablist"
-            aria-label={`${meta.name} Course Units`}
-            className="flex flex-wrap items-center gap-2"
-          >
-            {course.units.map((unit, idx) => {
-              const isSelected = idx === selectedUnitIdx;
-              const unitDone = getUnitCompletionCount(
-                languageId,
-                unit,
-                completedKeys
-              );
-              const allUnitDone =
-                unit.topics.length > 0 && unitDone === unit.topics.length;
+          {/* Left Action Buttons + Right Unit Selector Pills & Reading Mode Toggle */}
+          <div className="pt-5 border-t border-white/[0.07] flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            {/* Left CTAs */}
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleStartLesson}
+                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 hover:from-violet-500 hover:to-purple-400 text-white text-xs font-mono font-semibold tracking-wider uppercase inline-flex items-center gap-2 shadow-[0_0_24px_rgba(139,92,246,0.38)] transition-all cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>Start Lesson</span>
+              </button>
 
-              return (
+              <button
+                type="button"
+                onClick={() => handleLaunchActiveInTerminal()}
+                className="px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.1] text-slate-200 hover:text-white text-xs font-mono font-semibold tracking-wider uppercase inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <TerminalIcon className="w-3.5 h-3.5 text-violet-300" />
+                <span>Open Terminal</span>
+              </button>
+            </div>
+
+            {/* Right Unit Pills + View Toggle */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0">
+              <div
+                role="tablist"
+                aria-label={`${meta.name} Course Units`}
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                {course.units.map((unit, idx) => {
+                  const isSelected = idx === selectedUnitIdx;
+                  const unitDone = getUnitCompletionCount(
+                    languageId,
+                    unit,
+                    completedKeys
+                  );
+                  const allUnitDone =
+                    unit.topics.length > 0 && unitDone === unit.topics.length;
+
+                  return (
+                    <button
+                      key={unit.unit_number}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => handleSelectUnit(idx)}
+                      className={`px-3 py-1.5 rounded-xl text-[11px] font-mono font-semibold tracking-wide uppercase border transition-all inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
+                        isSelected
+                          ? 'bg-violet-500/20 text-violet-100 border-violet-400/50 shadow-[0_0_18px_rgba(139,92,246,0.22)]'
+                          : 'bg-[#080710] text-slate-400 border-white/[0.08] hover:border-violet-400/30 hover:text-slate-200'
+                      }`}
+                    >
+                      <span>UNIT {unit.unit_number}</span>
+                      <span
+                        className={`text-[10px] tabular-nums ${
+                          isSelected
+                            ? 'text-violet-200'
+                            : allUnitDone
+                            ? 'text-emerald-400'
+                            : 'text-slate-500'
+                        }`}
+                      >
+                        {unitDone}/{unit.topics.length}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                className="inline-flex items-center p-1 rounded-xl bg-[#07060f] border border-white/[0.08] self-start sm:self-auto shrink-0"
+                role="group"
+                aria-label="Lesson Reading Mode"
+              >
                 <button
-                  key={unit.unit_number}
                   type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => handleSelectUnit(idx)}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition-all inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
-                    isSelected
-                      ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-[0_0_16px_rgba(34,211,238,0.22)]'
-                      : 'bg-[#070b14] text-slate-300 border-slate-800 hover:border-cyan-500/40 hover:text-white'
+                  onClick={() => setReadingMode('unit')}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold uppercase tracking-wide transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    readingMode === 'unit'
+                      ? 'bg-violet-500/20 text-violet-200 border border-violet-400/35'
+                      : 'text-slate-400 hover:text-slate-200 border border-transparent'
                   }`}
                 >
-                  <span>Unit {unit.unit_number}</span>
-                  <span
-                    className={`font-mono text-[10px] tabular-nums ${
-                      isSelected
-                        ? 'text-slate-900 font-bold'
-                        : allUnitDone
-                        ? 'text-emerald-400'
-                        : 'text-slate-500'
-                    }`}
-                  >
-                    {unitDone}/{unit.topics.length}
-                  </span>
+                  Full Unit
                 </button>
-              );
-            })}
-          </div>
-
-          <div
-            className="inline-flex items-center p-1 rounded-lg bg-[#070a12] border border-slate-800 self-start xl:self-auto shrink-0"
-            role="group"
-            aria-label="Lesson Reading Mode"
-          >
-            <button
-              type="button"
-              onClick={() => setReadingMode('unit')}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                readingMode === 'unit'
-                  ? 'bg-slate-800 text-cyan-300'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Full Unit View
-            </button>
-            <button
-              type="button"
-              onClick={() => setReadingMode('single')}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                readingMode === 'single'
-                  ? 'bg-slate-800 text-cyan-300'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Focused Topic
-            </button>
+                <button
+                  type="button"
+                  onClick={() => setReadingMode('single')}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold uppercase tracking-wide transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    readingMode === 'single'
+                      ? 'bg-violet-500/20 text-violet-200 border border-violet-400/35'
+                      : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                  }`}
+                >
+                  Focused
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Active Unit Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
-        <div>
-          <p className="text-xs font-mono text-cyan-400 tracking-wide">
-            UNIT {activeUnit.unit_number} · {activeUnit.topics.length} TOPICS
-          </p>
-          <h3 className="text-xl sm:text-2xl font-display font-bold text-white mt-0.5">
-            {activeUnit.unit_title}
-          </h3>
-          {activeUnit.description && (
-            <p className="text-sm text-slate-400 mt-1 max-w-[72ch] leading-relaxed">
-              {activeUnit.description}
-            </p>
-          )}
-        </div>
-        <div className="text-xs font-mono text-slate-400 tabular-nums shrink-0">
-          Unit Progress:{' '}
-          <span className="text-emerald-400 font-semibold">
-            {getUnitCompletionCount(languageId, activeUnit, completedKeys)} /{' '}
-            {activeUnit.topics.length}
-          </span>
-        </div>
-      </div>
-
-      {/* Mobile / Tablet Collapsible "On This Page / Topic Outline" */}
-      <div className="lg:hidden rounded-xl bg-[#0b101d] border border-slate-800/90 overflow-hidden">
+      {/* Mobile / Tablet Collapsible "On This Page" */}
+      <div className="lg:hidden rounded-2xl bg-[#0c0b16] border border-white/[0.08] overflow-hidden">
         <button
           type="button"
           onClick={() => setMobileOutlineOpen((prev) => !prev)}
           aria-expanded={mobileOutlineOpen}
-          className="w-full px-4 py-3 flex items-center justify-between text-xs font-semibold text-slate-200 cursor-pointer"
+          className="w-full px-4 py-3.5 flex items-center justify-between text-xs font-mono font-semibold text-slate-200 cursor-pointer"
         >
           <span className="flex items-center gap-2">
-            <ListTree className="w-4 h-4 text-cyan-400" />
+            <ListTree className="w-4 h-4 text-violet-400" />
             <span>
-              On This Page · Unit {activeUnit.unit_number} Outline (
+              ON THIS PAGE · UNIT {activeUnit.unit_number} (
               {activeUnit.topics.length})
             </span>
           </span>
@@ -1185,73 +1732,160 @@ export const AcademicCurriculumReader: React.FC<
         </button>
 
         {mobileOutlineOpen && (
-          <div className="px-3 pb-3 pt-1 border-t border-slate-800/80 max-h-80 overflow-y-auto space-y-2">
+          <div className="px-4 pb-4 space-y-3 border-t border-white/[0.07] pt-3">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={outlineFilter}
                 onChange={(e) => setOutlineFilter(e.target.value)}
-                placeholder="Filter topics in this unit…"
-                className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-[#060911] border border-slate-800 text-xs text-slate-200 placeholder:text-slate-500 outline-none focus:border-cyan-500/50"
+                placeholder="Jump to topic..."
+                className="w-full pl-8 pr-8 py-2 rounded-xl bg-[#07060f] border border-white/[0.08] text-xs text-slate-200 placeholder:text-slate-500 outline-none focus:border-violet-400/50"
               />
               {outlineFilter && (
                 <button
                   type="button"
                   onClick={() => setOutlineFilter('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 cursor-pointer"
-                  aria-label="Clear filter"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 cursor-pointer"
+                  aria-label="Clear topic filter"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
-            {renderOutlineList()}
+            <div className="max-h-64 overflow-y-auto pr-1">
+              {renderOutlineList()}
+            </div>
           </div>
         )}
       </div>
 
-      {/* Main 2-Column Academic Reader Layout (Reading Canvas + Sticky Topic Outline) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Main Long-Form Reading Column */}
-        <div className="lg:col-span-8 xl:col-span-9 space-y-6 min-w-0">
-          {topicsToRender.map((topic, idx) => {
-            const key = buildTopicKey(
-              languageId,
-              activeUnit.unit_number,
-              topic.topic_number
-            );
-            const anchorId = buildTopicAnchorId(
-              languageId,
-              activeUnit.unit_number,
-              topic.topic_number
-            );
-            const prevTopic = idx > 0 ? topicsToRender[idx - 1] : null;
-            const showSectionHeading =
-              Boolean(topic.section) &&
-              (!prevTopic || prevTopic.section !== topic.section);
+      {/* 4. Two-Column Learning Workspace (~68% Left / ~32% Right Sticky) */}
+      <div
+        ref={lessonStageRef}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start scroll-mt-20"
+      >
+        {/* LEFT MAIN COLUMN (~68% width = 8/12) */}
+        <div className="lg:col-span-8 space-y-6 min-w-0">
+          {/* Unit Header Bar */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+            <div>
+              <p className="text-[11px] font-mono font-semibold text-violet-400 tracking-wider uppercase">
+                UNIT {activeUnit.unit_number} · {activeUnit.topics.length} TOPICS
+              </p>
+              <h2 className="text-xl sm:text-2xl font-display font-bold text-white mt-0.5">
+                {activeUnit.unit_title}
+              </h2>
+              {activeUnit.description && (
+                <p className="text-sm text-slate-400 mt-1 max-w-[70ch] leading-relaxed">
+                  {activeUnit.description}
+                </p>
+              )}
+            </div>
+            <div className="text-xs font-mono text-slate-400 tabular-nums shrink-0">
+              Unit Progress:{' '}
+              <span className="text-violet-300 font-semibold">
+                {activeUnitCompletedCount}/{activeUnit.topics.length} Completed
+              </span>
+            </div>
+          </div>
 
-            return (
-              <AcademicTopicArticle
-                key={key}
-                langId={languageId}
-                meta={meta}
-                unit={activeUnit}
-                topic={topic}
-                anchorId={anchorId}
-                topicKey={key}
-                isCompleted={completedKeys.has(key)}
-                showSectionHeading={showSectionHeading}
-                onToggleComplete={handleToggleComplete}
-                onTryInTerminal={handleTryInTerminal}
-              />
-            );
-          })}
+          {/* Elevated Dark Topic Card(s) */}
+          <div className="space-y-6">
+            {topicsToRender.map((topic, idx) => {
+              const key = buildTopicKey(
+                languageId,
+                activeUnit.unit_number,
+                topic.topic_number
+              );
+              const anchor = buildTopicAnchorId(
+                languageId,
+                activeUnit.unit_number,
+                topic.topic_number
+              );
+              const prevTopic = idx > 0 ? topicsToRender[idx - 1] : null;
+              const showSectionHeading =
+                Boolean(topic.section) &&
+                (!prevTopic || prevTopic.section !== topic.section);
 
-          {/* Previous Topic / Next Topic Course Navigation Bar */}
+              return (
+                <AcademicTopicArticle
+                  key={key}
+                  langId={languageId}
+                  meta={meta}
+                  unit={activeUnit}
+                  topic={topic}
+                  anchorId={anchor}
+                  topicKey={key}
+                  isCompleted={completedKeys.has(key)}
+                  showSectionHeading={showSectionHeading}
+                  onToggleComplete={handleToggleComplete}
+                  onTryInTerminal={handleTryInTerminal}
+                  onLoadInSandbox={
+                    isWebTrack ? handleLoadCodeIntoSandbox : undefined
+                  }
+                />
+              );
+            })}
+          </div>
+
+          {/* Bottom Unit Syllabus Checklist Pills for Quick Topic Switching */}
+          <section
+            aria-label={`Unit ${activeUnit.unit_number} Syllabus Checklist`}
+            className="rounded-2xl bg-[#0c0b16]/95 border border-white/[0.08] p-5 space-y-3.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-mono font-semibold tracking-wider uppercase text-violet-300">
+                Unit {activeUnit.unit_number} Syllabus Checklist
+              </h3>
+              <span className="text-[11px] font-mono text-slate-500 tabular-nums">
+                {activeUnitCompletedCount} / {activeUnit.topics.length} done
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {activeUnit.topics.map((topic) => {
+                const key = buildTopicKey(
+                  languageId,
+                  activeUnit.unit_number,
+                  topic.topic_number
+                );
+                const isActive = key === activeTopicKey;
+                const isDone = completedKeys.has(key);
+
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() =>
+                      handleJumpToTopic(selectedUnitIdx, activeUnit, topic)
+                    }
+                    className={`px-3 py-1.5 rounded-xl text-xs border transition-all inline-flex items-center gap-1.5 cursor-pointer max-w-full ${
+                      isActive
+                        ? 'bg-violet-500/20 border-violet-400/50 text-violet-100 font-medium shadow-[0_0_16px_rgba(139,92,246,0.2)]'
+                        : isDone
+                        ? 'bg-emerald-500/[0.08] border-emerald-500/25 text-emerald-200 hover:border-emerald-400/45'
+                        : 'bg-[#080710] border-white/[0.08] text-slate-300 hover:border-violet-400/35 hover:text-white'
+                    }`}
+                  >
+                    {isDone ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    ) : (
+                      <span className="font-mono text-[10px] text-slate-500 tabular-nums shrink-0">
+                        {String(topic.topic_number).padStart(2, '0')}
+                      </span>
+                    )}
+                    <span className="truncate max-w-[240px]">{topic.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Previous / Next Topic Navigation */}
           <nav
-            aria-label="Topic Navigation"
-            className="rounded-2xl bg-[#0b101d] border border-slate-800/90 p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
+            aria-label="Topic Sequence Navigation"
+            className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1"
           >
             <button
               type="button"
@@ -1259,11 +1893,11 @@ export const AcademicCurriculumReader: React.FC<
               onClick={() => handleNavigateAdjacent('prev')}
               className={`flex-1 sm:flex-initial text-left px-4 py-3 rounded-xl border transition-colors flex items-center gap-3 ${
                 adjacentTopics.prev
-                  ? 'bg-[#070b14] border-slate-800 hover:border-cyan-500/40 text-slate-200 cursor-pointer'
-                  : 'bg-[#070a12]/50 border-slate-800/50 text-slate-600 cursor-not-allowed'
+                  ? 'bg-[#0c0b16] border-white/[0.08] hover:border-violet-400/45 text-slate-200 cursor-pointer'
+                  : 'bg-[#090812]/50 border-white/[0.05] text-slate-600 cursor-not-allowed'
               }`}
             >
-              <ArrowLeft className="w-4 h-4 text-cyan-400 shrink-0" />
+              <ArrowLeft className="w-4 h-4 text-violet-400 shrink-0" />
               <div className="min-w-0">
                 <div className="text-[10px] font-mono text-slate-500">
                   Previous Topic
@@ -1288,8 +1922,8 @@ export const AcademicCurriculumReader: React.FC<
               onClick={() => handleNavigateAdjacent('next')}
               className={`flex-1 sm:flex-initial text-right px-4 py-3 rounded-xl border transition-colors flex items-center justify-end gap-3 ${
                 adjacentTopics.next
-                  ? 'bg-[#070b14] border-slate-800 hover:border-cyan-500/40 text-slate-200 cursor-pointer'
-                  : 'bg-[#070a12]/50 border-slate-800/50 text-slate-600 cursor-not-allowed'
+                  ? 'bg-[#0c0b16] border-white/[0.08] hover:border-violet-400/45 text-slate-200 cursor-pointer'
+                  : 'bg-[#090812]/50 border-white/[0.05] text-slate-600 cursor-not-allowed'
               }`}
             >
               <div className="min-w-0">
@@ -1302,50 +1936,209 @@ export const AcademicCurriculumReader: React.FC<
                     : 'End of Course'}
                 </div>
               </div>
-              <ArrowRight className="w-4 h-4 text-cyan-400 shrink-0" />
+              <ArrowRight className="w-4 h-4 text-violet-400 shrink-0" />
             </button>
           </nav>
         </div>
 
-        {/* Sticky Desktop "On This Page / Topic Outline" Sidebar */}
+        {/* RIGHT STICKY SIDEBAR (~32% width = 4/12) */}
         <aside
-          aria-label="On This Page Topic Outline"
-          className="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-6 rounded-2xl bg-[#0b101d] border border-slate-800/90 p-4 space-y-3"
+          aria-label="Lesson Outline and Interactive Sandbox"
+          className="lg:col-span-4 lg:sticky lg:top-20 space-y-5 min-w-0"
         >
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
-            <div className="flex items-center gap-2 text-xs font-mono font-semibold text-cyan-400">
-              <ListTree className="w-3.5 h-3.5 shrink-0" />
-              <span>ON THIS PAGE</span>
+          {/* Card 1: ON THIS PAGE */}
+          <div className="hidden lg:block rounded-2xl bg-[#0c0b16]/95 border border-white/[0.08] p-4 space-y-3 shadow-[0_12px_36px_rgba(0,0,0,0.35)]">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.07]">
+              <div className="flex items-center gap-2 text-[11px] font-mono font-semibold tracking-wider text-violet-300 uppercase">
+                <ListTree className="w-3.5 h-3.5 shrink-0 text-violet-400" />
+                <span>On This Page</span>
+              </div>
+              <span className="text-[11px] font-mono text-slate-500 tabular-nums">
+                Unit {activeUnit.unit_number}
+              </span>
             </div>
-            <span className="text-[11px] font-mono text-slate-500 tabular-nums">
-              Unit {activeUnit.unit_number}
-            </span>
+
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={outlineFilter}
+                onChange={(e) => setOutlineFilter(e.target.value)}
+                placeholder="Jump to topic..."
+                className="w-full pl-8 pr-7 py-2 rounded-xl bg-[#07060f] border border-white/[0.08] text-xs text-slate-200 placeholder:text-slate-500 outline-none focus:border-violet-400/50 transition-colors"
+              />
+              {outlineFilter && (
+                <button
+                  type="button"
+                  onClick={() => setOutlineFilter('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 cursor-pointer"
+                  aria-label="Clear topic filter"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="max-h-[250px] overflow-y-auto pr-1">
+              {renderOutlineList()}
+            </div>
           </div>
 
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={outlineFilter}
-              onChange={(e) => setOutlineFilter(e.target.value)}
-              placeholder="Jump to topic…"
-              className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-[#060911] border border-slate-800 text-xs text-slate-200 placeholder:text-slate-500 outline-none focus:border-cyan-500/50"
-            />
-            {outlineFilter && (
-              <button
-                type="button"
-                onClick={() => setOutlineFilter('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200 cursor-pointer"
-                aria-label="Clear topic filter"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
+          {/* Card 2: INTERACTIVE DOM SANDBOX (Web) OR LIVE SNIPPET LAUNCHER (C/C++/Java/Python/SQL) */}
+          {isWebTrack ? (
+            <section
+              aria-label="Interactive DOM Sandbox"
+              className="rounded-2xl bg-[#0c0b16]/95 border border-white/[0.08] p-4 space-y-3.5 shadow-[0_14px_40px_rgba(0,0,0,0.4)]"
+            >
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.07]">
+                <div className="flex items-center gap-2 text-[11px] font-mono font-semibold tracking-wider text-violet-300 uppercase">
+                  <Sparkles className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                  <span>Interactive DOM Sandbox</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const resetSnippet = getDefaultSandboxSnippet(
+                      languageId,
+                      activeSingleTopic,
+                      meta
+                    );
+                    setSandboxCode(resetSnippet);
+                    setRenderedSandboxCode(resetSnippet);
+                    setSandboxStatus('Synced with topic');
+                  }}
+                  className="text-[11px] font-mono text-slate-400 hover:text-violet-300 inline-flex items-center gap-1 transition-colors cursor-pointer"
+                  title="Reset snippet to active topic example"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Reset</span>
+                </button>
+              </div>
 
-          <div className="max-h-[calc(100vh-16rem)] overflow-y-auto pr-1">
-            {renderOutlineList()}
-          </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <span>{meta.defaultFilename}</span>
+                  <span className="text-violet-300/80">{meta.shortName}</span>
+                </div>
+
+                <label htmlFor="curriculum-dom-sandbox-editor" className="sr-only">
+                  Interactive DOM Sandbox Code Editor
+                </label>
+                <textarea
+                  id="curriculum-dom-sandbox-editor"
+                  rows={7}
+                  spellCheck={false}
+                  value={sandboxCode}
+                  onChange={(e) => setSandboxCode(e.target.value)}
+                  className="w-full rounded-xl bg-[#06050d] border border-white/[0.09] focus:border-violet-400/55 p-3 font-mono text-xs text-slate-100 leading-relaxed outline-none resize-y"
+                />
+
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={handleRunSandbox}
+                    className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 hover:from-violet-500 hover:to-purple-400 text-white text-xs font-mono font-semibold tracking-wider uppercase inline-flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(139,92,246,0.35)] transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>Run Sandbox</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleLaunchActiveInTerminal(sandboxCode)}
+                    className="py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-slate-300 hover:text-white text-xs font-mono inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    title="Open snippet in full Coding Terminal"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>IDE</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center justify-between text-[10px] font-mono tracking-wider uppercase text-slate-400">
+                  <span>DOM Live Render Target</span>
+                  <span className="text-emerald-400 normal-case tracking-normal">
+                    {sandboxStatus}
+                  </span>
+                </div>
+                <iframe
+                  title="Interactive DOM Live Render Target"
+                  srcDoc={sandboxSrcDoc}
+                  sandbox="allow-scripts"
+                  className="w-full h-[215px] rounded-xl border border-white/[0.09] bg-[#07060f]"
+                />
+              </div>
+            </section>
+          ) : (
+            <section
+              aria-label="Live Terminal Snippet Launcher"
+              className="rounded-2xl bg-[#0c0b16]/95 border border-white/[0.08] p-4 space-y-3.5 shadow-[0_14px_40px_rgba(0,0,0,0.4)]"
+            >
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.07]">
+                <div className="flex items-center gap-2 text-[11px] font-mono font-semibold tracking-wider text-violet-300 uppercase">
+                  <TerminalIcon className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                  <span>Live Snippet Launcher</span>
+                </div>
+                <span className="text-[10px] font-mono text-slate-400 truncate max-w-[130px]">
+                  {meta.compilerTag}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <span className="truncate">
+                    {activeSingleTopic
+                      ? `Topic ${String(activeSingleTopic.topic_number).padStart(2, '0')} · ${meta.defaultFilename}`
+                      : meta.defaultFilename}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCopySandboxSnippet}
+                    className="text-slate-400 hover:text-violet-300 inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                  >
+                    {sandboxCopied ? (
+                      <>
+                        <Check className="w-3 h-3 text-emerald-400" />
+                        <span className="text-emerald-300">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3 h-3" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <label htmlFor="curriculum-snippet-launcher-editor" className="sr-only">
+                  Live Snippet Editor for Coding Terminal
+                </label>
+                <textarea
+                  id="curriculum-snippet-launcher-editor"
+                  rows={9}
+                  spellCheck={false}
+                  value={sandboxCode}
+                  onChange={(e) => setSandboxCode(e.target.value)}
+                  className="w-full rounded-xl bg-[#06050d] border border-white/[0.09] focus:border-violet-400/55 p-3 font-mono text-xs text-slate-100 leading-relaxed outline-none resize-y"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => handleLaunchActiveInTerminal(sandboxCode)}
+                  className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 hover:from-violet-500 hover:to-purple-400 text-white text-xs font-mono font-semibold tracking-wider uppercase inline-flex items-center justify-center gap-2 shadow-[0_0_22px_rgba(139,92,246,0.36)] transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Launch in Coding Terminal</span>
+                </button>
+
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  Loads this {meta.shortName} snippet straight into EDOC&apos;s
+                  full Monaco IDE with {meta.compilerTag} execution.
+                </p>
+              </div>
+            </section>
+          )}
         </aside>
       </div>
     </div>
