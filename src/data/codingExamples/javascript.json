@@ -1,12 +1,670 @@
 {
-  "repository": "JAVASCRIPT ES2023 CURRICULUM REPOSITORY",
-  "title": "JavaScript: Unit-Wise Code Examples",
-  "description": "",
-  "standard": "ES2023",
+  "repository": "ECMASCRIPT (ES6–ES2024) CURRICULUM REPOSITORY",
+  "title": "JavaScript Programming: Unit-Wise Code Examples",
+  "description": "Complete, runnable Easy, Medium, and Hard programs mapped across Units I–V for interactive learning.",
+  "standard": "ECMAScript (ES6–ES2024)",
   "summary": {
-    "total_units": 0,
-    "total_subtopics": 0,
-    "total_examples": 0
+    "total_units": 5,
+    "total_subtopics": 19,
+    "total_examples": 57
   },
-  "units": []
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "Core JavaScript Fundamentals and Control Flow",
+      "subtopics": [
+        {
+          "subtopic_id": "1.1",
+          "title": "Variables (let, const) and Template Literals",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Block-Scoped Declarations and Template Interpolation",
+              "problem_statement": "Declare immutable constants with const and mutable bindings with let, formatting a summary via template literals.",
+              "code": "const courseName = \"Modern JavaScript\";\nlet completedModules = 3;\ncompletedModules += 1;\nconsole.log(`Course: ${courseName} | Completed: ${completedModules} modules`);",
+              "expected_output": "Course: Modern JavaScript | Completed: 4 modules",
+              "key_takeaway": "Default to const for bindings that are never reassigned and use let only when state must change, avoiding legacy function-scoped var."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Block Scope Isolation vs. var Hoisting",
+              "problem_statement": "Demonstrate that let inside an if block does not leak into outer scope while",
+              "code": "const object properties remain mutable.\nconst config = { env: \"dev\", retries: 2 };\nconfig.retries = 3; // Mutating property is valid; reassigning 'config' is not\nlet status = \"outer\";\nif (true) {\n    let status = \"inner\";\n    console.log(\"Inside block :\", status);\n}\nconsole.log(\"Outside block:\", status, \"| Retries:\", config.retries);",
+              "expected_output": "Inside block : inner\nOutside block: outer | Retries: 3",
+              "key_takeaway": "const prevents variable rebinding rather than deep object immutability, and let creates an independent binding per lexical block."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Multi-Line Invoice Formatting with Tagged-Style Expressions",
+              "problem_statement": "Compute tax and grand total inline inside a multi-line backtick template literal without concatenating strings.",
+              "code": "const item = \"Mechanical Keyboard\";\nconst qty = 2;\nconst unitPrice = 89.5;\nconst taxRate = 0.08;\nconst receipt = `=== ORDER SUMMARY ===\nItem     : ${item} (x${qty})\nSubtotal : $${(qty * unitPrice).toFixed(2)}\nTotal    : $${(qty * unitPrice * (1 + taxRate)).toFixed(2)}`;\nconsole.log(receipt);",
+              "expected_output": "=== ORDER SUMMARY ===\nItem     : Mechanical Keyboard (x2)\nSubtotal : $179.00\nTotal    : $193.32",
+              "key_takeaway": "Template literals preserve embedded newlines natively and evaluate arbitrary JavaScript expressions inside ${...} placeholders."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.2",
+          "title": "Primitive Data Types and Type Coercion",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Inspecting All 7 JavaScript Primitive Types",
+              "problem_statement": "Declare values for all seven ECMAScript primitives and print their typeof classifications.",
+              "code": "const num = 42;\nconst str = \"ES2024\";\nconst flag = true;\nlet undef;\nconst empty = null;\nconst sym = Symbol(\"id\");\nconst big = 9007199254740993n;\nconsole.log(typeof num, typeof str, typeof flag, typeof undef);\nconsole.log(typeof empty, typeof sym, typeof big);",
+              "expected_output": "number string boolean undefined\nobject symbol bigint",
+              "key_takeaway": "typeof null === \"object\" is a historic JavaScript quirk, while BigInt (n suffix) represents integers safely beyond Number.MAX_SAFE_INTEGER."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Explicit Conversion vs. Implicit Coercion Pitfalls",
+              "problem_statement": "Contrast string concatenation coercion (\"15\" + 5) against explicit numeric conversion with Number() and Number.isNaN().",
+              "code": "const rawInput = \"15\";\nconsole.log(\"Implicit + :\", rawInput + 5);\nconsole.log(\"Explicit + :\", Number(rawInput) + 5);\nconst badParse = Number(\"abc\");\nconsole.log(\"Is NaN?    :\", Number.isNaN(badParse));",
+              "expected_output": "Implicit + : 155\nExplicit + : 20\nIs NaN?    : true",
+              "key_takeaway": "Always use Number.isNaN(x) instead of global isNaN(x) because global isNaN(\"abc\") coerces strings before testing."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Currency Denomination Breakdown with Math.trunc",
+              "problem_statement": "Decompose 193 cents into quarters, dimes, nickels, and pennies using Math.trunc() since JavaScript numbers are IEEE-754 floats.",
+              "code": "let rem = 193;\nconst quarters = Math.trunc(rem / 25);\nrem %= 25;\nconst dimes = Math.trunc(rem / 10);\nrem %= 10;\nconst nickels = Math.trunc(rem / 5);\nconst pennies = rem % 5;\nconsole.log(`193c => ${quarters}Q, ${dimes}D, ${nickels}N, ${pennies}P`);",
+              "expected_output": "193c => 7Q, 1D, 1N, 3P",
+              "key_takeaway": "Because JavaScript has no separate integer division operator, Math.trunc(a / b) discards fractional digits cleanly."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.3",
+          "title": "Strict Equality (===), Nullish Coalescing (??), and Optional Chaining (?.)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Loose (==) vs. Strict (===) Equality",
+              "problem_statement": "Demonstrate why strict equality (===) prevents subtle type-coercion bugs caused by loose equality (==).",
+              "code": "console.log(\"0 == false :\", 0 == false);\nconsole.log(\"0 === false:\", 0 === false);\nconsole.log(\"'5' === 5  :\", \"5\" === 5);",
+              "expected_output": "0 == false : true\n0 === false: false\n'5' === 5  : false",
+              "key_takeaway": "Strict equality (===) checks both type and value without implicit coercion, eliminating unpredictable truthiness conversions."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Nullish Coalescing (??) vs. Logical OR (||)",
+              "problem_statement": "Preserve valid falsy settings like 0 and \"\" using ??, falling back only when a value is null or undefined.",
+              "code": "const volumeSetting = 0;\nconst customTitle = null;\nconsole.log(\"With || :\", volumeSetting || 50); // Overwrites valid 0!\nconsole.log(\"With ?? :\", volumeSetting ?? 50); // Preserves 0\nconsole.log(\"Title ??:\", customTitle ?? \"Untitled\");",
+              "expected_output": "With || : 50\nWith ?? : 0\nTitle ??: Untitled",
+              "key_takeaway": "Nullish coalescing (??) triggers its fallback strictly on null or undefined, making it safe for numeric 0 and empty strings."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Safe Deep Property Access with Optional Chaining (?.)",
+              "problem_statement": "Safely read nested user profile properties that may be null or undefined without throwing a TypeError.",
+              "code": "const userA = { profile: { social: { github: \"@ananya\" } } };\nconst userB = { profile: null };\nconst handleA = userA?.profile?.social?.github ?? \"Not linked\";\nconst handleB = userB?.profile?.social?.github ?? \"Not linked\";\nconsole.log(\"User A:\", handleA);\nconsole.log(\"User B:\", handleB);",
+              "expected_output": "User A: @ananya\nUser B: Not linked",
+              "key_takeaway": "Optional chaining (?.) short-circuits to undefined as soon as any intermediate reference is nullish, pairing naturally with ??."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.4",
+          "title": "Control Statements (if-else, switch, for, while, for...of, for...in)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Iterating Values with for...of vs. Keys with for...in",
+              "problem_statement": "Traverse array elements using for...of and enumerable object property keys using for...in.",
+              "code": "const langs = [\"JS\", \"TS\", \"Rust\"];\nfor (const item of langs) {\n    console.log(\"Item:\", item);\n}\nconst meta = { version: 2024, strict: true };\nfor (const key in meta) {\n    console.log(`${key} => ${meta[key]}`);\n}",
+              "expected_output": "Item: JS\nItem: TS\nItem: Rust\nversion => 2024\nstrict => true",
+              "key_takeaway": "Use for...of to iterate values of iterables (Arrays, Strings, Sets, Maps) and for...in to iterate enumerable object keys."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "FizzBuzz with switch(true) Pattern",
+              "problem_statement": "Classify integers 1 through 15 into Fizz, Buzz, FizzBuzz, or the number itself using a clean switch (true) construct.",
+              "code": "let out = [];\nfor (let i = 1; i <= 15; i++) {\n    switch (true) {\n        case i % 15 === 0: out.push(\"FizzBuzz\"); break;\n        case i % 3 === 0:  out.push(\"Fizz\"); break;\n        case i % 5 === 0:  out.push(\"Buzz\"); break;\n        default:           out.push(i);\n    }\n}\nconsole.log(out.join(\", \"));",
+              "expected_output": "1, 2, Fizz, 4, Buzz, Fizz, 7, 8, Fizz, Buzz, 11, Fizz, 13, 14, FizzBuzz",
+              "key_takeaway": "Evaluating switch (true) matches the first case whose boolean expression evaluates strictly to true."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Prime Sieve Counter with Nested Loops and continue",
+              "problem_statement": "Print all prime numbers below 30 using a labeled continue to skip composite candidates immediately upon finding a divisor.",
+              "code": "const primes = [];\nouter: for (let n = 2; n < 30; n++) {\n    for (let d = 2; d * d <= n; d++) {\n        if (n % d === 0) continue outer;\n    }\n    primes.push(n);\n}\nconsole.log(\"Primes < 30:\", primes.join(\" \"));",
+              "expected_output": "Primes < 30: 2 3 5 7 11 13 17 19 23 29",
+              "key_takeaway": "Labeled continue outer advances the outer candidate loop directly whenever an inner divisor check proves compositeness."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Functions, Scope, Data Structures, and ES6+ Features",
+      "subtopics": [
+        {
+          "subtopic_id": "2.1",
+          "title": "Functions, Arrow Syntax, Rest/Spread, and Closures",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Arrow Functions and Default Parameters",
+              "problem_statement": "Write concise arrow functions with implicit returns and default parameter values to calculate discounted prices.",
+              "code": "const applyDiscount = (price, pct = 10) => Number((price * (1 - pct /\n100)).toFixed(2));\nconsole.log(\"Default 10% off:\", applyDiscount(80));\nconsole.log(\"Custom 25% off :\", applyDiscount(80, 25));",
+              "expected_output": "Default 10% off: 72\nCustom 25% off : 60",
+              "key_takeaway": "Single-expression arrow functions omit curly braces and return, implicitly returning the evaluated expression."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Rest Parameters (...args) and Array Spread",
+              "problem_statement": "Accept variable-length numeric scores via rest parameters and merge them with a baseline array using spread syntax.",
+              "code": "const mergeAndMax = (baseline, ...extraScores) => {\n    const combined = [...baseline, ...extraScores];\n    return Math.max(...combined);\n};\nconsole.log(\"Highest Score:\", mergeAndMax([72, 85], 91, 68, 96));",
+              "expected_output": "Highest Score: 96",
+              "key_takeaway": "Rest parameters pack trailing arguments into a real Array, whereas spread expands an iterable into individual elements."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Encapsulated State via Lexical Closures",
+              "problem_statement": "Create a createBankAccount factory returning methods that close over a private balance variable inaccessible from outside.",
+              "code": "const createBankAccount = (initialBalance) => {\n    let balance = initialBalance; // Private lexical state\n    return {\n        deposit: (amt) => { if (amt > 0) balance += amt; },\n        withdraw: (amt) => (amt > 0 && amt <= balance ? (balance -= amt, true) :\nfalse),\n        getBalance: () => balance\n    };\n};\nconst acc = createBankAccount(500);\nacc.deposit(200);\nacc.withdraw(150);\nconsole.log(\"Balance:\", acc.getBalance(), \"| Direct access:\", acc.balance);",
+              "expected_output": "Balance: 550 | Direct access: undefined",
+              "key_takeaway": "Closures allow inner functions to retain live lexical access to outer scope variables even after the outer factory function returns."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.2",
+          "title": "Array Transformation Methods (map, filter, reduce, find, sort)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Chaining filter and map",
+              "problem_statement": "Filter an array of numbers to keep even values and map each remaining number to its square.",
+              "code": "const nums = [1, 2, 3, 4, 5, 6];\nconst evenSquares = nums\n    .filter(n => n % 2 === 0)\n    .map(n => n * n);\nconsole.log(\"Even Squares:\", evenSquares);",
+              "expected_output": "Even Squares: [ 4, 16, 36 ]",
+              "key_takeaway": "Both filter and map are non-mutating higher-order methods that return fresh arrays."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Non-Mutating Sort with toSorted() and Numeric Comparator",
+              "problem_statement": "Sort an array of product objects by price ascending without mutating the original array using a numeric comparator.",
+              "code": "const products = [\n    { name: \"Monitor\", price: 240 },\n    { name: \"Mouse\", price: 25 },\n    { name: \"Keyboard\", price: 85 }\n];\nconst sorted = [...products].sort((a, b) => a.price - b.price);\nconsole.log(\"Cheapest:\", sorted[0].name, \"| Original first:\", products[0].name);",
+              "expected_output": "Cheapest: Mouse | Original first: Monitor",
+              "key_takeaway": "Default Array.prototype.sort() sorts lexicographically as strings, so always provide (a, b) => a - b for numbers and clone first to avoid in-place mutation."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Grouping Records by Category with reduce()",
+              "problem_statement": "Aggregate an array of expense transactions into a category-to-total summary object using Array.prototype.reduce().",
+              "code": "const expenses = [\n    { cat: \"Food\", amt: 18 },\n    { cat: \"Tech\", amt: 120 },\n    { cat: \"Food\", amt: 27 }\n];\nconst totalsByCat = expenses.reduce((acc, item) => {\n    acc[item.cat] = (acc[item.cat] ?? 0) + item.amt;\n    return acc;\n}, {});\nconsole.log(\"Category Totals:\", totalsByCat);",
+              "expected_output": "Category Totals: { Food: 45, Tech: 120 }",
+              "key_takeaway": "Supplying an initial accumulator ({}) to reduce folds an array of records into any target data structure in a single pass."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.3",
+          "title": "Objects, Destructuring, Map, and Set",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Object & Array Destructuring with Renaming and Defaults",
+              "problem_statement": "Extract nested properties from a user object with variable renaming and default values in a single destructuring assignment.",
+              "code": "const user = { id: 7, username: \"kiran\", role: \"Editor\" };\nconst { username: handle, role, active = true } = user;\nconsole.log(`@${handle} | Role: ${role} | Active: ${active}`);",
+              "expected_output": "@kiran | Role: Editor | Active: true",
+              "key_takeaway": "Destructuring syntax { prop: alias = defaultVal } unpacks properties, renames bindings, and applies fallbacks simultaneously."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Deduplicating Arrays with Set",
+              "problem_statement": "Remove duplicate tags from an array using new Set(...) and convert back into an array via spread syntax.",
+              "code": "const rawTags = [\"js\", \"web\", \"js\", \"node\", \"web\"];\nconst uniqueTags = [...new Set(rawTags)];\nconsole.log(\"Unique count:\", uniqueTags.length, \"| Tags:\", uniqueTags);",
+              "expected_output": "Unique count: 3 | Tags: [ 'js', 'web', 'node' ]",
+              "key_takeaway": "Set preserves insertion order while enforcing O(1) average-time uniqueness checks using SameValueZero equality."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Word Frequency Counter with ES6 Map",
+              "problem_statement": "Count word frequencies in a sentence using Map (which safely handles keys like \"constructor\" or \"toString\" without prototype collisions).",
+              "code": "const words = [\"constructor\", \"map\", \"constructor\", \"set\"];\nconst freq = new Map();\nfor (const w of words) {\n    freq.set(w, (freq.get(w) ?? 0) + 1);\n}\nfor (const [word, count] of freq.entries()) {\n    console.log(`${word}: ${count}`);\n}",
+              "expected_output": "constructor: 2\nmap: 1\nset: 1",
+              "key_takeaway": "Unlike plain objects, Map accepts keys of any type, tracks .size directly, and has zero inherited prototype key collisions."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.4",
+          "title": "Shallow vs. Deep Copying (structuredClone) and Regular Expressions",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Shallow Spread Copy vs. Deep Copy with structuredClone()",
+              "problem_statement": "Show how structuredClone() creates a true deep copy of nested objects and arrays without sharing inner references.",
+              "code": "const original = { name: \"Sprint 1\", tasks: [\"API\", \"UI\"] };\nconst deepCopy = structuredClone(original);\ndeepCopy.tasks.push(\"Tests\");\nconsole.log(\"Original tasks:\", original.tasks);\nconsole.log(\"Cloned tasks  :\", deepCopy.tasks);",
+              "expected_output": "Original tasks: [ 'API', 'UI' ]\nCloned tasks  : [ 'API', 'UI', 'Tests' ]",
+              "key_takeaway": "Native structuredClone() recursively clones nested objects, arrays, Dates, Maps, and Sets without the data-loss caveats of JSON.stringify."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Validating Input Patterns with RegExp.test()",
+              "problem_statement": "Validate strong password rules (minimum 8 characters, at least one uppercase letter and one digit) using regular expressions.",
+              "code": "const isStrongPassword = (pwd) =>\n    pwd.length >= 8 && /[A-Z]/.test(pwd) && /\\d/.test(pwd);\nconsole.log(\"weakpass :\", isStrongPassword(\"weakpass\"));\nconsole.log(\"Secur3Pass:\", isStrongPassword(\"Secur3Pass\"));",
+              "expected_output": "weakpass : false\nSecur3Pass: true",
+              "key_takeaway": "Combining multiple focused RegExp.test() assertions is easier to read and debug than a single monolithic lookahead regex."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Named Capture Groups with matchAll()",
+              "problem_statement": "Extract structured key-value pairs from a query string using a global regex with named capture groups (?<name>...) and matchAll().",
+              "code": "const query = \"page=2&sort=asc&limit=25\";\nconst pattern = /(?<key>\\w+)=(?<val>\\w+)/g;\nconst params = {};\nfor (const match of query.matchAll(pattern)) {\n    params[match.groups.key] = match.groups.val;\n}\nconsole.log(\"Parsed Params:\", params);",
+              "expected_output": "Parsed Params: { page: '2', sort: 'asc', limit: '25' }",
+              "key_takeaway": "Named capture groups expose matched substrings via match.groups, eliminating brittle positional index offsets."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "DOM Manipulation, Events, and Browser APIs",
+      "subtopics": [
+        {
+          "subtopic_id": "3.1",
+          "title": "DOM Selection, Content Updates, and classList",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Selecting Elements and Updating textContent",
+              "problem_statement": "Select a status heading by ID using document.querySelector and safely update its plain text and CSS class.",
+              "code": "// Assumes: <h2 id=\"status\" class=\"pending\">Loading...</h2>\nconst heading = document.querySelector(\"#status\");\nheading.textContent = \"Connected\";\nheading.classList.replace(\"pending\", \"active\");\nconsole.log(heading.textContent, heading.className);",
+              "expected_output": "Connected active",
+              "key_takeaway": "Prefer textContent over innerHTML for plain text updates because it avoids HTML parsing overhead and prevents XSS injection."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Reading Data Attributes (dataset) and Toggling Classes",
+              "problem_statement": "Read custom data-* attributes via element.dataset and toggle a theme class across all matching cards.",
+              "code": "// Assumes: <div class=\"card\" data-plan=\"pro\" data-price=\"29\"></div>\nconst cards = document.querySelectorAll(\".card\");\ncards.forEach(card => {\n    card.classList.toggle(\"highlighted\", card.dataset.plan === \"pro\");\n    console.log(`Plan: ${card.dataset.plan}, Price: $${card.dataset.price}`);\n});",
+              "expected_output": "Plan: pro, Price: $29",
+              "key_takeaway": "The two-argument form classList.toggle(name, force) deterministically adds or removes a class based on a boolean condition."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Batch DOM Rendering with DocumentFragment",
+              "problem_statement": "Build 50 list items off-DOM inside a DocumentFragment and append them in a single reflow operation.",
+              "code": "// Assumes: <ul id=\"items\"></ul>\nconst list = document.getElementById(\"items\");\nconst fragment = document.createDocumentFragment();\nfor (let i = 1; i <= 3; i++) {\n    const li = document.createElement(\"li\");\n    li.textContent = `Module ${i}`;\n    fragment.appendChild(li);\n}\nlist.appendChild(fragment);\nconsole.log(\"Rendered children:\", list.children.length);",
+              "expected_output": "Rendered children: 3",
+              "key_takeaway": "Staging new elements inside a DocumentFragment triggers only one DOM tree mutation and layout recalculation upon insertion."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.2",
+          "title": "Events, Propagation, and Event Delegation",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Registering a Click Event Listener",
+              "problem_statement": "Attach a click listener to a button using addEventListener and increment an interactive counter.",
+              "code": "// Assumes: <button id=\"likeBtn\">Likes: 0</button>\nconst btn = document.querySelector(\"#likeBtn\");\nlet likes = 0;\nbtn.addEventListener(\"click\", () => {\n    likes++;\n    btn.textContent = `Likes: ${likes}`;\n    console.log(btn.textContent);\n});",
+              "expected_output": "// Upon button click:\nLikes: 1",
+              "key_takeaway": "addEventListener supports attaching multiple independent handlers to the same element without overwriting existing listeners."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Preventing Default Form Submission",
+              "problem_statement": "Intercept a form's submit event with event.preventDefault(), extract field values via FormData, and log them.",
+              "code": "// Assumes: <form id=\"signup\"><input name=\"email\" value=\"dev@js.io\"></form>\nconst form = document.querySelector(\"#signup\");\nform.addEventListener(\"submit\", (event) => {\n    event.preventDefault(); // Stops full-page reload\n    const data = new FormData(form);\n    console.log(\"Submitted email:\", data.get(\"email\"));\n});",
+              "expected_output": "// Upon form submit:\nSubmitted email: dev@js.io",
+              "key_takeaway": "Calling event.preventDefault() cancels native browser navigation while allowing standard FormData extraction."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Event Delegation on Dynamic Lists",
+              "problem_statement": "Attach a single click listener on a parent <ul> container to handle delete actions",
+              "code": "for any current or future child buttons using event.target.closest().\n// Assumes: <ul id=\"todoList\"><li>Task 1 <button data-action=\"delete\">X</button>\n</li></ul>\nconst todoList = document.querySelector(\"#todoList\");\ntodoList.addEventListener(\"click\", (e) => {\n    const deleteBtn = e.target.closest(\"[data-action='delete']\");\n    if (!deleteBtn || !todoList.contains(deleteBtn)) return;\n    const row = deleteBtn.closest(\"li\");\n    row.remove();\n    console.log(\"Deleted task item via delegation.\");\n});",
+              "expected_output": "// Upon clicking delete button:\nDeleted task item via delegation.",
+              "key_takeaway": "Event delegation leverages event bubbling to manage dynamic child elements with a single constant-memory listener on the parent."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.3",
+          "title": "Client Storage (localStorage) and JSON Serialization",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Serializing Objects with JSON.stringify and JSON.parse",
+              "problem_statement": "Convert a JavaScript settings object to a formatted JSON string and parse it back into a live object.",
+              "code": "const prefs = { theme: \"dark\", fontSize: 16 };\nconst jsonStr = JSON.stringify(prefs);\nconst parsed = JSON.parse(jsonStr);\nconsole.log(\"JSON  :\", jsonStr);\nconsole.log(\"Parsed:\", parsed.theme, parsed.fontSize);",
+              "expected_output": "JSON  : {\"theme\":\"dark\",\"fontSize\":16}\nParsed: dark 16",
+              "key_takeaway": "Web Storage APIs (localStorage and sessionStorage) store only strings, requiring JSON.stringify and JSON.parse for structured data."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Safe localStorage Helper with Fallback",
+              "problem_statement": "Read and write a JSON-encoded user state in localStorage wrapped in try/catch to handle quota or privacy-mode errors.",
+              "code": "const saveState = (key, value) => {\n    try {\n        localStorage.setItem(key, JSON.stringify(value));\n    } catch (err) {\n        console.error(\"Storage unavailable:\", err.message);\n    }\n};\nconst loadState = (key, fallback) => {\n    try {\n        const raw = localStorage.getItem(key);\n        return raw ? JSON.parse(raw) : fallback;\n    } catch {\n        return fallback;\n    }\n};\nsaveState(\"progress\", { unit: 3, score: 95 });\nconsole.log(\"Loaded:\", loadState(\"progress\", {}));",
+              "expected_output": "Loaded: { unit: 3, score: 95 }",
+              "key_takeaway": "Always wrap localStorage operations in try/catch because restricted browser contexts or exceeded storage quotas throw exceptions."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Custom JSON Replacer to Filter Sensitive Fields",
+              "problem_statement": "Use the second replacer parameter of JSON.stringify to automatically omit keys named \"password\" or \"token\" during serialization.",
+              "code": "const account = {\n    user: \"meera\",\n    password: \"s3cr3t!\",\n    token: \"abc-123\",\n    role: \"admin\"\n};\nconst safeJson = JSON.stringify(account, (key, val) =>\n    (key === \"password\" || key === \"token\") ? undefined : val\n);\nconsole.log(\"Sanitized JSON:\", safeJson);",
+              "expected_output": "Sanitized JSON: {\"user\":\"meera\",\"role\":\"admin\"}",
+              "key_takeaway": "Returning undefined from a JSON.stringify replacer function strips matching object properties cleanly from the output string."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Asynchronous JavaScript, APIs, and Object-Oriented Programming",
+      "subtopics": [
+        {
+          "subtopic_id": "4.1",
+          "title": "Event Loop, Timers, and Promise Combinators",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Microtask Queue vs. Macrotask Queue Execution Order",
+              "problem_statement": "Demonstrate that Promise microtasks execute immediately after synchronous code and before setTimeout(..., 0) macrotasks.",
+              "code": "console.log(\"1. Sync start\");\nsetTimeout(() => console.log(\"4. Macrotask (setTimeout)\"), 0);\nPromise.resolve().then(() => console.log(\"3. Microtask (Promise.then)\"));\nconsole.log(\"2. Sync end\");",
+              "expected_output": "1. Sync start\n2. Sync end\n3. Microtask (Promise.then)\n4. Macrotask (setTimeout)",
+              "key_takeaway": "The JavaScript event loop drains the entire microtask queue after each synchronous turn before dequeuing the next macrotask."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Promisified Delay Helper",
+              "problem_statement": "Wrap setTimeout inside a Promise constructor to build a reusable sleep(ms) utility.",
+              "code": "const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));\nsleep(50).then(() => console.log(\"Resolved after 50ms!\"));",
+              "expected_output": "Resolved after 50ms!",
+              "key_takeaway": "Wrapping callback-based timers in a Promise bridges legacy APIs with modern .then() and async/await workflows."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Concurrent Aggregation with Promise.allSettled",
+              "problem_statement": "Execute three promises concurrently using Promise.allSettled so one rejection does not abort inspecting the remaining fulfilled results.",
+              "code": "const tasks = [\n    Promise.resolve(\"User loaded\"),\n    Promise.reject(new Error(\"Analytics timeout\")),\n    Promise.resolve(\"Settings loaded\")\n];\nPromise.allSettled(tasks).then(results => {\n    const summary = results.map(r => r.status === \"fulfilled\" ? r.value :\nr.reason.message);\n    console.log(\"AllSettled:\", summary);\n});",
+              "expected_output": "AllSettled: [ 'User loaded', 'Analytics timeout', 'Settings loaded' ]",
+              "key_takeaway": "Unlike Promise.all (which fails fast on the first rejection), Promise.allSettled waits for every promise to settle and reports each status."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.2",
+          "title": "async/await, Custom Errors, and fetch() REST APIs",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Sequential Async/Await with try/catch",
+              "problem_statement": "Consume an asynchronous function using async/await and handle rejections cleanly with try/catch.",
+              "code": "const fetchScore = async (userId) => {\n    if (userId <= 0) throw new Error(\"Invalid user ID\");\n    return 98;\n};\n(async () => {\n    try {\n        const score = await fetchScore(101);\n        console.log(\"Fetched Score:\", score);\n    } catch (err) {\n        console.error(err.message);\n    }\n})();",
+              "expected_output": "Fetched Score: 98",
+              "key_takeaway": "Any function marked async automatically wraps its return value in a resolved Promise or its thrown error in a rejected Promise."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Custom Error Subclass for HTTP Failures",
+              "problem_statement": "Define a custom HttpError class extending Error that attaches an HTTP statusCode property for structured error handling.",
+              "code": "class HttpError extends Error {\n    constructor(statusCode, message) {\n        super(message);\n        this.name = \"HttpError\";\n        this.statusCode = statusCode;\n    }\n}\ntry {\n    throw new HttpError(404, \"Resource not found\");\n} catch (err) {\n    if (err instanceof HttpError) {\n        console.log(`[${err.name} ${err.statusCode}]: ${err.message}`);\n    }\n}",
+              "expected_output": "[HttpError 404]: Resource not found",
+              "key_takeaway": "Custom error subclasses preserve stack traces while enabling callers to branch on domain properties via instanceof."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Resilient fetch() Wrapper Checking response.ok",
+              "problem_statement": "Write an async JSON API helper using fetch() that explicitly checks response.ok because fetch() only rejects on network failures, not HTTP 4xx/5xx statuses. async function getJson(url) {",
+              "code": "const response = await fetch(url, {\n        headers: { \"Accept\": \"application/json\" }\n    });\n    if (!response.ok) {\n        throw new Error(`HTTP ${response.status}: ${response.statusText}`);\n    }\n    return response.json();\n}\nconsole.log(\"Helper defined:\", typeof getJson);",
+              "expected_output": "Helper defined: function",
+              "key_takeaway": "Always verify response.ok before calling response.json() so HTTP 404/500 responses are caught as errors rather than parsed as valid payloads."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.3",
+          "title": "Prototypes, this Binding Rules (call, apply, bind)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Explicit this Binding with call() and bind()",
+              "problem_statement": "Borrow a greeting method across objects with call() and create a permanently bound function with bind().",
+              "code": "function introduce(city) {\n    return `${this.name} from ${city}`;\n}\nconst person = { name: \"Rohan\" };\nconsole.log(introduce.call(person, \"Bengaluru\"));\nconst boundIntro = introduce.bind(person, \"Hyderabad\");\nconsole.log(boundIntro());",
+              "expected_output": "Rohan from Bengaluru\nRohan from Hyderabad",
+              "key_takeaway": "call invokes a function immediately with an explicit this context, whereas bind returns a new function with this permanently locked."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Prototype Chain Inheritance with Object.create()",
+              "problem_statement": "Establish prototype delegation between a shared vehicleProto object and a specific instance using Object.create().",
+              "code": "const vehicleProto = {\n    describe() { return `${this.wheels}-wheel ${this.type}`; }\n};\nconst bike = Object.create(vehicleProto);\nbike.type = \"Bicycle\";\nbike.wheels = 2;\nconsole.log(bike.describe(), \"| Has own wheels?:\", Object.hasOwn(bike, \"wheels\"));",
+              "expected_output": "2-wheel Bicycle | Has own wheels?: true",
+              "key_takeaway": "JavaScript objects delegate missing property lookups up their internal [[Prototype]] chain until reaching null."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Fixing Lost this Context in Method Callbacks",
+              "problem_statement": "Preserve instance this when passing a class/object method as a standalone callback using arrow methods or .bind().",
+              "code": "const timer = {\n    seconds: 10,\n    tick() {\n        this.seconds++;\n        return this.seconds;\n    }\n};\nconst detachedTick = timer.tick.bind(timer);\nconsole.log(\"After detached tick:\", detachedTick());",
+              "expected_output": "After detached tick: 11",
+              "key_takeaway": "Extracting a regular method detaches its receiver (this becomes undefined in strict mode) unless bound explicitly via .bind()."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.4",
+          "title": "ES6 Classes, Inheritance, Getters/Setters, and Private Fields (#)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "ES6 Class with Getters, Setters, and Static Helpers",
+              "problem_statement": "Define a Temperature class storing Celsius with a computed fahrenheit getter/setter and a static freezing-point helper.",
+              "code": "class Temperature {\n    constructor(celsius) { this.celsius = celsius; }\n    get fahrenheit() { return (this.celsius * 9) / 5 + 32; }\n    set fahrenheit(f) { this.celsius = ((f - 32) * 5) / 9; }\n    static freezing() { return new Temperature(0); }\n}\nconst temp = Temperature.freezing();\ntemp.fahrenheit = 68;\nconsole.log(`Celsius: ${temp.celsius}C | Fahrenheit: ${temp.fahrenheit}F`);",
+              "expected_output": "Celsius: 20C | Fahrenheit: 68F",
+              "key_takeaway": "ES6 getters and setters expose computed properties using clean property-access syntax while static methods act as class-level factories."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Class Inheritance with extends and super",
+              "problem_statement": "Extend a base Employee class into a Developer subclass, invoking super(...) and overriding roleSummary().",
+              "code": "class Employee {\n    constructor(name) { this.name = name; }\n    roleSummary() { return `${this.name} (Staff)`; }\n}\nclass Developer extends Employee {\n    constructor(name, lang) {\n        super(name);\n        this.lang = lang;\n    }\n    roleSummary() { return `${super.roleSummary()} - ${this.lang} Engineer`; }\n}\nconsole.log(new Developer(\"Diya\", \"TypeScript\").roleSummary());",
+              "expected_output": "Diya (Staff) - TypeScript Engineer",
+              "key_takeaway": "Derived class constructors must invoke super() before accessing this to initialize the parent prototype state."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "True Runtime Privacy with Private Class Fields (#)",
+              "problem_statement": "Encapsulate a secret PIN inside an ES2022 private class field (#pin) that throws a SyntaxError if accessed outside the class body.",
+              "code": "class SafeWallet {\n    #pin;\n    #balance = 0;\n    constructor(pin, initial) {\n        this.#pin = pin;\n        this.#balance = initial;\n    }\n    checkBalance(pinAttempt) {\n        return pinAttempt === this.#pin ? this.#balance : \"Access Denied\";\n    }\n}\nconst wallet = new SafeWallet(4321, 1200);\nconsole.log(\"Valid PIN  :\", wallet.checkBalance(4321));\nconsole.log(\"Invalid PIN:\", wallet.checkBalance(1111));",
+              "expected_output": "Valid PIN  : 1200\nInvalid PIN: Access Denied",
+              "key_takeaway": "Hash-prefixed private fields (#field) are enforced natively by the JavaScript engine rather than by naming convention."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "Modern Modules, Architecture, and Mastery",
+      "subtopics": [
+        {
+          "subtopic_id": "5.1",
+          "title": "Functional Programming Patterns (Currying, Composition, Debounce)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Curried Partial Application",
+              "problem_statement": "Write a curried multiply(a)(b) arrow function and derive a specialized double",
+              "code": "function from it.\nconst multiply = a => b => a * b;\nconst double = multiply(2);\nconsole.log(\"double(7):\", double(7));\nconsole.log(\"multiply(4)(5):\", multiply(4)(5));",
+              "expected_output": "double(7): 14\nmultiply(4)(5): 20",
+              "key_takeaway": "Currying transforms a multi-argument function into a chain of unary functions, enabling reusable specialized helpers via partial application."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Left-to-Right Function Pipeline (pipe)",
+              "problem_statement": "Compose three pure string transformation functions into a single left-to-right pipe utility using reduce.",
+              "code": "const pipe = (...fns) => initialVal => fns.reduce((acc, fn) => fn(acc),\ninitialVal);\nconst trim = s => s.trim();\nconst lower = s => s.toLowerCase();\nconst slugify = s => s.replace(/\\s+/g, \"-\");\nconst makeSlug = pipe(trim, lower, slugify);\nconsole.log(\"Slug:\", makeSlug(\"  JavaScript Functional Mastery  \"));",
+              "expected_output": "Slug: javascript-functional-mastery",
+              "key_takeaway": "Function composition builds complex data pipelines from small, stateless, easily testable pure functions."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Implementing a Trailing-Edge Debounce Utility",
+              "problem_statement": "Implement a generic debounce(fn, delayMs) higher-order function that delays execution until delayMs milliseconds have elapsed since the last call.",
+              "code": "function debounce(fn, delayMs) {\n    let timerId = null;\n    return function (...args) {\n        clearTimeout(timerId);\n        timerId = setTimeout(() => fn.apply(this, args), delayMs);\n    };\n}\nconst search = debounce(q => console.log(\"Executing query:\", q), 50);\nsearch(\"j\");\nsearch(\"js\");\nsearch(\"json\"); // Only this final call fires",
+              "expected_output": "Executing query: json",
+              "key_takeaway": "Debouncing combines closures with clearTimeout to coalesce burst events (like keystrokes or window resizes) into a single trailing call."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.2",
+          "title": "Iterators, Generators (yield), Proxy, and Reflect",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Lazy ID Sequence with a Generator Function (function*)",
+              "problem_statement": "Create an infinite sequential ID generator using function* and yield, pulling three IDs on demand via .next().",
+              "code": "function* idGenerator(start = 100) {\n    let id = start;\n    while (true) {\n        yield id++;\n    }\n}\nconst gen = idGenerator();\nconsole.log(gen.next().value, gen.next().value, gen.next().value);",
+              "expected_output": "100 101 102",
+              "key_takeaway": "Generators suspend execution at each yield expression, allowing infinite sequences to be computed lazily with zero memory bloat."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Custom Iterable Object via [Symbol.iterator]",
+              "problem_statement": "Make a custom Range object directly compatible with for...of and spread syntax by implementing [Symbol.iterator]().",
+              "code": "const range = {\n    from: 1,\n    to: 4,\n    *[Symbol.iterator]() {\n        for (let i = this.from; i <= this.to; i++) yield i;\n    }\n};\nconsole.log(\"Spread range:\", [...range]);",
+              "expected_output": "Spread range: [ 1, 2, 3, 4 ]",
+              "key_takeaway": "Implementing *[Symbol.iterator]() as a generator method turns any custom object into a first-class JavaScript iterable."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Validated Property Traps with Proxy and Reflect",
+              "problem_statement": "Wrap a user record inside a Proxy with a set trap that rejects negative ages",
+              "code": "while forwarding valid writes via Reflect.set.\nconst userProxy = new Proxy({ name: \"Arjun\", age: 25 }, {\n    set(target, prop, value, receiver) {\n        if (prop === \"age\" && (typeof value !== \"number\" || value < 0)) {\n            throw new RangeError(\"Age must be a non-negative number\");\n        }\n        return Reflect.set(target, prop, value, receiver);\n    }\n});\nuserProxy.age = 26;\nconsole.log(\"Updated Age:\", userProxy.age);",
+              "expected_output": "Updated Age: 26",
+              "key_takeaway": "Pairing Proxy traps with matching Reflect methods intercepts object mutations cleanly while preserving default receiver semantics."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.3",
+          "title": "Client-Side Security (XSS Prevention) and ES Modules",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Safe DOM Rendering vs. Untrusted HTML Injection",
+              "problem_statement": "Render untrusted user comments safely using textContent so embedded <script> tags display as inert text instead of executing.",
+              "code": "const untrustedComment = \"<img src=x onerror=alert(1)> Great post!\";\nconst commentNode = document.createElement(\"p\");\ncommentNode.textContent = untrustedComment;\nconsole.log(\"Escaped HTML:\", commentNode.innerHTML);",
+              "expected_output": "Escaped HTML: &lt;img src=x onerror=alert(1)&gt; Great post!",
+              "key_takeaway": "Assigning user-controlled strings to textContent automatically encodes HTML metacharacters, neutralizing Cross-Site Scripting (XSS) payloads."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "URL Protocol Allow-Listing for Dynamic Links",
+              "problem_statement": "Sanitize user-submitted profile URLs using the built-in URL parser to block dangerous javascript: pseudo-protocols.",
+              "code": "function safeHref(rawUrl) {\n    try {\n        const parsed = new URL(rawUrl);\n        return (parsed.protocol === \"https:\" || parsed.protocol === \"http:\")\n            ? parsed.href\n            : \"#\";\n    } catch {\n        return \"#\";\n    }\n}\nconsole.log(\"Valid URL :\", safeHref(\"https://developer.mozilla.org\"));\nconsole.log(\"XSS URL   :\", safeHref(\"javascript:alert(1)\"));",
+              "expected_output": "Valid URL : https://developer.mozilla.org/\nXSS URL   : #",
+              "key_takeaway": "Validating parsed URL schemes against an explicit http:/https: allow-list prevents script execution through dynamic <a href> attributes."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "ES Module Named/Default Exports and Dynamic import()",
+              "problem_statement": "Structure a clean ES module interface with named exports and demonstrate lazy code-splitting via dynamic import().",
+              "code": "// mathUtils.js (ES Module)\nexport const TAX_RATE = 0.18;\nexport function computeGross(net) {\n    return Number((net * (1 + TAX_RATE)).toFixed(2));\n}\n// Consumer usage (static or lazy dynamic import):\n// const { computeGross } = await import(\"./mathUtils.js\");\nconsole.log(\"Gross on 100:\", computeGross(100));",
+              "expected_output": "Gross on 100: 118",
+              "key_takeaway": "ES modules execute in strict mode by default, enable static tree-shaking via named exports, and support on-demand code splitting via import()."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.4",
+          "title": "Unit Testing Concepts and Performance Optimization",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Assertion-Based Unit Testing with Node assert",
+              "problem_statement": "Write self-contained unit test assertions using Node's built-in node:assert/strict module to verify edge cases of a clamping utility.",
+              "code": "import assert from \"node:assert/strict\";\nconst clamp = (val, min, max) => Math.min(Math.max(val, min), max);\nassert.equal(clamp(15, 0, 10), 10);\nassert.equal(clamp(-5, 0, 10), 0);\nassert.equal(clamp(7, 0, 10), 7);\nconsole.log(\"All clamp unit assertions passed!\");",
+              "expected_output": "All clamp unit assertions passed!",
+              "key_takeaway": "Testing lower bounds, upper bounds, and interior values verifies pure utility functions deterministically without external frameworks."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Memoizing Expensive Computations with Map",
+              "problem_statement": "Build a generic memoize(fn) wrapper backed by a Map cache to avoid recomputing repeated function calls.",
+              "code": "function memoize(fn) {\n    const cache = new Map();\n    return (arg) => {\n        if (cache.has(arg)) return cache.get(arg);\n        const result = fn(arg);\n        cache.set(arg, result);\n        return result;\n    };\n}\nlet calls = 0;\nconst slowSquare = memoize(n => { calls++; return n * n; });\nconsole.log(slowSquare(9), slowSquare(9), \"| Actual executions:\", calls);",
+              "expected_output": "81 81 | Actual executions: 1",
+              "key_takeaway": "Memoization trades a small amount of memory in a Map lookup table to turn repeated O(n) computations into O(1) cache hits."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Avoiding Layout Thrashing by Batching Reads and Writes",
+              "problem_statement": "Separate DOM geometry reads (offsetWidth) from style writes inside requestAnimationFrame to eliminate forced synchronous reflows.",
+              "code": "// Assumes: <div class=\"bar\" style=\"width: 120px\"></div>\nconst bars = [...document.querySelectorAll(\".bar\")];\n// 1. Batch all layout READS first\nconst widths = bars.map(el => el.offsetWidth);\n// 2. Batch all layout WRITES together\nrequestAnimationFrame(() => {\n    bars.forEach((el, idx) => {\n        el.style.width = `${widths[idx] + 20}px`;\n    });\n    console.log(\"Batched widths updated without layout thrashing.\");\n});",
+              "expected_output": "Batched widths updated without layout thrashing.",
+              "key_takeaway": "Interleaving DOM reads and writes forces the browser to recalculate layout repeatedly; grouping reads before writes keeps frame rendering smooth."
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

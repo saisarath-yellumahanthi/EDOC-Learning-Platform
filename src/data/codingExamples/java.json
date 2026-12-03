@@ -1,12 +1,703 @@
 {
-  "repository": "JAVA STANDARD CURRICULUM REPOSITORY",
+  "repository": "JAVA 17 / JAVA 21 LTS CURRICULUM REPOSITORY",
   "title": "Java Programming: Unit-Wise Code Examples",
-  "description": "",
-  "standard": "Java 17",
+  "description": "Complete, runnable Easy, Medium, and Hard programs mapped across Units I–V for interactive learning.",
+  "standard": "Java 17 / Java 21 LTS",
   "summary": {
-    "total_units": 0,
-    "total_subtopics": 0,
-    "total_examples": 0
+    "total_units": 5,
+    "total_subtopics": 20,
+    "total_examples": 60
   },
-  "units": []
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "Problem Solving and Introduction to Java",
+      "subtopics": [
+        {
+          "subtopic_id": "1.1",
+          "title": "Java Program Structure, Entry Point, and Unicode",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Standard Java Entry Point and Console Output",
+              "problem_statement": "Define a public class with the standard public static void main(String[] args) entry point and print a welcome banner.",
+              "code": "public class WelcomeJava {\n    public static void main(String[] args) {\n        // System.out.println prints text followed by a newline\n        System.out.println(\"Welcome to Java Programming!\");\n        System.out.println(\"Write Once, Run Anywhere (JVM Bytecode)\");\n    }\n}",
+              "expected_output": "Welcome to Java Programming!\nWrite Once, Run Anywhere (JVM Bytecode)",
+              "key_takeaway": "Every standalone Java application starts execution inside a class containing public static void main(String[] args)."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Unicode Character Set and Escape Sequences",
+              "problem_statement": "Display mathematical and currency symbols using 16-bit Unicode escape sequences (\\uXXXX) alongside formatted tabular alignment.",
+              "code": "public class UnicodeCatalog {\n    public static void main(String[] args) {\n        char rupee = '\\u20B9';\n        char euro  = '\\u20AC';\n        char pi    = '\\u03C0';\n        System.out.println(\"Symbol\\tCode Point\\tDescription\");\n        System.out.println(rupee + \"\\t\\\\u20B9\\t\\tIndian Rupee\");\n        System.out.println(euro  + \"\\t\\\\u20AC\\t\\tEuro Sign\");\n        System.out.println(pi    + \"\\t\\\\u03C0\\t\\tGreek Small Pi\");\n    }\n}",
+              "expected_output": "SymbolCode Point Description\n₹ \\u20B9 Indian Rupee\n€ \\u20AC Euro Sign\nπ \\u03C0 Greek Small Pi",
+              "key_takeaway": "Java's char type is an unsigned 16-bit UTF-16 code unit, natively supporting international symbols via \\uXXXX escapes."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Runtime Environment Inspector via System Properties",
+              "problem_statement": "Query standard JVM system properties to inspect the active Java version, vendor, and OS architecture without using conditionals or loops.",
+              "code": "public class JvmInspector {\n    public static void main(String[] args) {\n        System.out.println(\"=== JVM Runtime Diagnostics ===\");\n        System.out.println(\"Java Version : \" + System.getProperty(\"java.version\"));\n        System.out.println(\"JVM Name     : \" + System.getProperty(\"java.vm.name\"));\n        System.out.println(\"OS Name/Arch : \" + System.getProperty(\"os.name\")\n                                           + \" (\" + System.getProperty(\"os.arch\") +\n\")\");\n    }\n}",
+              "expected_output": "=== JVM Runtime Diagnostics ===\nJava Version : 21.0.2\nJVM Name     : OpenJDK 64-Bit Server VM\nOS Name/Arch : Linux (amd64)",
+              "key_takeaway": "The java.lang package is imported automatically into every Java source file, giving immediate access to System utilities."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.2",
+          "title": "Variables, Constants (final), and Primitive Data Types",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Declaring Primitive Variables and Constants",
+              "problem_statement": "Declare variables of Java's core primitive types (int, double, char, boolean) alongside a final constant.",
+              "code": "public class PrimitiveDemo {\n    public static void main(String[] args) {\n        final double TAX_RATE = 0.08;\n        int quantity = 4;\n        double unitPrice = 25.00;\n        char tier = 'A';\n        boolean inStock = true;\n        double total = quantity * unitPrice * (1.0 + TAX_RATE);\n        System.out.println(\"Tier: \" + tier + \" | In Stock: \" + inStock + \" | Total:\n$\" + total);\n    }\n}",
+              "expected_output": "Tier: A | In Stock: true | Total: $108.0",
+              "key_takeaway": "Marking a variable final locks its value after initialization, preventing accidental reassignment at compile time."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Numeric Literal Underscores and Long/Float Suffixes",
+              "problem_statement": "Use underscore digit separators in large numeric literals and explicit L and f suffixes to compute annual satellite distance.",
+              "code": "public class LiteralSuffixes {\n    public static void main(String[] args) {\n        long lightSpeedMetersPerSec = 299_792_458L;\n        float orbitalHours = 1.5f;\n        long seconds = (long) (orbitalHours * 3_600);\n        long distanceMeters = lightSpeedMetersPerSec * seconds;\n        System.out.println(\"Distance in 1.5 hrs: \" + distanceMeters + \" m\");\n    }\n}",
+              "expected_output": "Distance in 1.5 hrs: 1618879273200 m",
+              "key_takeaway": "Integer literals default to int and decimal literals default to double, requiring L or f suffixes for long and float literals."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Currency Denomination Breakdown Using Integer Arithmetic",
+              "problem_statement": "Decompose a total amount in cents into the fewest quarters, dimes, nickels, and pennies using integer division and modulo.",
+              "code": "public class CoinBreakdown {\n    public static void main(String[] args) {\n        final int QUARTER = 25, DIME = 10, NICKEL = 5;\n        int totalCents = 143;\n        int quarters = totalCents / QUARTER;\n        int rem = totalCents % QUARTER;\n        int dimes = rem / DIME;\n        rem %= DIME;\n        int nickels = rem / NICKEL;\n        int pennies = rem % NICKEL;\n        System.out.println(totalCents + \" cents = \" + quarters + \"Q, \"\n                           + dimes + \"D, \" + nickels + \"N, \" + pennies + \"P\");\n    }\n}",
+              "expected_output": "143 cents = 5Q, 1D, 1N, 3P",
+              "key_takeaway": "Sequential integer division (/) and remainder assignment (%=) solve exact denomination partitioning without floating-point rounding errors."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.3",
+          "title": "Type Conversion and Casting",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Widening Conversion vs. Narrowing Cast",
+              "problem_statement": "Demonstrate implicit widening from int to double and explicit narrowing from double back to int.",
+              "code": "public class TypeCastingDemo {\n    public static void main(String[] args) {\n        int whole = 42;\n        double widened = whole;          // Implicit widening (safe)\n        double precise = 9.87;\n        int truncated = (int) precise;   // Explicit narrowing cast\n        System.out.println(\"Widened: \" + widened + \" | Truncated: \" + truncated);\n    }\n}",
+              "expected_output": "Widened: 42.0 | Truncated: 9",
+              "key_takeaway": "Java automatically widens narrower numeric types to wider types, but requires an explicit cast whenever fractional or range precision could be lost."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Preventing Integer Division Truncation in Percentages",
+              "problem_statement": "Calculate an accurate exam percentage from two integer scores by casting the numerator to double prior to division.",
+              "code": "public class ScorePercentage {\n    public static void main(String[] args) {\n        int correct = 37;\n        int totalQuestions = 40;\n        double percentage = ((double) correct / totalQuestions) * 100.0;\n        System.out.println(\"Score: \" + correct + \"/\" + totalQuestions + \" = \" +\npercentage + \"%\");\n    }\n}",
+              "expected_output": "Score: 37/40 = 92.5%",
+              "key_takeaway": "Casting at least one operand to double promotes the binary division operator to floating- point arithmetic before computing the quotient."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Numeric Promotion Rules on byte and char Types",
+              "problem_statement": "Illustrate Java's binary numeric promotion where byte and char arithmetic automatically promotes operands to int.",
+              "code": "public class NumericPromotion {\n    public static void main(String[] args) {\n        byte b1 = 60, b2 = 70;\n        // b1 + b2 promotes to int (130), requiring cast back to byte\n        byte wrappedByte = (byte) (b1 + b2);\n        char letter = 'A';\n        char shifted = (char) (letter + 3);\n        System.out.println(\"Wrapped byte (60+70): \" + wrappedByte);\n        System.out.println(\"Shifted char ('A'+3): \" + shifted);\n    }\n}",
+              "expected_output": "Wrapped byte (60+70): -126\nShifted char ('A'+3): D",
+              "key_takeaway": "Arithmetic on types smaller than int (byte, short, char) always promotes to int, and narrowing back to signed byte wraps modulo 256."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.4",
+          "title": "Expressions, Precedence, and Statements",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Operator Precedence and String Concatenation Order",
+              "problem_statement": "Show how left-to-right associativity affects expressions mixing String concatenation and integer addition.",
+              "code": "public class ConcatPrecedence {\n    public static void main(String[] args) {\n        System.out.println(\"Sum: \" + 10 + 20);     // Left-to-right string concat\n        System.out.println(\"Sum: \" + (10 + 20));   // Parentheses force addition\nfirst\n        System.out.println(10 + 20 + \" is total\"); // Addition happens before\nstring\n    }\n}",
+              "expected_output": "Sum: 1020\nSum: 30\n30 is total",
+              "key_takeaway": "Once a String operand appears on the left of +, subsequent + operators perform string concatenation unless grouped with parentheses."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Body Mass Index (BMI) Expression",
+              "problem_statement": "Compute a patient's BMI from weight in kilograms and height in meters using grouped arithmetic expressions.",
+              "code": "public class BmiExpression {\n    public static void main(String[] args) {\n        double weightKg = 68.5;\n        double heightM = 1.72;\n        double bmi = weightKg / (heightM * heightM);\n        System.out.println(\"Weight: \" + weightKg + \" kg | Height: \" + heightM + \"\nm\");\n        System.out.println(\"Computed BMI: \" + bmi);\n    }\n}",
+              "expected_output": "Weight: 68.5 kg | Height: 1.72 m\nComputed BMI: 23.15440778800703",
+              "key_takeaway": "Grouping (heightM * heightM) in the denominator prevents left-to-right division from dividing by height twice incorrectly."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Monthly Loan EMI Formula Evaluation",
+              "problem_statement": "Compute a fixed monthly loan installment (EMI) for a principal, annual interest rate, and tenure in months using pure arithmetic expressions.",
+              "code": "public class LoanEmiExpression {\n    public static void main(String[] args) {\n        double principal = 12000.0;\n        double annualRate = 0.06;          // 6% annual\n        double r = annualRate / 12.0;      // Monthly rate (0.005)\n        double factor3 = (1 + r) * (1 + r) * (1 + r);\n        double factor6 = factor3 * factor3; // (1 + r)^6 for 6-month loan\n        double emi = (principal * r * factor6) / (factor6 - 1.0);\n        System.out.println(\"6-Month Loan EMI: $\" + emi);\n    }\n}",
+              "expected_output": "6-Month Loan EMI: $2035.1453641368186",
+              "key_takeaway": "Decomposing complex financial formulas into named intermediate sub-expressions eliminates bracket mismatches and improves clarity."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Operators, Input/Output, and Decision Making",
+      "subtopics": [
+        {
+          "subtopic_id": "2.1",
+          "title": "Console I/O (Scanner, printf) and java.lang.Math",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Reading User Input with Scanner and Formatting with printf",
+              "problem_statement": "Read an item name and price using Scanner and display a currency-formatted line using System.out.printf.",
+              "code": "import java.util.Scanner;\npublic class ScannerPrintfDemo {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        System.out.print(\"Enter item and price: \");\n        String item = sc.next();\n        double price = sc.nextDouble();\n        System.out.printf(\"Item: %-10s | Price: $%.2f%n\", item, price);\n        sc.close();\n    }\n}",
+              "expected_output": "Enter item and price: Notebook 4.75\nItem: Notebook   | Price: $4.75",
+              "key_takeaway": "System.out.printf supports C-style format specifiers like %-10s and %.2f alongside platform-independent newline %n."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Hypotenuse and Trigonometry Using java.lang.Math",
+              "problem_statement": "Compute the hypotenuse of a right triangle using Math.hypot and convert a 45- degree angle to radians to compute its sine.",
+              "code": "public class MathMethodsDemo {\n    public static void main(String[] args) {\n        double sideA = 3.0, sideB = 4.0;\n        double hypotenuse = Math.hypot(sideA, sideB);\n        double sin45 = Math.sin(Math.toRadians(45.0));\n        System.out.printf(\"Hypotenuse: %.2f | sin(45 deg): %.4f%n\", hypotenuse,\nsin45);\n    }\n}",
+              "expected_output": "Hypotenuse: 5.00 | sin(45 deg): 0.7071",
+              "key_takeaway": "Trigonometric methods in java.lang.Math expect angles in radians, so always convert degrees via Math.toRadians()."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Haversine-Style Euclidean Distance & Rounding Modes",
+              "problem_statement": "Calculate the exact 2D distance between two map coordinates and display ceiling, floor, and rounded integer estimates.",
+              "code": "public class CoordinateDistance {\n    public static void main(String[] args) {\n        double x1 = 2.0, y1 = 3.0;\n        double x2 = 7.0, y2 = 9.0;\n        double dist = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));\n        System.out.printf(\"Exact: %.4f | Ceil: %.0f | Floor: %.0f | Round: %d%n\",\n                          dist, Math.ceil(dist), Math.floor(dist),\nMath.round(dist));\n    }\n}",
+              "expected_output": "Exact: 7.8102 | Ceil: 8 | Floor: 7 | Round: 8",
+              "key_takeaway": "Math.round(double) returns a long (formatted with %d), whereas Math.ceil and Math.floor return double values."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.2",
+          "title": "Bitwise, Ternary, and instanceof Operators",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Ternary Conditional Operator and instanceof Check",
+              "problem_statement": "Determine pass/fail status using the ternary operator (?:) and verify runtime type membership with instanceof.",
+              "code": "public class TernaryInstanceof {\n    public static void main(String[] args) {\n        int marks = 72;\n        String outcome = (marks >= 50) ? \"PASS\" : \"FAIL\";\n        boolean isStr = outcome instanceof String;\n        System.out.println(\"Outcome: \" + outcome + \" | Is String: \" + isStr);\n    }\n}",
+              "expected_output": "Outcome: PASS | Is String: true",
+              "key_takeaway": "The ternary operator evaluates to a value and requires both branches to yield compatible types."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Bitwise Shift Multiplication and Even/Odd Bit Masking",
+              "problem_statement": "Multiply and divide a positive integer by powers of two using bit shifts (<<, >>) and test parity using bitwise AND (& 1).",
+              "code": "public class BitwiseOpsDemo {\n    public static void main(String[] args) {\n        int n = 19;\n        int times8 = n << 3;     // 19 * 2^3 = 152\n        int div4   = n >> 2;     // 19 / 2^2 = 4\n        boolean isOdd = (n & 1) == 1;\n        System.out.println(\"19 << 3 = \" + times8 + \" | 19 >> 2 = \" + div4 + \" |\nOdd: \" + isOdd);\n    }\n}",
+              "expected_output": "19 << 3 = 152 | 19 >> 2 = 4 | Odd: true",
+              "key_takeaway": "Testing the least significant bit with (n & 1) checks integer parity regardless of whether n is positive or negative."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "XOR Swap and Single-Unique-Element Finder",
+              "problem_statement": "Use the associative and self-inverting properties of bitwise XOR (^) to find the single unpaired ID among five integer values.",
+              "code": "public class XorUniqueFinder {\n    public static void main(String[] args) {\n        int a = 14, b = 27, c = 14, d = 99, e = 27;\n        // Identical pairs cancel out (x ^ x == 0), leaving the unique value\n        int unique = a ^ b ^ c ^ d ^ e;\n        System.out.println(\"Unpaired ID: \" + unique);\n    }\n}",
+              "expected_output": "Unpaired ID: 99",
+              "key_takeaway": "Because XOR is commutative and x ^ x = 0, XORing paired values isolates the lone unpaired integer in O(1) memory."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.3",
+          "title": "Decision Making (if-else, switch Statements & Expressions)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Nested if-else for Eligibility Verification",
+              "problem_statement": "Check whether a candidate qualifies for a driver's license based on minimum age (18) and vision test status.",
+              "code": "public class LicenseEligibility {\n    public static void main(String[] args) {\n        int age = 20;\n        boolean passedVision = true;\n        if (age >= 18) {\n            if (passedVision) {\n                System.out.println(\"Eligible for Driver's License.\");\n            } else {\n                System.out.println(\"Rejected: Failed vision screening.\");\n            }\n        } else {\n            System.out.println(\"Rejected: Minimum age is 18.\");\n        }\n    }\n}",
+              "expected_output": "Eligible for Driver's License.",
+              "key_takeaway": "Nested if-else blocks provide specific rejection diagnostics for each sequential requirement."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Modern Java switch Expression with Arrow Labels",
+              "problem_statement": "Map a day-of-week integer (1–7) to its work schedule category using a Java 14+ switch expression with -> arrows.",
+              "code": "public class SwitchExpressionDemo {\n    public static void main(String[] args) {\n        int day = 6;\n        String schedule = switch (day) {\n            case 1, 2, 3, 4, 5 -> \"Weekday Shift (09:00 - 17:00)\";\n            case 6, 7          -> \"Weekend Off\";\n            default            -> \"Invalid Day Code\";\n        };\n        System.out.println(\"Day \" + day + \": \" + schedule);\n    }\n}",
+              "expected_output": "Day 6: Weekend Off",
+              "key_takeaway": "Arrow-label switch expressions eliminate accidental fall-through bugs and enforce exhaustiveness at compile time."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Progressive Income Tax Bracket Calculator",
+              "problem_statement": "Compute progressive income tax where the first $10,000 is tax-free, $10,001– $40,000 is taxed at 12%, and income above $40,000 is taxed at 22%.",
+              "code": "public class TaxBracketCalculator {\n    public static void main(String[] args) {\n        double income = 55000.0;\n        double tax = 0.0;\n        if (income > 40000.0) {\n            tax += (income - 40000.0) * 0.22;\n            income = 40000.0;\n        }\n        if (income > 10000.0) {\n            tax += (income - 10000.0) * 0.12;\n        }\n        System.out.printf(\"Total Tax Payable: $%.2f%n\", tax);\n    }\n}",
+              "expected_output": "Total Tax Payable: $6900.00",
+              "key_takeaway": "Stepping down from the highest bracket while clamping remaining taxable income avoids duplicating lower-slab constants."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.4",
+          "title": "Loops and Labeled Control Jumps",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Factorial Calculation with a for Loop",
+              "problem_statement": "Compute 8! iteratively using a for loop and a long accumulator.",
+              "code": "public class IterativeFactorial {\n    public static void main(String[] args) {\n        int n = 8;\n        long fact = 1L;\n        for (int i = 2; i <= n; i++) {\n            fact *= i;\n        }\n        System.out.println(n + \"! = \" + fact);\n    }\n}",
+              "expected_output": "8! = 40320",
+              "key_takeaway": "Starting the loop at i = 2 skips the redundant 1 * 1 multiplication while naturally returning 1 for n = 0 or 1."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Armstrong Number Verification Using while",
+              "problem_statement": "Determine whether a 3-digit integer (153) equals the sum of the cubes of its digits using a while loop.",
+              "code": "public class ArmstrongCheck {\n    public static void main(String[] args) {\n        int num = 153;\n        int temp = num;\n        int sumOfCubes = 0;\n        while (temp > 0) {\n            int digit = temp % 10;\n            sumOfCubes += digit * digit * digit;\n            temp /= 10;\n        }\n        System.out.println(num + \" is Armstrong: \" + (sumOfCubes == num));\n    }\n}",
+              "expected_output": "153 is Armstrong: true",
+              "key_takeaway": "Extracting digits via % 10 and shifting right via /= 10 processes any base-10 integer in O(log10 n) steps."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Labeled break to Exit Nested Search Loops",
+              "problem_statement": "Search a multiplication grid for the first factor pair (r, c) whose product equals 42 with r > 3, exiting both loops via a labeled break.",
+              "code": "public class LabeledBreakSearch {\n    public static void main(String[] args) {\n        int foundR = -1, foundC = -1;\n        outerLoop:\n        for (int r = 4; r <= 10; r++) {\n            for (int c = 1; c <= 10; c++) {\n                if (r * c == 42) {\n                    foundR = r;\n                    foundC = c;\n                    break outerLoop; // Exits both loops cleanly\n                }\n            }\n        }\n        System.out.println(\"First factor pair > 3: (\" + foundR + \", \" + foundC +\n\")\");\n    }\n}",
+              "expected_output": "First factor pair > 3: (6, 7)",
+              "key_takeaway": "Java provides labeled break and continue statements (instead of goto) to exit or advance outer loops safely."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "Arrays, Strings, and Object Fundamentals",
+      "subtopics": [
+        {
+          "subtopic_id": "3.1",
+          "title": "1D, 2D, Jagged Arrays, and java.util.Arrays",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Enhanced for-each Traversal and java.util.Arrays",
+              "problem_statement": "Sort an integer array with Arrays.sort, traverse it using an enhanced for-each loop, and format it via Arrays.toString.",
+              "code": "import java.util.Arrays;\npublic class ArrayUtilityDemo {\n    public static void main(String[] args) {\n        int[] marks = {78, 95, 64, 88, 91};\n        Arrays.sort(marks);\n        int sum = 0;\n        for (int m : marks) {\n            sum += m;\n        }\n        System.out.println(\"Sorted: \" + Arrays.toString(marks));\n        System.out.println(\"Average: \" + (sum / (double) marks.length));\n    }\n}",
+              "expected_output": "Sorted: [64, 78, 88, 91, 95]\nAverage: 83.2",
+              "key_takeaway": "Java arrays carry a built-in .length property, and java.util.Arrays provides standard sorting, searching, and formatting utilities."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Jagged (Ragged) 2D Array Initialization",
+              "problem_statement": "Construct a jagged 2D array where each row has a different column length and print each row's contents.",
+              "code": "import java.util.Arrays;\npublic class JaggedArrayDemo {\n    public static void main(String[] args) {\n        int[][] jagged = new int[3][];\n        jagged[0] = new int[]{10, 20};\n        jagged[1] = new int[]{30, 40, 50, 60};\n        jagged[2] = new int[]{70};\n        for (int i = 0; i < jagged.length; i++) {\n            System.out.println(\"Row \" + i + \" (len=\" + jagged[i].length + \"): \"\n                               + Arrays.toString(jagged[i]));\n        }\n    }\n}",
+              "expected_output": "Row 0 (len=2): [10, 20]\nRow 1 (len=4): [30, 40, 50, 60]\nRow 2 (len=1): [70]",
+              "key_takeaway": "In Java, multidimensional arrays are arrays of array references, allowing individual rows to have independent lengths."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Binary Search and Array Rotation",
+              "problem_statement": "Rotate a sorted array right by k = 2 positions, then re-sort and locate a key using Arrays.binarySearch.",
+              "code": "import java.util.Arrays;\npublic class ArrayRotateSearch {\n    public static void main(String[] args) {\n        int[] nums = {10, 20, 30, 40, 50};\n        int n = nums.length;\n        int k = 2;\n        int[] rotated = new int[n];\n        for (int i = 0; i < n; i++) {\n            rotated[(i + k) % n] = nums[i];\n        }\n        System.out.println(\"Rotated by 2: \" + Arrays.toString(rotated));\n        int idx = Arrays.binarySearch(nums, 40);\n        System.out.println(\"Index of 40 in original: \" + idx);\n    }\n}",
+              "expected_output": "Rotated by 2: [40, 50, 10, 20, 30]\nIndex of 40 in original: 3",
+              "key_takeaway": "Modulo index mapping (i + k) % n shifts array elements circularly in a single O(n) pass."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.2",
+          "title": "String Immutability, String Pool, and String Methods",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "String Pool Reference Equality vs. .equals()",
+              "problem_statement": "Contrast reference identity (==) between interned string literals and heap-allocated new String() objects against content equality (.equals()).",
+              "code": "public class StringPoolDemo {\n    public static void main(String[] args) {\n        String s1 = \"Java\";\n        String s2 = \"Java\";\n        String s3 = new String(\"Java\");\n        System.out.println(\"s1 == s2 (Pool)   : \" + (s1 == s2));\n        System.out.println(\"s1 == s3 (Heap)   : \" + (s1 == s3));\n        System.out.println(\"s1.equals(s3)     : \" + s1.equals(s3));\n    }\n}",
+              "expected_output": "s1 == s2 (Pool)   : true\ns1 == s3 (Heap)   : false\ns1.equals(s3)     : true",
+              "key_takeaway": "Always compare String contents using .equals() because == compares object memory references rather than characters."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Parsing CSV Records with .trim() and .split()",
+              "problem_statement": "Clean surrounding whitespace from a raw CSV line using .trim() and extract fields using .split(\",\").",
+              "code": "public class CsvStringParser {\n    public static void main(String[] args) {\n        String rawLine = \"  CS201 , Data Structures , 4  \";\n        String[] parts = rawLine.trim().split(\"\\\\s*,\\\\s*\");\n        System.out.println(\"Code   : \" + parts[0]);\n        System.out.println(\"Course : \" + parts[1]);\n        System.out.println(\"Credits: \" + parts[2]);\n    }\n}",
+              "expected_output": "Code   : CS201\nCourse : Data Structures\nCredits: 4",
+              "key_takeaway": "Because String is immutable, chained methods like .trim().split() return newly constructed objects without altering rawLine."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Anagram Verification via Character Frequency",
+              "problem_statement": "Verify whether two lowercase strings are anagrams by counting character frequencies in a 26-slot integer array.",
+              "code": "public class AnagramChecker {\n    public static void main(String[] args) {\n        String a = \"listen\";\n        String b = \"silent\";\n        boolean isAnagram = (a.length() == b.length());\n        if (isAnagram) {\n            int[] freq = new int[26];\n            for (int i = 0; i < a.length(); i++) {\n                freq[a.charAt(i) - 'a']++;\n                freq[b.charAt(i) - 'a']--;\n            }\n            for (int count : freq) {\n                if (count != 0) {\n                    isAnagram = false;\n                    break;\n                }\n            }\n        }\n        System.out.println(\"\\\"\" + a + \"\\\" & \\\"\" + b + \"\\\" are anagrams: \" +\nisAnagram);\n    }\n}",
+              "expected_output": "\"listen\" & \"silent\" are anagrams: true",
+              "key_takeaway": "Incrementing and decrementing a single frequency table checks anagram equivalence in O(n) time and O(1) space."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.3",
+          "title": "Mutable Strings (StringBuilder and StringBuffer)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "In-Place Sequence Construction with StringBuilder",
+              "problem_statement": "Build a hyphen-separated sequence of numbers using StringBuilder without allocating intermediate String objects.",
+              "code": "public class StringBuilderDemo {\n    public static void main(String[] args) {\n        StringBuilder sb = new StringBuilder();\n        for (int i = 1; i <= 5; i++) {\n            sb.append(i);\n            if (i < 5) sb.append(\"-\");\n        }\n        System.out.println(\"Sequence: \" + sb.toString());\n    }\n}",
+              "expected_output": "Sequence: 1-2-3-4-5",
+              "key_takeaway": "StringBuilder mutates an internal resizable character buffer in amortized O(1) per append, avoiding O(n²) loop concatenation overhead."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Palindrome Verification Using StringBuilder.reverse()",
+              "problem_statement": "Normalize a phrase by stripping non-alphanumeric characters and check if it reads identically forward and backward using StringBuilder.",
+              "code": "public class PhrasePalindrome {\n    public static void main(String[] args) {\n        String phrase = \"Madam, in Eden, I'm Adam\";\n        String cleaned = phrase.replaceAll(\"[^a-zA-Z0-9]\", \"\").toLowerCase();\n        String reversed = new StringBuilder(cleaned).reverse().toString();\n        System.out.println(\"Is Palindrome: \" + cleaned.equals(reversed));\n    }\n}",
+              "expected_output": "Is Palindrome: true",
+              "key_takeaway": "StringBuilder.reverse() reverses character sequences in place and converts back to an immutable String via .toString()."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Run-Length String Compression",
+              "problem_statement": "Compress consecutive repeated characters (e.g., \"aaabbbccdaa\" → \"a3b3c2d1a2\") using StringBuilder.",
+              "code": "public class RunLengthEncoder {\n    public static void main(String[] args) {\n        String input = \"aaabbbccdaa\";\n        StringBuilder encoded = new StringBuilder();\n        int count = 1;\n        for (int i = 1; i <= input.length(); i++) {\n            if (i < input.length() && input.charAt(i) == input.charAt(i - 1)) {\n                count++;\n            } else {\n                encoded.append(input.charAt(i - 1)).append(count);\n                count = 1;\n            }\n        }\n        System.out.println(\"Compressed: \" + encoded);\n    }\n}",
+              "expected_output": "Compressed: a3b3c2d1a2",
+              "key_takeaway": "Running the loop index up to input.length() flushes the final character run cleanly without duplicating append logic after the loop."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.4",
+          "title": "Wrapper Classes, Autoboxing, and Unboxing",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Autoboxing, Unboxing, and String Parsing",
+              "problem_statement": "Parse numeric strings into primitives using Integer.parseInt and demonstrate automatic boxing and unboxing with Integer.",
+              "code": "public class WrapperBasics {\n    public static void main(String[] args) {\n        int raw = Integer.parseInt(\"250\");\n        Integer boxed = raw;          // Autoboxing (int -> Integer)\n        int unboxed = boxed + 50;     // Auto-unboxing (Integer -> int)\n        System.out.println(\"Parsed: \" + raw + \" | Result: \" + unboxed);\n    }\n}",
+              "expected_output": "Parsed: 250 | Result: 300",
+              "key_takeaway": "Wrapper classes bridge primitive values with Java's object-based APIs and provide static parsing and radix conversion methods."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Integer Cache Pitfall (-128 to 127) vs. .equals()",
+              "problem_statement": "Demonstrate why == returns true for boxed Integer values within [-128, 127] due to JVM caching, but false outside that range.",
+              "code": "public class IntegerCacheDemo {\n    public static void main(String[] args) {\n        Integer a = 100, b = 100;\n        Integer x = 200, y = 200;\n        System.out.println(\"100 == 100 (cached): \" + (a == b));\n        System.out.println(\"200 == 200 (uncached): \" + (x == y));\n        System.out.println(\"200.equals(200)      : \" + x.equals(y));\n    }\n}",
+              "expected_output": "100 == 100 (cached): true\n200 == 200 (uncached): false\n200.equals(200)      : true",
+              "key_takeaway": "Always use .equals() to compare wrapper objects because IntegerCache only interns values from -128 through 127."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Binary, Octal, and Hexadecimal Base Converter",
+              "problem_statement": "Convert an integer into binary, octal, and uppercase hexadecimal representations and count its set bits using Integer.bitCount.",
+              "code": "public class RadixConverter {\n    public static void main(String[] args) {\n        int val = 255;\n        System.out.println(\"Decimal : \" + val);\n        System.out.println(\"Binary  : \" + Integer.toBinaryString(val));\n        System.out.println(\"Octal   : \" + Integer.toOctalString(val));\n        System.out.println(\"Hex     : \" + Integer.toHexString(val).toUpperCase());\n        System.out.println(\"1-Bits  : \" + Integer.bitCount(val));\n    }\n}",
+              "expected_output": "Decimal : 255\nBinary  : 11111111\nOctal   : 377\nHex     : FF\n1-Bits  : 8",
+              "key_takeaway": "java.lang.Integer includes hardware-accelerated bit-manipulation and radix-formatting methods out of the box."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Methods, Classes, Inheritance, and Packages",
+      "subtopics": [
+        {
+          "subtopic_id": "4.1",
+          "title": "Methods, Overloading, Varargs, and Recursion",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Method Overloading and Variable Arguments (Varargs)",
+              "problem_statement": "Implement an overloaded sum method accepting two integers and a varargs sum(int... values) method accepting arbitrary counts.",
+              "code": "public class VarargsOverload {\n    static int sum(int a, int b) {\n        return a + b;\n    }\n    static int sum(int... values) {\n        int total = 0;\n        for (int v : values) total += v;\n        return total;\n    }\n    public static void main(String[] args) {\n        System.out.println(\"Two args : \" + sum(10, 20));\n        System.out.println(\"Four args: \" + sum(5, 10, 15, 20));\n    }\n}",
+              "expected_output": "Two args : 30\nFour args: 50",
+              "key_takeaway": "Java resolves exact fixed-arity overloads before falling back to varargs (T...), which compiles to an array parameter."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Recursive Greatest Common Divisor (Euclidean Algorithm)",
+              "problem_statement": "Compute the greatest common divisor of two integers recursively using Euclid's remainder theorem.",
+              "code": "public class RecursiveGcd {\n    static int gcd(int a, int b) {\n        if (b == 0) return a;\n        return gcd(b, a % b);\n    }\n    public static void main(String[] args) {\n        System.out.println(\"GCD(84, 36) = \" + gcd(84, 36));\n    }\n}",
+              "expected_output": "GCD(84, 36) = 12",
+              "key_takeaway": "Tail-recursive Euclidean reduction converges in logarithmic steps relative to the smaller input."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Recursive Merge Sort",
+              "problem_statement": "Sort an integer array in O(n log n) time using recursive divide-and-conquer merge sort.",
+              "code": "import java.util.Arrays;\npublic class MergeSortDemo {\n    static void mergeSort(int[] arr, int left, int right) {\n        if (left >= right) return;\n        int mid = left + (right - left) / 2;\n        mergeSort(arr, left, mid);\n        mergeSort(arr, mid + 1, right);\n        merge(arr, left, mid, right);\n    }\n    static void merge(int[] arr, int left, int mid, int right) {\n        int[] temp = new int[right - left + 1];\n        int i = left, j = mid + 1, k = 0;\n        while (i <= mid && j <= right) {\n            temp[k++] = (arr[i] <= arr[j]) ? arr[i++] : arr[j++];\n        }\n        while (i <= mid) temp[k++] = arr[i++];\n        while (j <= right) temp[k++] = arr[j++];\n        System.arraycopy(temp, 0, arr, left, temp.length);\n    }\n    public static void main(String[] args) {\n        int[] data = {38, 27, 43, 3, 9, 82, 10};\n        mergeSort(data, 0, data.length - 1);\n        System.out.println(\"Merge Sorted: \" + Arrays.toString(data));\n    }\n}",
+              "expected_output": "Merge Sorted: [3, 9, 10, 27, 38, 43, 82]",
+              "key_takeaway": "Using <= when comparing arr[i] <= arr[j] preserves the relative order of equal elements, making merge sort stable."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.2",
+          "title": "Constructors, this Keyword, static Members, and Inner Classes",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Constructor Chaining with this()",
+              "problem_statement": "Chain a default constructor to a parameterized constructor using this(...) on a Product class.",
+              "code": "class Product {\n    private final String name;\n    private final double price;\n    Product() {\n        this(\"Standard Item\", 9.99); // Delegates to parameterized constructor\n    }\n    Product(String name, double price) {\n        this.name = name;\n        this.price = price;\n    }\n    void display() {\n        System.out.println(name + \": $\" + price);\n    }\n}\npublic class ConstructorChaining {\n    public static void main(String[] args) {\n        new Product().display();\n        new Product(\"Mechanical Keyboard\", 89.50).display();\n    }\n}",
+              "expected_output": "Standard Item: $9.99\nMechanical Keyboard: $89.5",
+              "key_takeaway": "Explicit constructor invocation via this(...) must appear as the very first statement in a constructor body."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Static Counter and Static Initialization Block",
+              "problem_statement": "Track total instantiated objects using a static field initialized inside a static { ... } block.",
+              "code": "class Connection {\n    private static int activeCount;\n    private final int id;\n    static {\n        activeCount = 0; // Runs once when class is loaded\n    }\n    Connection() {\n        this.id = ++activeCount;\n    }\n    static int getTotalCreated() { return activeCount; }\n    int getId() { return id; }\n}\npublic class StaticMembersDemo {\n    public static void main(String[] args) {\n        Connection c1 = new Connection();\n        Connection c2 = new Connection();\n        System.out.println(\"c1 ID: \" + c1.getId() + \" | Total created: \" +\nConnection.getTotalCreated());\n    }\n}",
+              "expected_output": "c1 ID: 1 | Total created: 2",
+              "key_takeaway": "Static fields and methods belong to the class metadata rather than individual instances and should be accessed via the class name."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Static Nested Builder Pattern",
+              "problem_statement": "Implement a static nested Builder class inside ServerConfig to construct immutable configuration objects cleanly.",
+              "code": "class ServerConfig {\n    private final String host;\n    private final int port;\n    private final boolean ssl;\n    private ServerConfig(Builder b) {\n        this.host = b.host;\n        this.port = b.port;\n        this.ssl = b.ssl;\n    }\n    static class Builder {\n        private String host = \"localhost\";\n        private int port = 8080;\n        private boolean ssl = false;\n        Builder host(String h) { this.host = h; return this; }\n        Builder port(int p)    { this.port = p; return this; }\n        Builder ssl(boolean s) { this.ssl = s;  return this; }\n        ServerConfig build()   { return new ServerConfig(this); }\n    }\n    @Override\n    public String toString() {\n        return (ssl ? \"https://\" : \"http://\") + host + \":\" + port;\n    }\n}\npublic class NestedBuilderDemo {\n    public static void main(String[] args) {\n        ServerConfig cfg = new ServerConfig.Builder()\n                .host(\"api.example.com\")\n                .port(443)\n                .ssl(true)\n                .build();\n        System.out.println(\"Endpoint: \" + cfg);\n    }\n}",
+              "expected_output": "Endpoint: https://api.example.com:443",
+              "key_takeaway": "Static nested classes do not hold an implicit reference to an outer instance, making them ideal for builders and helper types."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.3",
+          "title": "Inheritance (extends, super) and Dynamic Method Dispatch",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Single Inheritance and super Constructor Call",
+              "problem_statement": "Derive a Manager subclass from Employee using extends and forward base fields via super(...).",
+              "code": "class Employee {\n    protected String name;\n    protected double baseSalary;\n    Employee(String name, double baseSalary) {\n        this.name = name;\n        this.baseSalary = baseSalary;\n    }\n}\nclass Manager extends Employee {\n    private final double bonus;\n    Manager(String name, double baseSalary, double bonus) {\n        super(name, baseSalary);\n        this.bonus = bonus;\n    }\n    double totalPay() { return baseSalary + bonus; }\n}\npublic class InheritanceDemo {\n    public static void main(String[] args) {\n        Manager mgr = new Manager(\"Priya\", 90000.0, 15000.0);\n        System.out.println(mgr.name + \" Total Pay: $\" + mgr.totalPay());\n    }\n}",
+              "expected_output": "Priya Total Pay: $105000.0",
+              "key_takeaway": "Calling super(...) initializes inherited superclass state before subclass-specific fields are assigned."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Method Overriding and Dynamic Method Dispatch",
+              "problem_statement": "Store subclass instances inside a superclass Shape[] array and invoke overridden area() methods polymorphically.",
+              "code": "class Shape {\n    double area() { return 0.0; }\n}\nclass Circle extends Shape {\n    private final double r;\n    Circle(double r) { this.r = r; }\n    @Override double area() { return Math.PI * r * r; }\n}\nclass Square extends Shape {\n    private final double side;\n    Square(double side) { this.side = side; }\n    @Override double area() { return side * side; }\n}\npublic class DynamicDispatchDemo {\n    public static void main(String[] args) {\n        Shape[] shapes = {new Circle(2.0), new Square(5.0)};\n        for (Shape s : shapes) {\n            System.out.printf(\"Area: %.2f%n\", s.area());\n        }\n    }\n}",
+              "expected_output": "Area: 12.57\nArea: 25.00",
+              "key_takeaway": "In Java, all non-private, non-static, non-final instance methods are virtual by default, resolving dynamically at runtime."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Extending Superclass Behavior via super.method()",
+              "problem_statement": "Override calculateTotal() in a DiscountedOrder subclass to apply a percentage discount on top of super.calculateTotal().",
+              "code": "class Order {\n    protected double subtotal;\n    Order(double subtotal) { this.subtotal = subtotal; }\n    double calculateTotal() { return subtotal * 1.05; } // 5% tax\n}\nclass DiscountedOrder extends Order {\n    private final double discountRate;\n    DiscountedOrder(double subtotal, double discountRate) {\n        super(subtotal);\n        this.discountRate = discountRate;\n    }\n    @Override\n    double calculateTotal() {\n        return super.calculateTotal() * (1.0 - discountRate);\n    }\n}\npublic class SuperOverrideDemo {\n    public static void main(String[] args) {\n        Order ord = new DiscountedOrder(200.0, 0.10);\n        System.out.printf(\"Final Order Total: $%.2f%n\", ord.calculateTotal());\n    }\n}",
+              "expected_output": "Final Order Total: $189.00",
+              "key_takeaway": "Invoking super.method() allows subclasses to augment superclass logic without duplicating base formulas."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.4",
+          "title": "Abstract Classes, Interfaces, and Multiple Inheritance",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Abstract Class Template Method",
+              "problem_statement": "Define an abstract Notification class with an abstract send(String) method and a concrete notifyUser wrapper.",
+              "code": "abstract class Notification {\n    abstract void send(String message);\n    void notifyUser(String msg) {\n        System.out.print(\"[DISPATCH] \");\n        send(msg);\n    }\n}\nclass EmailNotification extends Notification {\n    @Override\n    void send(String message) {\n        System.out.println(\"Email sent: \" + message);\n    }\n}\npublic class AbstractClassDemo {\n    public static void main(String[] args) {\n        Notification n = new EmailNotification();\n        n.notifyUser(\"Your order has shipped!\");\n    }\n}",
+              "expected_output": "[DISPATCH] Email sent: Your order has shipped!",
+              "key_takeaway": "Abstract classes combine shared concrete state or workflow methods with abstract contracts that subclasses must implement."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Multiple Interface Implementation",
+              "problem_statement": "Implement both Printable and Scannable interfaces on a single MultiFunctionPrinter class.",
+              "code": "interface Printable {\n    void printDoc(String doc);\n}\ninterface Scannable {\n    String scanDoc();\n}\nclass MultiFunctionPrinter implements Printable, Scannable {\n    @Override\n    public void printDoc(String doc) {\n        System.out.println(\"Printing: \" + doc);\n    }\n    @Override\n    public String scanDoc() {\n        return \"Scanned_Page_01.pdf\";\n    }\n}\npublic class MultipleInterfacesDemo {\n    public static void main(String[] args) {\n        MultiFunctionPrinter mfp = new MultiFunctionPrinter();\n        mfp.printDoc(mfp.scanDoc());\n    }\n}",
+              "expected_output": "Printing: Scanned_Page_01.pdf",
+              "key_takeaway": "Java achieves multiple inheritance of type safely by allowing classes to implement any number of interfaces."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Resolving Default Interface Method Conflicts",
+              "problem_statement": "Resolve a diamond conflict between two interfaces providing identically named default methods using explicit InterfaceName.super.method() syntax.",
+              "code": "interface LoggerA {\n    default String tag() { return \"LoggerA\"; }\n}\ninterface LoggerB {\n    default String tag() { return \"LoggerB\"; }\n}\nclass CombinedLogger implements LoggerA, LoggerB {\n    @Override\n    public String tag() {\n        return LoggerA.super.tag() + \" + \" + LoggerB.super.tag();\n    }\n}\npublic class DefaultConflictDemo {\n    public static void main(String[] args) {\n        System.out.println(new CombinedLogger().tag());\n    }\n}",
+              "expected_output": "LoggerA + LoggerB",
+              "key_takeaway": "When two interfaces define conflicting default methods, the implementing class must override the method and disambiguate with Interface.super."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "File Handling, Exceptions, Multithreading, and Collections",
+      "subtopics": [
+        {
+          "subtopic_id": "5.1",
+          "title": "File I/O, Buffered Streams, and Serialization",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Writing and Reading Files with BufferedWriter and BufferedReader",
+              "problem_statement": "Write lines to a text file and read them back using try-with-resources to guarantee automatic stream closure.",
+              "code": "import java.io.*;\npublic class BufferedFileDemo {\n    public static void main(String[] args) throws IOException {\n        try (BufferedWriter bw = new BufferedWriter(new FileWriter(\"notes.txt\"))) {\n            bw.write(\"Java Buffered I/O\");\n            bw.newLine();\n            bw.write(\"Try-with-resources enabled\");\n        }\n        try (BufferedReader br = new BufferedReader(new FileReader(\"notes.txt\"))) {\n            String line;\n            while ((line = br.readLine()) != null) {\n                System.out.println(line);\n            }\n        }\n    }\n}",
+              "expected_output": "Java Buffered I/O\nTry-with-resources enabled",
+              "key_takeaway": "Any resource implementing AutoCloseable inside a try (...) header is closed automatically even if an exception occurs."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Inspecting File Metadata with java.io.File",
+              "problem_statement": "Create a file, verify its existence, and print its filename and byte length using java.io.File.",
+              "code": "import java.io.*;\npublic class FileMetadataDemo {\n    public static void main(String[] args) throws IOException {\n        File f = new File(\"meta.txt\");\n        try (FileWriter fw = new FileWriter(f)) {\n            fw.write(\"1234567890\");\n        }\n        System.out.println(\"Exists: \" + f.exists() + \" | Name: \" + f.getName()\n                           + \" | Size: \" + f.length() + \" bytes\");\n    }\n}",
+              "expected_output": "Exists: true | Name: meta.txt | Size: 10 bytes",
+              "key_takeaway": "java.io.File represents filesystem pathnames and exposes cross-platform metadata checks without opening a stream."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Object Serialization and Deserialization",
+              "problem_statement": "Serialize a Serializable user session object (with a transient password field) to disk and deserialize it back.",
+              "code": "import java.io.*;\nclass UserSession implements Serializable {\n    private static final long serialVersionUID = 1L;\n    String username;\n    transient String secretToken; // Excluded from serialization\n    UserSession(String u, String t) { username = u; secretToken = t; }\n}\npublic class SerializationDemo {\n    public static void main(String[] args) throws Exception {\n        try (ObjectOutputStream oos = new ObjectOutputStream(new\nFileOutputStream(\"session.ser\"))) {\n            oos.writeObject(new UserSession(\"kiran\", \"XYZ-999\"));\n        }\n        try (ObjectInputStream ois = new ObjectInputStream(new\nFileInputStream(\"session.ser\"))) {\n            UserSession restored = (UserSession) ois.readObject();\n            System.out.println(\"User: \" + restored.username + \" | Token: \" +\nrestored.secretToken);\n        }\n    }\n}",
+              "expected_output": "User: kiran | Token: null",
+              "key_takeaway": "Fields marked transient are skipped during serialization and reset to their default values (null) upon deserialization."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.2",
+          "title": "Exception Handling and Custom Exceptions",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Handling Unchecked Exceptions with try-catch-finally",
+              "problem_statement": "Catch an ArithmeticException during integer division and demonstrate that the finally block always executes.",
+              "code": "public class TryCatchFinallyDemo {\n    public static void main(String[] args) {\n        try {\n            int result = 50 / 0;\n            System.out.println(result);\n        } catch (ArithmeticException ex) {\n            System.out.println(\"Caught Error: \" + ex.getMessage());\n        } finally {\n            System.out.println(\"Cleanup complete in finally block.\");\n        }\n    }\n}",
+              "expected_output": "Caught Error: / by zero\nCleanup complete in finally block.",
+              "key_takeaway": "The finally block runs regardless of whether an exception is thrown or caught, ensuring deterministic cleanup."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Custom Checked Exception for Domain Validation",
+              "problem_statement": "Define a custom checked exception InsufficientFundsException and throw it when a withdrawal exceeds the account balance.",
+              "code": "class InsufficientFundsException extends Exception {\n    InsufficientFundsException(String msg) { super(msg); }\n}\npublic class CustomExceptionDemo {\n    static void withdraw(double balance, double amount) throws\nInsufficientFundsException {\n        if (amount > balance) {\n            throw new InsufficientFundsException(\"Shortfall of $\" + (amount -\nbalance));\n        }\n    }\n    public static void main(String[] args) {\n        try {\n            withdraw(100.0, 145.0);\n        } catch (InsufficientFundsException e) {\n            System.out.println(\"Transaction Denied: \" + e.getMessage());\n        }\n    }\n}",
+              "expected_output": "Transaction Denied: Shortfall of $45.0",
+              "key_takeaway": "Extending Exception creates a checked exception that callers must explicitly catch or declare in their throws clause."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Multi-Catch and Exception Chaining",
+              "problem_statement": "Catch multiple unrelated exceptions in a single multi-catch block (|) and wrap the root cause inside a higher-level RuntimeException.",
+              "code": "public class ExceptionChainingDemo {\n    static int parsePort(String text) {\n        try {\n            return Integer.parseInt(text);\n        } catch (NumberFormatException | NullPointerException ex) {\n            throw new IllegalArgumentException(\"Invalid port config: \" + text, ex);\n        }\n    }\n    public static void main(String[] args) {\n        try {\n            parsePort(\"abc\");\n        } catch (IllegalArgumentException e) {\n            System.out.println(\"Wrapper: \" + e.getMessage());\n            System.out.println(\"Cause  : \" +\ne.getCause().getClass().getSimpleName());\n        }\n    }\n}",
+              "expected_output": "Wrapper: Invalid port config: abc\nCause  : NumberFormatException",
+              "key_takeaway": "Passing the original exception as the second constructor argument preserves the full diagnostic cause chain."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.3",
+          "title": "Multithreading (Thread, Runnable, Synchronization)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Creating and Joining a Thread via Runnable",
+              "problem_statement": "Launch a worker thread using a Runnable task and wait for its completion using thread.join().",
+              "code": "public class RunnableJoinDemo {\n    public static void main(String[] args) throws InterruptedException {\n        Runnable task = () -> System.out.println(\"Worker executing on: \"\n                                                 +\nThread.currentThread().getName());\n        Thread worker = new Thread(task, \"Worker-1\");\n        worker.start();\n        worker.join();\n        System.out.println(\"Main thread resumed after worker finished.\");\n    }\n}",
+              "expected_output": "Worker executing on: Worker-1\nMain thread resumed after worker finished.",
+              "key_takeaway": "Always invoke start() rather than run() to spawn a new OS-scheduled thread; join() blocks until that thread terminates."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Thread-Safe Counter Using synchronized",
+              "problem_statement": "Increment a shared counter 1,000 times across two concurrent threads safely using a synchronized method.",
+              "code": "class SafeCounter {\n    private int count = 0;\n    synchronized void increment() { count++; }\n    int getCount() { return count; }\n}\npublic class SynchronizedCounterDemo {\n    public static void main(String[] args) throws InterruptedException {\n        SafeCounter counter = new SafeCounter();\n        Runnable work = () -> {\n            for (int i = 0; i < 1000; i++) counter.increment();\n        };\n        Thread t1 = new Thread(work);\n        Thread t2 = new Thread(work);\n        t1.start(); t2.start();\n        t1.join();  t2.join();\n        System.out.println(\"Final Synchronized Count: \" + counter.getCount());\n    }\n}",
+              "expected_output": "Final Synchronized Count: 2000",
+              "key_takeaway": "The synchronized keyword acquires the object's intrinsic monitor lock, preventing lost updates from race conditions."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Producer-Consumer Coordination with wait() and notifyAll()",
+              "problem_statement": "Coordinate a single-slot shared buffer between a producer and consumer thread using guarded wait() and notifyAll().",
+              "code": "class SharedSlot {\n    private int data;\n    private boolean hasData = false;\n    synchronized void put(int val) throws InterruptedException {\n        while (hasData) wait();\n        data = val;\n        hasData = true;\n        notifyAll();\n    }\n    synchronized int take() throws InterruptedException {\n        while (!hasData) wait();\n        hasData = false;\n        notifyAll();\n        return data;\n    }\n}\npublic class WaitNotifyDemo {\n    public static void main(String[] args) throws InterruptedException {\n        SharedSlot slot = new SharedSlot();\n        Thread producer = new Thread(() -> {\n            try { slot.put(777); } catch (InterruptedException ignored) {}\n        });\n        Thread consumer = new Thread(() -> {\n            try { System.out.println(\"Consumed: \" + slot.take()); }\n            catch (InterruptedException ignored) {}\n        });\n        consumer.start(); producer.start();\n        consumer.join();  producer.join();\n    }\n}",
+              "expected_output": "Consumed: 777",
+              "key_takeaway": "Always call wait() inside a while condition loop (never if) to guard against spurious wakeups."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.4",
+          "title": "Generics, Collections, Enumerations, and Lambdas",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Generic Box Class and Enumerations",
+              "problem_statement": "Combine a type-safe generic Box<T> class with an enum Priority without unchecked casts.",
+              "code": "enum Priority { LOW, MEDIUM, HIGH }\nclass Box<T> {\n    private final T value;\n    Box(T value) { this.value = value; }\n    T get() { return value; }\n}\npublic class GenericsEnumDemo {\n    public static void main(String[] args) {\n        Box<Priority> taskPriority = new Box<>(Priority.HIGH);\n        System.out.println(\"Task Priority: \" + taskPriority.get());\n    }\n}",
+              "expected_output": "Task Priority: HIGH",
+              "key_takeaway": "Generics enforce compile-time type safety on container types, while Java enum declarations are full reference types."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Word Frequency Map with HashMap.getOrDefault",
+              "problem_statement": "Tally word occurrences from a List<String> using Map<String, Integer> and getOrDefault.",
+              "code": "import java.util.*;\npublic class WordFrequencyMap {\n    public static void main(String[] args) {\n        List<String> words = List.of(\"java\", \"jvm\", \"java\", \"stream\", \"jvm\",\n\"java\");\n        Map<String, Integer> counts = new HashMap<>();\n        for (String w : words) {\n            counts.put(w, counts.getOrDefault(w, 0) + 1);\n        }\n        System.out.println(\"Frequencies: \" + counts);\n    }\n}",
+              "expected_output": "Frequencies: {stream=1, java=3, jvm=2}",
+              "key_takeaway": "Map.getOrDefault(key, 0) eliminates null checks when initializing counters in associative maps."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Lambda Expressions, Streams, and Command-Line Arguments",
+              "problem_statement": "Filter and square positive numbers from command-line arguments (falling back to sample values if none are supplied) using Java Streams and lambdas.",
+              "code": "import java.util.*;\nimport java.util.stream.*;\npublic class LambdaStreamCli {\n    public static void main(String[] args) {\n        List<String> inputs = (args.length > 0) ? Arrays.asList(args)\n                                                : List.of(\"-3\", \"2\", \"4\", \"5\");\n        List<Integer> positiveSquares = inputs.stream()\n                .map(Integer::parseInt)\n                .filter(n -> n > 0)\n                .map(n -> n * n)\n                .collect(Collectors.toList());\n        System.out.println(\"Positive Squares: \" + positiveSquares);\n    }\n}",
+              "expected_output": "Positive Squares: [4, 16, 25]",
+              "key_takeaway": "Method references (Integer::parseInt) and lambda predicates compose declarative data transformations over collections cleanly."
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

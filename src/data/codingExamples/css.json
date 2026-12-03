@@ -1,12 +1,568 @@
 {
-  "repository": "CSS3 STANDARD CURRICULUM REPOSITORY",
-  "title": "CSS3: Unit-Wise Code Examples",
-  "description": "",
+  "repository": "MODERN CSS3 & CASCADING STYLE SHEETS CURRICULUM",
+  "title": "CSS Styling & Layout: Unit-Wise Code Examples",
+  "description": "Complete, runnable Easy, Medium, and Hard CSS examples mapped across Units I–V for interactive web development learning.",
   "standard": "CSS3",
   "summary": {
-    "total_units": 0,
-    "total_subtopics": 0,
-    "total_examples": 0
+    "total_units": 5,
+    "total_subtopics": 17,
+    "total_examples": 47
   },
-  "units": []
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "CSS Fundamentals, Selectors, and the Cascade",
+      "subtopics": [
+        {
+          "subtopic_id": "1.1",
+          "title": "Basic Selectors and Combinators",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Element, Class, ID, and Grouping Selectors",
+              "problem_statement": "Style a page heading, shared card class, and unique alert banner using element, class, ID, and comma-grouped selectors.",
+              "code": "<style>\n  h1, h2 { font-family: system-ui, sans-serif; color: #0f172a; }\n  .card { padding: 12px; border: 1px solid #cbd5e1; }\n  #hero-banner { background-color: #ecfeff; border-left: 4px solid #0e7490; }\n</style>\n<div id=\"hero-banner\" class=\"card\"><h2>Welcome</h2></div>",
+              "expected_visual_output": "Renders a padded card with a cyan-tinted background, a 4px teal left border, and dark slate sans-serif heading text.",
+              "key_takeaway": "Grouping selectors with commas shares declarations without duplication, while classes provide reusable styling hooks across multiple elements."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Child (>) vs. Descendant (Space) Combinators",
+              "problem_statement": "Target only direct child <li> items of a top-level navigation list without styling nested submenu items.",
+              "code": "<style>\n  .nav > li { display: inline-block; font-weight: 700; margin-right: 16px; }\n  .nav ul li { font-weight: 400; color: #475569; }\n</style>\n<ul class=\"nav\">\n  <li>Courses<ul><li>CSS3</li></ul></li>\n  <li>Docs</li>\n</ul>",
+              "expected_visual_output": "Top-level \"Courses\" and \"Docs\" render inline and bold, while the nested \"CSS3\" item renders in regular muted slate text.",
+              "key_takeaway": "The child combinator (>) restricts matching to immediate children, preventing unintended style leakage into deeply nested subtrees."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Adjacent Sibling (+) for Stacked Spacing (Lobotomized Owl)",
+              "problem_statement": "Automatically add top margin between consecutive sibling elements inside an article container using the * + * adjacent sibling combinator.",
+              "code": "<style>\n  .flow > * + * { margin-top: 16px; }\n</style>\n<article class=\"flow\">\n  <h3>Section Title</h3>\n  <p>First paragraph (receives 16px top margin).</p>\n  <p>Second paragraph (receives 16px top margin).</p>\n</article>",
+              "expected_visual_output": "The first child (<h3>) has zero top margin, while every subsequent sibling element receives a uniform 16px vertical gap above it.",
+              "key_takeaway": "The * + * pattern applies vertical rhythm exclusively between adjacent siblings without adding extra space before the first child."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.2",
+          "title": "Attribute Selectors and Modern Pseudo-Classes",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Attribute Prefix/Suffix Selectors and :focus-visible",
+              "problem_statement": "Style external https:// links and PDF download links using substring attribute selectors alongside keyboard-accessible :focus-visible outlines.",
+              "code": "<style>\n  a[href^=\"https://\"] { color: #0e7490; }\n  a[href$=\".pdf\"] { font-weight: 700; }\n  a:focus-visible { outline: 2px solid #0284c7; outline-offset: 2px; }\n</style>\n<a href=\"https://example.com/guide.pdf\">Download Guide</a>",
+              "expected_visual_output": "Displays a bold teal link that shows a crisp 2px blue focus ring when navigated via keyboard Tab.",
+              "key_takeaway": "Attribute selectors (^= starts-with, $= ends-with) infer semantics directly from HTML attributes without extra classes."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Zebra Striping with :nth-child() and :not()",
+              "problem_statement": "Apply alternating row shading to even table rows while excluding disabled rows using :nth-child(even) and :not(.disabled).",
+              "code": "<style>\n  tbody tr:nth-child(even):not(.disabled) { background-color: #f1f5f9; }\n  tbody tr.disabled { opacity: 0.5; }\n</style>\n<table><tbody>\n  <tr><td>Row 1</td></tr>\n  <tr><td>Row 2 (Shaded)</td></tr>\n  <tr class=\"disabled\"><td>Row 3 (Muted)</td></tr>\n</tbody></table>",
+              "expected_visual_output": "Even non-disabled rows render with a soft slate background tint, whereas rows marked .disabled render at 50% opacity.",
+              "key_takeaway": "Chaining structural pseudo-classes with :not() expresses complex conditional rules cleanly in pure CSS."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Parent Selection with :has() and Zero-Specificity :where()",
+              "problem_statement": "Highlight a parent form card whenever it contains an invalid input using :has(:invalid), while keeping base resets at zero specificity via :where().",
+              "code": "<style>\n  :where(.field-group) { border: 1px solid #cbd5e1; padding: 10px; }\n  .field-group:has(input:invalid) { border-color: #dc2626; background: #fef2f2; }\n</style>\n<div class=\"field-group\">\n  <input type=\"email\" value=\"not-an-email\">\n</div>",
+              "expected_visual_output": "Because the child input fails email validation, the outer .field-group container automatically turns red-bordered with a light red background.",
+              "key_takeaway": "Relational :has() enables parent styling based on descendant state, while :where() wraps selectors with (0,0,0) specificity for effortless overrides."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.3",
+          "title": "Pseudo-Elements (::before, ::after, ::marker)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Decorative Badge Prefix with ::before",
+              "problem_statement": "Inject a status dot before alert messages using the ::before pseudo-element and content property.",
+              "code": "<style>\n  .live-badge::before {\n    content: \"\";\n    display: inline-block;\n    width: 8px; height: 8px;\n    border-radius: 50%;\n    background: #16a34a;\n    margin-right: 6px;\n  }\n</style>\n<span class=\"live-badge\">System Operational</span>",
+              "expected_visual_output": "Displays a crisp 8px green circle immediately to the left of \"System Operational\" without adding extra <span> markup.",
+              "key_takeaway": "Pseudo-elements require a content property (even an empty string \"\") to generate a renderable box in the layout tree."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Custom List Counters with counter-reset and ::before",
+              "problem_statement": "Number curriculum steps automatically using CSS counters (counter-reset, counter-increment, and counter()).",
+              "code": "<style>\n  .steps { counter-reset: step; list-style: none; padding: 0; }\n  .steps li { counter-increment: step; margin-bottom: 6px; }\n  .steps li::before {\n    content: \"Step \" counter(step) \": \";\n    font-weight: 700; color: #0e7490;\n  }\n</style>\n<ol class=\"steps\"><li>Select</li><li>Style</li></ol>",
+              "expected_visual_output": "Renders \"Step 1: Select\" and \"Step 2: Style\" with bold teal prefixes generated automatically by CSS counters.",
+              "key_takeaway": "CSS counters maintain automatic numbering across dynamic lists without hardcoding step numbers into HTML text."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Reading HTML Data Attributes in ::after Tooltips",
+              "problem_statement": "Surface an element's data-hint attribute dynamically inside a styled ::after annotation using the CSS attr() function.",
+              "code": "<style>\n  .term { position: relative; border-bottom: 1px dashed #0e7490; }\n  .term::after {\n    content: \" (\" attr(data-hint) \")\";\n    font-size: 0.85em; color: #64748b;\n  }\n</style>\n<p>Learn <span class=\"term\" data-hint=\"Cascading Style Sheets\">CSS</span>.</p>",
+              "expected_visual_output": "Displays \"Learn CSS (Cascading Style Sheets).\" where the parenthetical definition is pulled directly from data-hint.",
+              "key_takeaway": "Combining attr() with ::before or ::after lets CSS render metadata stored in HTML data-* attributes."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.4",
+          "title": "Specificity, Inheritance, and Cascade Layers (@layer)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Inheritance vs. Non-Inherited Box Properties",
+              "problem_statement": "Show how color and font-family inherit naturally into child paragraphs while border requires explicit inherit.",
+              "code": "<style>\n  .parent { color: #0f172a; border: 2px solid #0e7490; padding: 10px; }\n  .child-box { border: inherit; margin-top: 8px; padding: 6px; }\n</style>\n<div class=\"parent\">Parent<div class=\"child-box\">Inherited Border</div></div>",
+              "expected_visual_output": "Both outer and inner boxes display identical 2px solid teal borders and dark slate text.",
+              "key_takeaway": "Text properties inherit down the DOM tree by default, whereas box-model properties do not unless explicitly set to inherit."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Specificity Weight Comparison (ID vs. Class vs. Type)",
+              "problem_statement": "Illustrate how a higher-specificity class selector overrides a lower-specificity element selector regardless of source order.",
+              "code": "<style>\n  .btn-primary { background: #0e7490; color: #ffffff; } /* (0, 1, 0) */\n  button { background: #e2e8f0; color: #0f172a; }        /* (0, 0, 1) */\n</style>\n<button class=\"btn-primary\">Submit</button>",
+              "expected_visual_output": "The button renders with a teal background and white text because class specificity (0,1,0) beats element specificity (0,0,1).",
+              "key_takeaway": "Source order acts as a tie-breaker only when two competing declarations have identical specificity weights."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Deterministic Cascade Control with @layer",
+              "problem_statement": "Declare explicit cascade layer order (@layer base, components, utilities;) so a single-class utility overrides a multi-class component rule without !important.",
+              "code": "<style>\n  @layer base, components, utilities;\n  @layer components {\n    .card.card-featured { background: #f1f5f9; } /* Higher specificity (0,2,0) */\n  }\n  @layer utilities {\n    .bg-accent { background: #cffafe; }          /* Lower specificity (0,1,0),\nlater layer wins */\n  }\n</style>\n<div class=\"card card-featured bg-accent\">Layered Card</div>",
+              "expected_visual_output": "The card receives #cffafe from .bg-accent because the utilities layer sits higher in the declared @layer order than components.",
+              "key_takeaway": "Cascade layers evaluate layer priority before selector specificity, eliminating specificity wars and !important hacks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Colors, Typography, Units, and the Box Model",
+      "subtopics": [
+        {
+          "subtopic_id": "2.1",
+          "title": "Color Systems (HSL, oklch) and Gradients",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Perceptually Uniform Colors with oklch() and HSLA",
+              "problem_statement": "Define a primary accent using modern oklch() lightness/chroma/hue coordinates and a translucent overlay using hsla().",
+              "code": "<style>\n  .swatch {\n    background-color: oklch(62% 0.14 210);\n    border: 3px solid hsla(195, 80%, 30%, 0.4);\n    color: #ffffff; padding: 12px;\n  }\n</style>\n<div class=\"swatch\">Perceptually Uniform Cyan</div>",
+              "expected_visual_output": "Renders a vibrant cyan box with white text and a semi-transparent darker cyan border.",
+              "key_takeaway": "Unlike HSL, oklch() preserves consistent perceived brightness across different hues when building accessible palettes."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Multi-Stop Linear and Radial Gradients",
+              "problem_statement": "Create a smooth angled linear gradient banner without external image assets.",
+              "code": "<style>\n  .banner {\n    background: linear-gradient(135deg, #0e7490 0%, #0284c7 55%, #38bdf8 100%);\n    color: #ffffff; padding: 16px; border-radius: 6px;\n  }\n</style>\n<div class=\"banner\">Gradient Surface</div>",
+              "expected_visual_output": "Displays a rounded banner transitioning diagonally from deep teal through azure to sky blue.",
+              "key_takeaway": "CSS gradients generate resolution-independent <image> backgrounds natively on the GPU with zero network requests."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Circular Progress Ring with conic-gradient()",
+              "problem_statement": "Build a 75% progress donut indicator using a two-stop conic-gradient() masked by a centered inner circle.",
+              "code": "<style>\n  .ring {\n    width: 64px; height: 64px; border-radius: 50%;\n    background: conic-gradient(#0e7490 0% 75%, #e2e8f0 75% 100%);\n    display: grid; place-items: center;\n  }\n  .ring span {\n    width: 46px; height: 46px; border-radius: 50%;\n    background: #ffffff; display: grid; place-items: center; font-size: 12px;\n  }\n</style>\n<div class=\"ring\"><span>75%</span></div>",
+              "expected_visual_output": "Renders a 64px circular progress ring filled 270 degrees in teal with \"75%\" centered inside a white core.",
+              "key_takeaway": "Hard color stops at the same percentage in conic-gradient() create crisp pie/donut segments without SVG paths."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.2",
+          "title": "Typography, Line-Height, and Text Wrapping",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Typographic Scale, Unitless Line-Height, and Tracking",
+              "problem_statement": "Configure an uppercase kicker label with wide letter-spacing and readable body copy with unitless line-height: 1.6.",
+              "code": "<style>\n  .kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-\ntransform: uppercase; }\n  .prose { font-size: 1rem; line-height: 1.6; max-width: 60ch; }\n</style>\n<span class=\"kicker\">Module 02</span>\n<p class=\"prose\">Readable line lengths stay between 50 and 75 characters.</p>",
+              "expected_visual_output": "Renders a spaced uppercase kicker above a comfortable 60-character-wide paragraph with generous vertical line spacing.",
+              "key_takeaway": "Always specify line-height as a unitless multiplier (e.g., 1.6) so child elements compute line spacing relative to their own font size."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Single-Line Ellipsis Truncation",
+              "problem_statement": "Truncate overflowing single-line filenames cleanly with an ellipsis (...) using white-space, overflow, and text-overflow.",
+              "code": "<style>\n  .file-label {\n    width: 180px;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    border: 1px solid #cbd5e1; padding: 4px 8px;\n  }\n</style>\n<div class=\"file-label\">very_long_architecture_specification_v4.pdf</div>",
+              "expected_visual_output": "Displays \"very_long_architecture_sp...\" clipped cleanly at 180px width without wrapping onto a second line.",
+              "key_takeaway": "text-overflow: ellipsis requires an explicit width constraint, white-space: nowrap, and overflow: hidden to activate."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Balanced Headings with text-wrap: balance",
+              "problem_statement": "Prevent awkward single-word orphans on multi-line headings using modern text- wrap: balance.",
+              "code": "<style>\n  .balanced-title {\n    max-width: 24ch;\n    font-size: 1.4rem;\n    text-wrap: balance;\n  }\n</style>\n<h2 class=\"balanced-title\">Mastering Modern CSS Grid and Flexbox Architecture</h2>",
+              "expected_visual_output": "Distributes words evenly across wrapped heading lines so no single word sits stranded on the final line.",
+              "key_takeaway": "text-wrap: balance automatically equalizes line widths in short headings without manual <br> tags."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.3",
+          "title": "Relative CSS Units (rem, em, dvh, ch)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Root-Relative rem vs. Component-Relative em",
+              "problem_statement": "Scale a button's padding proportionally to its own font size using em while anchoring global typography to root rem units.",
+              "code": "<style>\n  html { font-size: 16px; }\n  .btn { font-size: 1.125rem; padding: 0.5em 1.25em; }\n</style>\n<button class=\"btn\">Proportional Button</button>",
+              "expected_visual_output": "Renders an 18px button whose padding (9px top/bottom, 22.5px left/right) scales automatically whenever font-size changes.",
+              "key_takeaway": "Use rem for consistent global spacing/font sizes and em for internal padding that should scale with an element's own text."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Measure-Constrained Prose Containers with ch",
+              "problem_statement": "Constrain a code/article container to 65 characters wide using the ch unit (width of the \"0\" glyph).",
+              "code": "<style>\n  .article-body { width: min(100%, 65ch); margin-inline: auto; }\n</style>\n<div class=\"article-body\">Centered optimal reading column.</div>",
+              "expected_visual_output": "Centers a responsive block that expands up to 65 character widths on desktop and shrinks cleanly to 100% on narrow screens.",
+              "key_takeaway": "Pairing min(100%, 65ch) prevents horizontal overflow on mobile viewports while enforcing ideal typography measure on wide monitors."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Dynamic Viewport Height (100dvh) Full-Screen Sections",
+              "problem_statement": "Size a full-height hero section using 100dvh with a 100vh fallback so mobile browser address bars never clip bottom controls.",
+              "code": "<style>\n  .hero {\n    min-height: 100vh;\n    min-height: 100dvh;\n    display: grid; place-items: center;\n  }\n</style>\n<section class=\"hero\">Full Dynamic Viewport Hero</section>",
+              "expected_visual_output": "Fills the exact visible viewport height dynamically even as mobile browser toolbars expand or retract during scrolling.",
+              "key_takeaway": "dvh (dynamic viewport height) recalculates as browser UI chrome retracts, solving the classic mobile 100vh clipping bug."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.4",
+          "title": "Box Model, border-box, Margin Collapsing, and Overflow",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Global box-sizing: border-box Reset",
+              "problem_statement": "Configure box-sizing: border-box so padding and borders are absorbed inside an element's declared width.",
+              "code": "<style>\n  *, *::before, *::after { box-sizing: border-box; }\n  .box { width: 200px; padding: 20px; border: 5px solid #0e7490; }\n</style>\n<div class=\"box\">Total rendered width = 200px</div>",
+              "expected_visual_output": "Renders a box whose outer border-to-border width is exactly 200px (150px content + 40px padding + 10px border).",
+              "key_takeaway": "border-box prevents padding and border additions from breaking percentage or fixed-width grid layouts."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Preventing Parent-Child Margin Collapsing",
+              "problem_statement": "Prevent a child heading's top margin from escaping its parent container by establishing a new Block Formatting Context with display: flow-root.",
+              "code": "<style>\n  .wrapper { display: flow-root; background: #f1f5f9; }\n  .wrapper h3 { margin-top: 24px; }\n</style>\n<div class=\"wrapper\"><h3>Contained Top Margin</h3></div>",
+              "expected_visual_output": "The 24px margin stays inside .wrapper, creating visible gray background space above the heading rather than pushing .wrapper down.",
+              "key_takeaway": "display: flow-root creates a clean Block Formatting Context without the clipping side effects of overflow: hidden."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Scrollable Code Container with overflow-x: auto",
+              "problem_statement": "Enable horizontal scrolling for long unbroken lines inside a constrained container without breaking page layout.",
+              "code": "<style>\n  .scroll-pane {\n    max-width: 260px;\n    overflow-x: auto;\n    white-space: nowrap;\n    border: 1px solid #cbd5e1; padding: 8px;\n  }\n</style>\n<div class=\"scroll-pane\">SELECT user_id, email, created_at FROM production_users;\n</div>",
+              "expected_visual_output": "Constrains the box to 260px and displays a horizontal scrollbar only when the inner text exceeds the container width.",
+              "key_takeaway": "overflow-x: auto displays scrollbars strictly when content overflows, preserving clean presentation for shorter strings."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "Positioning and Modern Layout Systems",
+      "subtopics": [
+        {
+          "subtopic_id": "3.1",
+          "title": "Display Modes and CSS Positioning (relative, absolute, sticky)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Anchoring an Absolute Badge Inside a Relative Card",
+              "problem_statement": "Position a \"NEW\" pill in the top-right corner of a product card using position: relative on the parent and position: absolute on the badge.",
+              "code": "<style>\n  .product-card { position: relative; padding: 20px; border: 1px solid #cbd5e1; }\n  .badge { position: absolute; top: 8px; right: 8px; background: #0e7490; color:\n#fff; padding: 2px 6px; }\n</style>\n<div class=\"product-card\"><span class=\"badge\">NEW</span>Course Pack</div>",
+              "expected_visual_output": "Pins the teal \"NEW\" badge 8px from the top and right edges of the card container rather than the browser viewport.",
+              "key_takeaway": "An absolutely positioned element anchors itself to its nearest ancestor with a non-static position value."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Sticky Section Header with position: sticky",
+              "problem_statement": "Keep a table/section header pinned to top: 0 while scrolling through a tall list container.",
+              "code": "<style>\n  .scroll-list { height: 120px; overflow-y: auto; border: 1px solid #cbd5e1; }\n  .sticky-hdr { position: sticky; top: 0; background: #0e7490; color: #fff;\npadding: 6px; }\n</style>\n<div class=\"scroll-list\">\n  <div class=\"sticky-hdr\">Pinned Header</div>\n  <p>Item 1</p><p>Item 2</p><p>Item 3</p><p>Item 4</p>\n</div>",
+              "expected_visual_output": "The teal header scrolls normally until reaching top: 0 of the scroll container, then stays pinned while items scroll beneath it.",
+              "key_takeaway": "position: sticky requires a threshold offset (such as top: 0) and stays constrained within its parent scrolling container."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Stacking Context Isolation with isolation: isolate",
+              "problem_statement": "Prevent negative z-index: -1 decorative backgrounds inside a component from slipping behind the page body using isolation: isolate.",
+              "code": "<style>\n  .isolated-card { position: relative; isolation: isolate; padding: 16px; }\n  .isolated-card::before {\n    content: \"\"; position: absolute; inset: 0;\n    background: #ecfeff; z-index: -1;\n  }\n</style>\n<div class=\"isolated-card\">Foreground Text Above ::before</div>",
+              "expected_visual_output": "The ::before layer sits behind the card's text (z-index: -1) yet remains safely above the parent page background.",
+              "key_takeaway": "isolation: isolate creates a self-contained stacking context without requiring arbitrary magic z-index numbers."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.2",
+          "title": "Flexbox Architecture and Alignment",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Horizontal Navigation Bar with space-between and gap",
+              "problem_statement": "Align a brand logo on the left and navigation links on the right using Flexbox justify-content: space-between and align-items: center.",
+              "code": "<style>\n  .navbar {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    padding: 10px 16px; background: #f8fafc;\n  }\n  .nav-links { display: flex; gap: 16px; }\n</style>\n<header class=\"navbar\">\n  <strong>DevPortal</strong>\n  <nav class=\"nav-links\"><a href=\"#\">Learn</a><a href=\"#\">Labs</a></nav>\n</header>",
+              "expected_visual_output": "Places \"DevPortal\" flush left and \"Learn\" / \"Labs\" flush right separated by 16px, all vertically centered.",
+              "key_takeaway": "Using gap inside Flex containers spaces items cleanly without needing :last-child margin overrides."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Sticky-Footer Card with flex-direction: column and flex: 1",
+              "problem_statement": "Force a card's footer button to align at the bottom edge regardless of body text length using flex-direction: column and flex: 1 on the body.",
+              "code": "<style>\n  .card-col { display: flex; flex-direction: column; height: 180px; border: 1px\nsolid #cbd5e1; padding: 12px; }\n  .card-body { flex: 1; }\n</style>\n<div class=\"card-col\">\n  <div class=\"card-body\">Short description.</div>\n  <button>Enroll Now</button>\n</div>",
+              "expected_visual_output": "The .card-body stretches to consume remaining vertical space, pinning the \"Enroll Now\" button neatly at the bottom of the 180px card.",
+              "key_takeaway": "Setting flex: 1 (flex-grow: 1; flex-shrink: 1; flex-basis: 0%) distributes all leftover main-axis space to the designated flexible region."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Wrapping Responsive Pill Bar with flex-wrap and flex-basis",
+              "problem_statement": "Build a wrapping search bar where the text input grows to fill available space (flex: 1 1 220px) and wraps cleanly onto a new row on narrow screens.",
+              "code": "<style>\n  .search-form { display: flex; flex-wrap: wrap; gap: 8px; }\n  .search-input { flex: 1 1 220px; padding: 8px; }\n  .search-btn { flex: 0 0 auto; padding: 8px 16px; }\n</style>\n<form class=\"search-form\">\n  <input class=\"search-input\" placeholder=\"Search courses...\">\n  <button class=\"search-btn\">Search</button>\n</form>",
+              "expected_visual_output": "Displays input and button side-by-side when space exceeds 220px, automatically stacking the button below when narrower.",
+              "key_takeaway": "Combining flex-wrap: wrap with a sensible flex-basis threshold enables intrinsic responsiveness without media queries."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.3",
+          "title": "CSS Grid Architecture (fr, minmax, auto-fit, Template Areas)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Intrinsic Auto-Fit Card Grid with repeat() and minmax()",
+              "problem_statement": "Create a responsive grid of cards that automatically adjusts column count so each card is at least 200px wide.",
+              "code": "<style>\n  .auto-grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\n    gap: 16px;\n  }\n  .tile { padding: 16px; background: #f1f5f9; }\n</style>\n<div class=\"auto-grid\">\n  <div class=\"tile\">Card 1</div><div class=\"tile\">Card 2</div><div\nclass=\"tile\">Card 3</div>\n</div>",
+              "expected_visual_output": "Renders 3 equal columns on wide screens, 2 columns on medium screens, and 1 full- width column on narrow screens automatically.",
+              "key_takeaway": "auto-fit collapses empty trailing tracks so existing items expand to fill 100% of the container width."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Named Dashboard Layout with grid-template-areas",
+              "problem_statement": "Construct a classic header-sidebar-main-footer application shell using ASCII-art grid-template-areas.",
+              "code": "<style>\n  .app-shell {\n    display: grid;\n    grid-template-columns: 180px 1fr;\n    grid-template-rows: auto 1fr auto;\n    grid-template-areas:\n      \"hdr  hdr\"\n      \"side main\"\n      \"ftr  ftr\";\n    gap: 8px;\n  }\n  .hdr { grid-area: hdr; } .side { grid-area: side; }\n  .main { grid-area: main; } .ftr { grid-area: ftr; }\n</style>\n<div class=\"app-shell\">\n  <header class=\"hdr\">Header</header><aside class=\"side\">Nav</aside>\n  <main class=\"main\">Content</main><footer class=\"ftr\">Footer</footer>\n</div>",
+              "expected_visual_output": "Header and footer span both columns while a 180px sidebar sits beside a flexible 1fr main content area.",
+              "key_takeaway": "grid-template-areas makes two-dimensional page geometry self-documenting and trivial to rearrange at mobile breakpoints."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Overlapping Hero Layers Without Position Absolute",
+              "problem_statement": "Stack a text caption directly over a background image by assigning both children to the same Grid cell (grid-area: 1 / 1).",
+              "code": "<style>\n  .stack-hero { display: grid; place-items: center; }\n  .stack-hero > * { grid-area: 1 / 1; }\n  .bg-layer { width: 100%; height: 120px; background: #0e7490; }\n  .fg-title { color: #ffffff; font-weight: 700; }\n</style>\n<div class=\"stack-hero\">\n  <div class=\"bg-layer\"></div>\n  <h3 class=\"fg-title\">Centered Overlay Title</h3>\n</div>",
+              "expected_visual_output": "Centers the white heading both horizontally and vertically over the teal background layer while keeping both elements in normal flow.",
+              "key_takeaway": "Assigning multiple Grid items to grid-area: 1 / 1 overlays layers cleanly while preserving intrinsic container height."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Responsive Web Design and Visual Polish",
+      "subtopics": [
+        {
+          "subtopic_id": "4.1",
+          "title": "Media Queries, Container Queries (@container), and Fluid clamp()",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Mobile-First Breakpoint and Dark Mode Media Query",
+              "problem_statement": "Scale a two-column layout at min-width: 768px and adapt surface colors automatically for prefers-color-scheme: dark.",
+              "code": "<style>\n  .panel { background: #ffffff; color: #0f172a; padding: 16px; }\n  @media (prefers-color-scheme: dark) {\n    .panel { background: #0f172a; color: #f8fafc; }\n  }\n  @media (min-width: 768px) {\n    .panel { display: flex; gap: 24px; }\n  }\n</style>\n<div class=\"panel\"><div>Col A</div><div>Col B</div></div>",
+              "expected_visual_output": "Stacks vertically on mobile viewports, switches to a side-by-side flex row above 768px, and inverts to dark slate in OS dark mode.",
+              "key_takeaway": "Mobile-first min-width queries layer desktop enhancements progressively onto a lightweight single-column baseline."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Fluid Typography with clamp()",
+              "problem_statement": "Scale a hero heading smoothly between 1.5rem and 2.75rem based on viewport width using clamp(min, preferred, max).",
+              "code": "<style>\n  .fluid-h1 {\n    font-size: clamp(1.5rem, 3vw + 1rem, 2.75rem);\n  }\n</style>\n<h1 class=\"fluid-h1\">Fluid Responsive Heading</h1>",
+              "expected_visual_output": "Never shrinks below 24px on phones, never exceeds 44px on ultra-wide monitors, and scales linearly in between.",
+              "key_takeaway": "Including a rem offset inside the preferred argument (3vw + 1rem) ensures fluid typography still respects browser text zoom accessibility."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Component-Level Responsiveness with @container",
+              "problem_statement": "Declare a container query context (container-type: inline-size) so a reusable profile widget switches to horizontal layout whenever its parent container exceeds 360px.",
+              "code": "<style>\n  .widget-host { container-type: inline-size; }\n  .profile-card { display: flex; flex-direction: column; gap: 8px; }\n  @container (min-width: 360px) {\n    .profile-card { flex-direction: row; align-items: center; }\n  }\n</style>\n<div class=\"widget-host\">\n  <div class=\"profile-card\"><strong>Avatar</strong><span>Bio Details</span></div>\n</div>",
+              "expected_visual_output": "Automatically arranges horizontally inside wide main columns and stacks vertically inside narrow sidebars regardless of overall window width.",
+              "key_takeaway": "Container queries decouple component layout from global viewport breakpoints, making UI widgets truly portable across slots."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.2",
+          "title": "Responsive Media (aspect-ratio, object-fit)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Preventing Layout Shift with aspect-ratio and object-fit",
+              "problem_statement": "Reserve a 16 / 9 thumbnail box before image download and crop photos cleanly without distortion using object-fit: cover.",
+              "code": "<style>\n  .thumb {\n    width: 100%;\n    aspect-ratio: 16 / 9;\n    object-fit: cover;\n    border-radius: 6px;\n  }\n</style>\n<img class=\"thumb\" src=\"cover.jpg\" alt=\"Course thumbnail\">",
+              "expected_visual_output": "Reserves an exact 16:9 frame immediately upon layout (zero CLS) and fills the frame cleanly without stretching aspect proportions.",
+              "key_takeaway": "Explicit aspect-ratio eliminates Cumulative Layout Shift (CLS) while object-fit: cover crops mismatched photo dimensions gracefully."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.3",
+          "title": "Transforms, Transitions, Keyframe Animations, and Filters",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Smooth Button Hover Transition with GPU Transform",
+              "problem_statement": "Animate a subtle upward lift and color transition on button hover using transition and transform: translateY(-2px).",
+              "code": "<style>\n  .cta {\n    background: #0e7490; color: #fff; padding: 10px 18px; border: none;\n    transition: transform 180ms ease, background-color 180ms ease;\n  }\n  .cta:hover { background: #155e75; transform: translateY(-2px); }\n</style>\n<button class=\"cta\">Start Learning</button>",
+              "expected_visual_output": "Smoothly darkens and lifts 2px over 180ms on pointer hover without shifting surrounding sibling elements.",
+              "key_takeaway": "Animating transform instead of margin-top or top avoids triggering expensive layout reflows."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Infinite Loading Spinner with @keyframes and Reduced Motion",
+              "problem_statement": "Create a rotating loading spinner with @keyframes spin and pause animation automatically when prefers-reduced-motion: reduce is active.",
+              "code": "<style>\n  @keyframes spin { to { transform: rotate(360deg); } }\n  .spinner {\n    width: 24px; height: 24px; border: 3px solid #cbd5e1;\n    border-top-color: #0e7490; border-radius: 50%;\n    animation: spin 0.8s linear infinite;\n  }\n  @media (prefers-reduced-motion: reduce) {\n    .spinner { animation: none; }\n  }\n</style>\n<div class=\"spinner\" aria-label=\"Loading\"></div>",
+              "expected_visual_output": "Spins smoothly at 60fps for standard users and stops spinning cleanly for users who prefer reduced motion.",
+              "key_takeaway": "Always respect prefers-reduced-motion so vestibular-sensitive users are never subjected to mandatory motion."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Frosted Glass Header with backdrop-filter: blur()",
+              "problem_statement": "Create a translucent frosted-glass navigation bar using semi-transparent RGBA background and backdrop-filter: blur(10px).",
+              "code": "<style>\n  .glass-bar {\n    background: rgba(255, 255, 255, 0.75);\n    backdrop-filter: blur(10px);\n    -webkit-backdrop-filter: blur(10px);\n    border-bottom: 1px solid rgba(15, 23, 42, 0.1);\n    padding: 12px 16px;\n  }\n</style>\n<div class=\"glass-bar\">Frosted Glass Header</div>",
+              "expected_visual_output": "Diffuses underlying content behind a 10px Gaussian blur while keeping foreground header text crisp and legible.",
+              "key_takeaway": "backdrop-filter requires a semi-transparent background alpha (< 1.0) so underlying pixels are visible to blur."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "Scalable CSS Architecture and Mastery",
+      "subtopics": [
+        {
+          "subtopic_id": "5.1",
+          "title": "CSS Custom Properties (Variables) and Dynamic Theming",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Design Tokens with :root Custom Properties and Fallbacks",
+              "problem_statement": "Define global color and spacing tokens on :root and reference them via var(-- token, fallback).",
+              "code": "<style>\n  :root { --brand: #0e7490; --space-md: 16px; }\n  .token-box { color: var(--brand); padding: var(--space-md, 12px); }\n</style>\n<div class=\"token-box\">Tokenized Styling</div>",
+              "expected_visual_output": "Applies #0e7490 text color and 16px padding, falling back to 12px only if --space- md is undefined.",
+              "key_takeaway": "CSS custom properties cascade dynamically at runtime and can be overridden on any subtree or theme attribute."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Instant Theme Switching via data-theme Attribute",
+              "problem_statement": "Swap surface and text tokens across an entire subtree by toggling data- theme=\"dark\" without duplicating component CSS.",
+              "code": "<style>\n  :root { --bg: #ffffff; --fg: #0f172a; }\n  [data-theme=\"dark\"] { --bg: #0f172a; --fg: #f8fafc; }\n  .themed-card { background: var(--bg); color: var(--fg); padding: 14px; }\n</style>\n<div data-theme=\"dark\"><div class=\"themed-card\">Dark Theme Card</div></div>",
+              "expected_visual_output": "Renders light text (#f8fafc) on a dark slate surface (#0f172a) purely through inherited custom property overrides.",
+              "key_takeaway": "Scoped custom property overrides let components remain completely theme-agnostic."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Type-Safe Custom Properties with @property",
+              "problem_statement": "Register a typed --hue angle property using @property so CSS can smoothly transition a custom variable inside a gradient.",
+              "code": "<style>\n  @property --hue {\n    syntax: \"<number>\";\n    inherits: false;\n    initial-value: 190;\n  }\n  .hue-box {\n    background: hsl(var(--hue), 75%, 40%);\n    transition: --hue 400ms ease;\n    color: #fff; padding: 12px;\n  }\n  .hue-box:hover { --hue: 260; }\n</style>\n<div class=\"hue-box\">Hover to Transition Hue</div>",
+              "expected_visual_output": "Smoothly interpolates the background hue from cyan (190) to violet (260) on hover.",
+              "key_takeaway": "Registering custom properties with @property informs the browser of their value syntax so they can be interpolated in transitions and animations."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.2",
+          "title": "Native CSS Nesting and Logical Properties",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Direction-Agnostic Spacing with Logical Properties",
+              "problem_statement": "Use margin-inline, padding-block, and border-inline-start so layouts adapt automatically to Left-to-Right (LTR) and Right-to-Left (RTL) languages.",
+              "code": "<style>\n  .callout {\n    padding-block: 10px;\n    padding-inline: 14px;\n    border-inline-start: 4px solid #0e7490;\n  }\n</style>\n<div dir=\"rtl\" class=\"callout\">ﻓﻲ  ﺑﻚ  ﻣﺮﺣﺒﺎCSS</div>",
+              "expected_visual_output": "Places the 4px teal accent border on the right edge in RTL mode and automatically on the left edge in LTR mode.",
+              "key_takeaway": "Logical properties (inline and block) replace physical left/right/top/bottom offsets for effortless internationalization."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Native CSS Nesting with & Parent Selector",
+              "problem_statement": "Co-locate a card component's base rules, nested title, and &:hover state inside a single native CSS ruleset without a preprocessor.",
+              "code": "<style>\n  .note-card {\n    border: 1px solid #cbd5e1; padding: 12px;\n    & h4 { margin: 0 0 4px 0; color: #0e7490; }\n    &:hover { border-color: #0e7490; }\n  }\n</style>\n<div class=\"note-card\"><h4>Native Nesting</h4><p>Zero build step.</p></div>",
+              "expected_visual_output": "Styles the nested heading in teal and highlights the outer card border on hover using native browser CSS nesting.",
+              "key_takeaway": "Native CSS nesting is supported across all modern evergreen browsers without Sass or PostCSS compilation."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.3",
+          "title": "BEM Naming Methodology and Feature Queries (@supports)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Flat, Predictable Selectors with BEM (Block__Element--Modifier)",
+              "problem_statement": "Structure an alert component using BEM naming (.alert, .alert__title, .alert--warning) to keep specificity uniformly flat at (0, 1, 0).",
+              "code": "<style>\n  .alert { padding: 12px; border-left: 4px solid #0e7490; background: #ecfeff; }\n  .alert__title { font-weight: 700; display: block; }\n  .alert--warning { border-left-color: #d97706; background: #fffbeb; }\n</style>\n<div class=\"alert alert--warning\">\n  <span class=\"alert__title\">Disk Space Low</span>Free up 2 GB.\n</div>",
+              "expected_visual_output": "Renders an amber-bordered warning alert with a bold title while maintaining single- class specificity across every rule.",
+              "key_takeaway": "BEM eliminates deep descendant chains and prevents accidental style collisions in large multi- team codebases."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Progressive Enhancement with @supports Feature Queries",
+              "problem_statement": "Provide a solid fallback background by default and upgrade to translucent backdrop-filter only when supported by the browser engine.",
+              "code": "<style>\n  .overlay { background: #ffffff; padding: 12px; }\n  @supports (backdrop-filter: blur(8px)) {\n    .overlay {\n      background: rgba(255, 255, 255, 0.8);\n      backdrop-filter: blur(8px);\n    }\n  }\n</style>\n<div class=\"overlay\">Progressively Enhanced Surface</div>",
+              "expected_visual_output": "Applies frosted blur on supporting browsers and falls back gracefully to an opaque white background on older engines.",
+              "key_takeaway": "@supports tests property-value support natively in CSS, allowing safe adoption of modern visual features without User-Agent sniffing."
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

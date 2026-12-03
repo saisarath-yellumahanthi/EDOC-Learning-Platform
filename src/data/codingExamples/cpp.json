@@ -1,12 +1,703 @@
 {
-  "repository": "C++20 STANDARD CURRICULUM REPOSITORY",
+  "repository": "C++17/C++20 STANDARD CURRICULUM REPOSITORY",
   "title": "C++ Programming: Unit-Wise Code Examples",
-  "description": "",
-  "standard": "C++20",
+  "description": "Complete, runnable Easy, Medium, and Hard programs mapped across Units I–V for interactive learning.",
+  "standard": "C++17/C++20",
   "summary": {
-    "total_units": 0,
-    "total_subtopics": 0,
-    "total_examples": 0
+    "total_units": 5,
+    "total_subtopics": 20,
+    "total_examples": 60
   },
-  "units": []
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "Problem Solving and Introduction to C++",
+      "subtopics": [
+        {
+          "subtopic_id": "1.1",
+          "title": "Program Structure, Character Set, and Namespaces",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Standard Output with std Namespace",
+              "problem_statement": "Print a formatted welcome message using <iostream> and explicit std:: scope qualification.",
+              "code": "#include <iostream>\nint main() {\n    // Explicit std:: avoids polluting the global namespace\n    std::cout << \"Welcome to Modern C++!\\n\";\n    std::cout << \"Object-Oriented & Systems Programming\\n\";\n    return 0;\n}",
+              "expected_output": "Welcome to Modern C++!\nObject-Oriented & Systems Programming",
+              "key_takeaway": "C++ places all standard library components inside the std namespace to prevent naming collisions across large projects."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Custom Namespaces to Resolve Identifier Collisions",
+              "problem_statement": "Define two separate namespaces (Physics and Finance) containing identically named rate constants and display both cleanly.",
+              "code": "#include <iostream>\nnamespace Physics {\n    const double rate = 9.81; // Acceleration due to gravity (m/s^2)\n}\nnamespace Finance {\n    const double rate = 0.075; // Annual interest rate (7.5%)\n}\nint main() {\n    std::cout << \"Gravity rate : \" << Physics::rate << \" m/s^2\\n\";\n    std::cout << \"Interest rate: \" << Finance::rate * 100 << \"%\\n\";\n    return 0;\n}",
+              "expected_output": "Gravity rate : 9.81 m/s^2\nInterest rate: 7.5%",
+              "key_takeaway": "Custom namespaces group logically related identifiers and allow identical names to coexist without ambiguity."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Nested Namespaces and Namespace Aliases",
+              "problem_statement": "Organize subsystem constants inside a C++17 nested namespace (Engine::Core::Config) and access them via a concise namespace alias.",
+              "code": "#include <iostream>\nnamespace Engine::Core::Config {\n    constexpr int MAX_ENTITIES = 4096;\n    constexpr double TICK_STEP = 0.016;\n}\nint main() {\n    // Create a short alias for deeply nested namespaces\n    namespace Cfg = Engine::Core::Config;\n    std::cout << \"Max Entities: \" << Cfg::MAX_ENTITIES << \"\\n\";\n    std::cout << \"Frame Step  : \" << Cfg::TICK_STEP << \" sec\\n\";\n    return 0;\n}",
+              "expected_output": "Max Entities: 4096\nFrame Step  : 0.016 sec",
+              "key_takeaway": "C++17 nested namespace syntax simplifies hierarchical module organization while namespace aliases keep call sites readable."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.2",
+          "title": "Variables, Constants, and Data Types",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Fundamental Data Types and Brace Initialization",
+              "problem_statement": "Declare integer, floating-point, character, and boolean variables using C++ uniform brace initialization and print them.",
+              "code": "#include <iostream>\nint main() {\n    int count{15};\n    double price{24.99};\n    char grade{'A'};\n    bool isActive{true};\n    std::cout << \"Count: \" << count << \", Price: $\" << price\n              << \", Grade: \" << grade << \", Active: \" << std::boolalpha << isActive\n<< \"\\n\";\n    return 0;\n}",
+              "expected_output": "Count: 15, Price: $24.99, Grade: A, Active: true",
+              "key_takeaway": "Uniform brace initialization ({}) prevents accidental narrowing conversions and works consistently across all C++ types."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Compile-Time constexpr Constants and Type Deduction",
+              "problem_statement": "Use constexpr for compile-time circle constants and auto for type deduction when computing sphere volume.",
+              "code": "#include <iostream>\nint main() {\n    constexpr double PI{3.14159265358979};\n    double radius{3.0};\n    // auto deduces double from the right-hand expression\n    auto volume = (4.0 / 3.0) * PI * radius * radius * radius;\n    std::cout << \"Sphere Volume (r=3.0): \" << volume << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Sphere Volume (r=3.0): 113.097",
+              "key_takeaway": "constexpr guarantees evaluation at compile time, while auto reduces verbosity without sacrificing static type safety."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Currency Denomination Breakdown with Integer Arithmetic",
+              "problem_statement": "Decompose an integer dollar amount into the fewest $100, $50, $20, $10, $5, and $1 bills using integer division and modulo.",
+              "code": "#include <iostream>\nint main() {\n    int amount{388};\n    int rem = amount;\n    int b100 = rem / 100; rem %= 100;\n    int b50  = rem / 50;  rem %= 50;\n    int b20  = rem / 20;  rem %= 20;\n    int b10  = rem / 10;  rem %= 10;\n    int b5   = rem / 5;   rem %= 5;\n    int b1   = rem;\n    std::cout << \"$\" << amount << \" -> $100:\" << b100 << \" $50:\" << b50\n              << \" $20:\" << b20 << \" $10:\" << b10 << \" $5:\" << b5 << \" $1:\" << b1\n<< \"\\n\";\n    return 0;\n}",
+              "expected_output": "$388 -> $100:3 $50:1 $20:1 $10:1 $5:1 $1:3",
+              "key_takeaway": "Chaining compound remainder assignments (rem %= denom) solves greedy denomination breakdowns in constant time."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.3",
+          "title": "Type Modifiers and Type Casting",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Inspecting Type Widths and Limits",
+              "problem_statement": "Display the byte sizes and maximum representable values of short, int, and long long using <climits>.",
+              "code": "#include <iostream>\n#include <climits>\nint main() {\n    std::cout << \"short     : \" << sizeof(short) << \" bytes, max = \" << SHRT_MAX <<\n\"\\n\";\n    std::cout << \"int       : \" << sizeof(int) << \" bytes, max = \" << INT_MAX <<\n\"\\n\";\n    std::cout << \"long long : \" << sizeof(long long) << \" bytes, max = \" <<\nLLONG_MAX << \"\\n\";\n    return 0;\n}",
+              "expected_output": "short     : 2 bytes, max = 32767\nint       : 4 bytes, max = 2147483647\nlong long : 8 bytes, max = 9223372036854775807",
+              "key_takeaway": "Type modifiers adjust storage width and signedness, which can be verified portably via sizeof and <climits>."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Explicit C++ static_cast for Floating-Point Division",
+              "problem_statement": "Compute an accurate batting average from two integers using static_cast<double> rather than C-style casts.",
+              "code": "#include <iostream>\nint main() {\n    int hits{87};\n    int atBats{290};\n    // static_cast is checked at compile time and easily searchable\n    double average = static_cast<double>(hits) / atBats;\n    std::cout << \"Batting Average: \" << average << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Batting Average: 0.3",
+              "key_takeaway": "C++ prefers static_cast<T> over C-style casts because it is type-checked at compile time and visually distinct in code reviews."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Fixed-Width Integers and Overflow-Safe Widening",
+              "problem_statement": "Use <cstdint> fixed-width types (uint16_t, uint64_t) to prevent overflow when multiplying large sensor readings.",
+              "code": "#include <iostream>\n#include <cstdint>\nint main() {\n    std::uint16_t samplesPerSec{48000};\n    std::uint16_t seconds{3600};\n    // Widen to 64-bit unsigned before multiplying to avoid 16/32-bit overflow\n    std::uint64_t totalSamples =\n        static_cast<std::uint64_t>(samplesPerSec) * seconds;\n    std::cout << \"Total Audio Samples (1 hr): \" << totalSamples << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Total Audio Samples (1 hr): 172800000",
+              "key_takeaway": "Casting the first operand to std::uint64_t promotes the multiplication before overflow can occur on narrower integer widths."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.4",
+          "title": "Expressions and Statements",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Operator Precedence and Associativity",
+              "problem_statement": "Demonstrate how precedence rules evaluate compound arithmetic expressions with and without grouping parentheses.",
+              "code": "#include <iostream>\nint main() {\n    int expr1 = 20 - 6 / 2 + 3 * 4;\n    int expr2 = (20 - 6) / (2 + 3) * 4;\n    std::cout << \"20 - 6 / 2 + 3 * 4     = \" << expr1 << \"\\n\";\n    std::cout << \"(20 - 6) / (2 + 3) * 4 = \" << expr2 << \"\\n\";\n    return 0;\n}",
+              "expected_output": "20 - 6 / 2 + 3 * 4     = 29\n(20 - 6) / (2 + 3) * 4 = 8",
+              "key_takeaway": "Multiplicative operators (*, /, %) evaluate left-to-right before additive operators (+, -)."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Quadratic Discriminant Expression",
+              "problem_statement": "Evaluate the discriminant b² - 4ac for a quadratic equation and report whether real roots exist.",
+              "code": "#include <iostream>\nint main() {\n    double a{2.0}, b{-7.0}, c{3.0};\n    double discriminant = (b * b) - (4.0 * a * c);\n    std::cout << \"Discriminant: \" << discriminant << \"\\n\";\n    std::cout << \"Has Real Roots: \" << std::boolalpha << (discriminant >= 0.0) <<\n\"\\n\";\n    return 0;\n}",
+              "expected_output": "Discriminant: 25\nHas Real Roots: true",
+              "key_takeaway": "Relational expressions in C++ evaluate directly to the native bool type (true or false)."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Seconds to HH:MM:SS Time Decomposition",
+              "problem_statement": "Convert a raw duration of 93784 seconds into days, hours, minutes, and seconds using sequential arithmetic expressions.",
+              "code": "#include <iostream>\nint main() {\n    constexpr int SEC_PER_MIN{60};\n    constexpr int SEC_PER_HR{3600};\n    constexpr int SEC_PER_DAY{86400};\n    int totalSec{93784};\n    int days  = totalSec / SEC_PER_DAY;\n    int hours = (totalSec % SEC_PER_DAY) / SEC_PER_HR;\n    int mins  = (totalSec % SEC_PER_HR) / SEC_PER_MIN;\n    int secs  = totalSec % SEC_PER_MIN;\n    std::cout << totalSec << \"s = \" << days << \"d \"\n              << hours << \"h \" << mins << \"m \" << secs << \"s\\n\";\n    return 0;\n}",
+              "expected_output": "93784s = 1d 2h 3m 4s",
+              "key_takeaway": "Combining constexpr unit divisors with modulo remainders yields clean, self-documenting unit conversions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Operators, Input/Output, Decision Making, and Loops",
+      "subtopics": [
+        {
+          "subtopic_id": "2.1",
+          "title": "Stream I/O and Stream Manipulators (setw, setprecision)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Interactive Stream Input and Output",
+              "problem_statement": "Prompt the user for their age and height using std::cin and display a formatted summary via std::cout.",
+              "code": "#include <iostream>\nint main() {\n    int age{0};\n    double height{0.0};\n    std::cout << \"Enter age and height (m): \";\n    std::cin >> age >> height;\n    std::cout << \"Age: \" << age << \" yrs | Height: \" << height << \" m\" <<\nstd::endl;\n    return 0;\n}",
+              "expected_output": "Enter age and height (m): 21 1.75\nAge: 21 yrs | Height: 1.75 m",
+              "key_takeaway": "Stream extraction (>>) automatically skips leading whitespace and parses tokens according to the target variable's type."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Fixed Decimal Precision with <iomanip>",
+              "problem_statement": "Format currency and tax totals to exactly two decimal places using std::fixed and std::setprecision(2).",
+              "code": "#include <iostream>\n#include <iomanip>\nint main() {\n    double subtotal{149.5};\n    double tax = subtotal * 0.0825;\n    std::cout << std::fixed << std::setprecision(2);\n    std::cout << \"Subtotal: $\" << subtotal << \"\\n\";\n    std::cout << \"Tax     : $\" << tax << \"\\n\";\n    std::cout << \"Total   : $\" << (subtotal + tax) << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Subtotal: $149.50\nTax     : $12.33\nTotal   : $161.83",
+              "key_takeaway": "Unlike std::setw, std::fixed and std::setprecision are sticky manipulators that remain active for all subsequent stream outputs."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Aligned Multi-Column Ledger Table",
+              "problem_statement": "Render a neat columnar invoice using std::left, std::right, std::setw, and std::setfill.",
+              "code": "#include <iostream>\n#include <iomanip>\nint main() {\n    std::cout << std::left << std::setw(18) << \"Item\"\n              << std::right << std::setw(6) << \"Qty\"\n              << std::setw(12) << \"Amount\" << \"\\n\";\n    std::cout << std::setfill('-') << std::setw(36) << \"\" << std::setfill(' ') <<\n\"\\n\";\n    std::cout << std::fixed << std::setprecision(2);\n    std::cout << std::left << std::setw(18) << \"Mechanical Keybd\"\n              << std::right << std::setw(6) << 2\n              << std::setw(12) << 179.98 << \"\\n\";\n    std::cout << std::left << std::setw(18) << \"USB-C Dock\"\n              << std::right << std::setw(6) << 1\n              << std;<< std::setw(12) << 64.50 << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Item                 Qty      Amount\n------------------------------------\nMechanical Keybd       2      179.98\nUSB-C Dock             1       64.50",
+              "key_takeaway": "std::setw(n) applies only to the very next insertion operation, so it must be specified before each column field."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.2",
+          "title": "Scope Resolution (::), Conditional, and Memory Operators (new, delete)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Accessing Hidden Globals via Scope Resolution (::)",
+              "problem_statement": "Access a global variable shadowed by a local variable of the same name using the unary scope resolution operator (::).",
+              "code": "#include <iostream>\nint status = 200; // Global variable\nint main() {\n    int status = 404; // Shadows global status\n    std::cout << \"Local status : \" << status << \"\\n\";\n    std::cout << \"Global status: \" << ::status << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Local status : 404\nGlobal status: 200",
+              "key_takeaway": "Prefixing an identifier with :: instructs the compiler to look up the name in the global namespace rather than local scope."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Single Heap Object Allocation with new and delete",
+              "problem_statement": "Dynamically allocate a double on the free store using new, compute its square root via <cmath>, and release it with delete.",
+              "code": "#include <iostream>\n#include <cmath>\nint main() {\n    double* ptr = new double{144.0};\n    std::cout << \"Value: \" << *ptr << \" | Sqrt: \" << std::sqrt(*ptr) << \"\\n\";\n    delete ptr;\n    ptr = nullptr; // Nullify to prevent dangling pointer dereference\n    return 0;\n}",
+              "expected_output": "Value: 144 | Sqrt: 12",
+              "key_takeaway": "Every scalar new allocation must be paired with a single delete and reset to nullptr to prevent memory leaks."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Dynamic Array Allocation with new[] and delete[]",
+              "problem_statement": "Allocate a runtime-sized array of N readings with new[], compute the standard variance, and free the array with delete[].",
+              "code": "#include <iostream>\nint main() {\n    int n{4};\n    double* vals = new double[n]{10.0, 12.0, 23.0, 23.0};\n    double sum{0.0};\n    for (int i = 0; i < n; ++i) sum += vals[i];\n    double mean = sum / n;\n    double sqDiffSum{0.0};\n    for (int i = 0; i < n; ++i) {\n        double diff = vals[i] - mean;\n        sqDiffSum += diff * diff;\n    }\n    std::cout << \"Mean: \" << mean << \" | Variance: \" << (sqDiffSum / n) << \"\\n\";\n    delete[] vals; // Must match new[] with delete[]\n    vals = nullptr;\n    return 0;\n}",
+              "expected_output": "Mean: 17 | Variance: 35.5",
+              "key_takeaway": "Array allocations created with new T[n] must always be released with array delete[] rather than scalar delete."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.3",
+          "title": "Decision Making (if, nested if-else, switch)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Grade Classification with if-else Ladder",
+              "problem_statement": "Convert a numeric exam score into a letter grade using an if / else if / else chain.",
+              "code": "#include <iostream>\nint main() {\n    int score{84};\n    if (score >= 90)      std::cout << \"Grade: A\\n\";\n    else if (score >= 80) std::cout << \"Grade: B\\n\";\n    else if (score >= 70) std::cout << \"Grade: C\\n\";\n    else                  std::cout << \"Grade: F\\n\";\n    return 0;\n}",
+              "expected_output": "Grade: B",
+              "key_takeaway": "Ordering threshold checks from highest to lowest ensures each condition only needs a single lower-bound comparison."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Triangle Validity and Type Classifier",
+              "problem_statement": "Check whether three side lengths form a valid triangle using the triangle inequality, then classify it as Equilateral, Isosceles, or Scalene.",
+              "code": "#include <iostream>\nint main() {\n    int a{5}, b{5}, c{8};\n    if (a + b > c && a + c > b && b + c > a) {\n        if (a == b && b == c) {\n            std::cout << \"Equilateral Triangle\\n\";\n        } else if (a == b || b == c || a == c) {\n            std::cout << \"Isosceles Triangle\\n\";\n        } else {\n            std::cout << \"Scalene Triangle\\n\";\n        }\n    } else {\n        std::cout << \"Invalid Triangle Sides\\n\";\n    }\n    return 0;\n}",
+              "expected_output": "Isosceles Triangle",
+              "key_takeaway": "Nested conditionals validate structural preconditions first before executing fine-grained classification logic."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "C++17 switch with Initializer for Days in Month",
+              "problem_statement": "Determine the number of days in a given month and year using a C++17 switch statement with an inline initializer.",
+              "code": "#include <iostream>\nint main() {\n    int month{2}, year{2024};\n    switch (bool isLeap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);\nmonth) {\n        case 1: case 3: case 5: case 7: case 8: case 10: case 12:\n            std::cout << \"31 days\\n\";\n            break;\n        case 4: case 6: case 9: case 11:\n            std::cout << \"30 days\\n\";\n            break;\n        case 2:\n            std::cout << (isLeap ? \"29 days\\n\" : \"28 days\\n\");\n            break;\n        default:\n            std::cout << \"Invalid month\\n\";\n    }\n    return 0;\n}",
+              "expected_output": "29 days",
+              "key_takeaway": "C++17 switch (init; condition) scopes helper variables like isLeap strictly to the switch block."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.4",
+          "title": "Loops, Range-Based for, and Loop Control",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Range-Based for Loop Over an Initializer List",
+              "problem_statement": "Iterate cleanly over a sequence of values using C++11 range-based for syntax without manual index variables.",
+              "code": "#include <iostream>\nint main() {\n    int total{0};\n    for (int val : {10, 20, 30, 40, 50}) {\n        total += val;\n    }\n    std::cout << \"Sum: \" << total << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Sum: 150",
+              "key_takeaway": "Range-based for eliminates off-by-one indexing bugs when traversing every element in a sequence."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Input Validation Loop with do-while and Stream Recovery",
+              "problem_statement": "Repeatedly prompt for an integer between 1 and 10 using do-while, clearing error flags if invalid text is entered.",
+              "code": "#include <iostream>\n#include <limits>\nint main() {\n    int choice{0};\n    do {\n        std::cout << \"Enter rating (1-10): \";\n        if (!(std::cin >> choice)) {\n            std::cin.clear();\n            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\\n');\n            choice = 0;\n        }\n    } while (choice < 1 || choice > 10);\n    std::cout << \"Accepted rating: \" << choice << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Enter rating (1-10): 15\nEnter rating (1-10): 8\nAccepted rating: 8",
+              "key_takeaway": "A do-while loop guarantees at least one prompt execution, and std::cin.clear() prevents infinite loops on non-numeric input."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Fibonacci Sequence and Golden Ratio Convergence",
+              "problem_statement": "Generate the first 12 Fibonacci numbers using a for loop with comma-operator state updates and observe the ratio converging toward φ.",
+              "code": "#include <iostream>\n#include <iomanip>\nint main() {\n    long long prev{0}, curr{1};\n    std::cout << std::fixed << std::setprecision(6);\n    for (int i = 1; i <= 12; ++i) {\n        std::cout << \"F(\" << std::setw(2) << i << \") = \" << std::setw(4) << curr;\n        if (prev > 0) {\n            std::cout << \" | Ratio: \" << static_cast<double>(curr) / prev;\n        }\n        std::cout << \"\\n\";\n        long long next = prev + curr;\n        prev = curr;\n        curr = next;\n    }\n    return 0;\n}",
+              "expected_output": "F( 1) =    1\nF( 2) =    1 | Ratio: 1.000000\nF( 3) =    2 | Ratio: 2.000000\nF( 4) =    3 | Ratio: 1.500000\nF( 5) =    5 | Ratio: 1.666667\nF( 6) =    8 | Ratio: 1.600000\nF( 7) =   13 | Ratio: 1.625000\nF( 8) =   21 | Ratio: 1.615385\nF( 9) =   34 | Ratio: 1.619048\nF(10) =   55 | Ratio: 1.617647\nF(11) =   89 | Ratio: 1.618182\nF(12) =  144 | Ratio: 1.617978",
+              "key_takeaway": "Iterative state-sliding computes Fibonacci numbers in O(n) time and O(1) auxiliary space without recursion overhead."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "Arrays, Strings, Pointers, and Classes",
+      "subtopics": [
+        {
+          "subtopic_id": "3.1",
+          "title": "Arrays and std::string Methods",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "std::string Construction, Concatenation, and Methods",
+              "problem_statement": "Combine strings using +, inspect .length(), and extract a substring using .substr().",
+              "code": "#include <iostream>\n#include <string>\nint main() {\n    std::string first{\"Modern\"};\n    std::string second{\"C++20\"};\n    std::string full = first + \" \" + second;\n    std::cout << \"Full  : \" << full << \" (len=\" << full.length() << \")\\n\";\n    std::cout << \"Substr: \" << full.substr(7, 5) << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Full  : Modern C++20 (len=12)\nSubstr: C++20",
+              "key_takeaway": "Unlike raw C char arrays, std::string manages its own heap buffer automatically and provides bounds-aware methods."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Searching and Replacing Substrings in std::string",
+              "problem_statement": "Locate every occurrence of a target word in a sentence using .find() and replace it using .replace().",
+              "code": "#include <iostream>\n#include <string>\nint main() {\n    std::string text{\"C is fast. C is powerful.\"};\n    std::string target{\"C\"};\n    std::string replacement{\"C++\"};\n    std::size_t pos = 0;\n    while ((pos = text.find(target, pos)) != std::string::npos) {\n        text.replace(pos, target.length(), replacement);\n        pos += replacement.length();\n    }\n    std::cout << text << \"\\n\";\n    return 0;\n}",
+              "expected_output": "C++ is fast. C++ is powerful.",
+              "key_takeaway": "Advancing pos by replacement.length() prevents infinite loops when the replacement string contains the search target."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "2D Matrix Transpose",
+              "problem_statement": "Compute the transpose of a 2×3 integer matrix into a 3×2 matrix and display both grids.",
+              "code": "#include <iostream>\nint main() {\n    int mat[2][3] = {{1, 2, 3}, {4, 5, 6}};\n    int trans[3][2]{};\n    for (int r = 0; r < 2; ++r) {\n        for (int c = 0; c < 3; ++c) {\n            trans[c][r] = mat[r][c];\n        }\n    }\n    std::cout << \"Transposed (3x2):\\n\";\n    for (int r = 0; r < 3; ++r) {\n        for (int c = 0; c < 2; ++c) {\n            std::cout << trans[r][c] << \" \";\n        }\n        std::cout << \"\\n\";\n    }\n    return 0;\n}",
+              "expected_output": "Transposed (3x2):\n1 4\n2 5\n3 6",
+              "key_takeaway": "Transposing swaps row and column indices (trans[c][r] = mat[r][c]) across rectangular dimensions."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.2",
+          "title": "Pointers, References, and Smart Pointers",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Lvalue References vs. Pointers",
+              "problem_statement": "Contrast an alias reference (int&) with a pointer (int*) modifying the same underlying variable.",
+              "code": "#include <iostream>\nint main() {\n    int score{50};\n    int& ref = score;  // Alias; must be bound at initialization\n    int* ptr = &score; // Holds address; can be reassigned\n    ref += 10;\n    *ptr += 15;\n    std::cout << \"Final score: \" << score << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Final score: 75",
+              "key_takeaway": "References act as non-null, non-reseatable aliases, whereas pointers are first-class address objects that require dereferencing."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Exclusive Ownership with std::unique_ptr",
+              "problem_statement": "Allocate a dynamic array safely using std::make_unique from <memory> so memory is reclaimed automatically without delete[].",
+              "code": "#include <iostream>\n#include <memory>\nint main() {\n    auto arr = std::make_unique<int[]>(4);\n    for (int i = 0; i < 4; ++i) arr[i] = (i + 1) * 10;\n    std::cout << \"Unique array: \";\n    for (int i = 0; i < 4; ++i) std::cout << arr[i] << \" \";\n    std::cout << \"\\n\";\n    return 0; // Automatic RAII cleanup here\n}",
+              "expected_output": "Unique array: 10 20 30 40",
+              "key_takeaway": "std::unique_ptr enforces sole ownership and automatically frees heap memory when leaving scope (RAII)."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Shared Ownership and Reference Counting with std::shared_ptr",
+              "problem_statement": "Demonstrate reference-counted shared ownership using std::shared_ptr and observe .use_count() across nested scopes.",
+              "code": "#include <iostream>\n#include <memory>\nint main() {\n    auto p1 = std::make_shared<int>(999);\n    std::cout << \"Initial use_count: \" << p1.use_count() << \"\\n\";\n    {\n        std::shared_ptr<int> p2 = p1; // Shares ownership\n        std::cout << \"Inside block count: \" << p1.use_count() << \", val=\" << *p2 <<\n\"\\n\";\n    } // p2 destroyed; count decrements\n    std::cout << \"After block count : \" << p1.use_count() << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Initial use_count: 1\nInside block count: 2, val=999\nAfter block count : 1",
+              "key_takeaway": "std::shared_ptr maintains an atomic control block counter and destroys the managed object only when the last owner exits scope."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.3",
+          "title": "Classes, Objects, and Access Specifiers",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Encapsulating Data with private and public",
+              "problem_statement": "Define a Rectangle class with private dimensions, public setter/getter methods, and an area() member function.",
+              "code": "#include <iostream>\nclass Rectangle {\nprivate:\n    double width{1.0};\n    double height{1.0};\npublic:\n    void setDimensions(double w, double h) {\n        if (w > 0 && h > 0) {\n            width = w;\n            height = h;\n        }\n    }\n    double area() const { return width * height; }\n};\nint main() {\n    Rectangle rect;\n    rect.setDimensions(5.5, 4.0);\n    std::cout << \"Rectangle Area: \" << rect.area() << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Rectangle Area: 22",
+              "key_takeaway": "Marking data members private enforces class invariants through validated public member functions, while const promises read-only inspection."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "BankAccount Class with Balance Invariants",
+              "problem_statement": "Implement a BankAccount class that prevents negative deposits and overdrafts while tracking current balance.",
+              "code": "#include <iostream>\n#include <string>\nclass BankAccount {\nprivate:\n    std::string owner;\n    double balance{0.0};\npublic:\n    void init(const std::string& name, double initial) {\n        owner = name;\n        if (initial > 0.0) balance = initial;\n    }\n    void deposit(double amt) {\n        if (amt > 0.0) balance += amt;\n    }\n    bool withdraw(double amt) {\n        if (amt > 0.0 && amt <= balance) {\n            balance -= amt;\n            return true;\n        }\n        return false;\n    }\n    void printSummary() const {\n        std::cout << owner << \" Balance: $\" << balance << \"\\n\";\n    }\n};\nint main() {\n    BankAccount acc;\n    acc.init(\"Arjun\", 500.0);\n    acc.deposit(250.0);\n    acc.withdraw(120.0);\n    acc.printSummary();\n    return 0;\n}",
+              "expected_output": "Arjun Balance: $630",
+              "key_takeaway": "Encapsulation protects internal state from invalid external mutations and provides a clear behavioral contract."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Method Chaining Using the this Pointer",
+              "problem_statement": "Build a fluent QueryBuilder class whose methods return *this by reference to enable chained method calls.",
+              "code": "#include <iostream>\n#include <string>\nclass QueryBuilder {\nprivate:\n    std::string query;\npublic:\n    QueryBuilder& select(const std::string& cols) {\n        this->query += \"SELECT \" + cols + \" \";\n        return *this;\n    }\n    QueryBuilder& from(const std::string& table) {\n        this->query += \"FROM \" + table + \" \";\n        return *this;\n    }\n    QueryBuilder& where(const std::string& cond) {\n        this->query += \"WHERE \" + cond + \";\";\n        return *this;\n    }\n    std::string str() const { return query; }\n};\nint main() {\n    QueryBuilder qb;\n    std::string sql = qb.select(\"id, name\").from(\"users\").where(\"active =\n1\").str();\n    std::cout << sql << \"\\n\";\n    return 0;\n}",
+              "expected_output": "SELECT id, name FROM users WHERE active = 1;",
+              "key_takeaway": "Returning *this by reference allows mutating methods to be chained sequentially on the same object instance."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.4",
+          "title": "Constructors (Default, Parameterized, Copy) and Destructors",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Default and Parameterized Constructors with Initializer Lists",
+              "problem_statement": "Overload default and parameterized constructors on a Point2D class using member initializer lists.",
+              "code": "#include <iostream>\nclass Point2D {\nprivate:\n    int x, y;\npublic:\n    Point2D() : x{0}, y{0} {}\n    Point2D(int xVal, int yVal) : x{xVal}, y{yVal} {}\n    void print() const {\n        std::cout << \"(\" << x << \", \" << y << \")\\n\";\n    }\n};\nint main() {\n    Point2D origin;\n    Point2D target{12, -5};\n    origin.print();\n    target.print();\n    return 0;\n}",
+              "expected_output": "(0, 0)\n(12, -5)",
+              "key_takeaway": "Member initializer lists initialize fields directly upon construction rather than default-initializing and reassigning them."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Constructor and Destructor Lifecycle Tracing",
+              "problem_statement": "Log construction and deterministic destruction order for automatic objects entering and exiting an inner block scope.",
+              "code": "#include <iostream>\n#include <string>\nclass ScopedLogger {\nprivate:\n    std::string tag;\npublic:\n    explicit ScopedLogger(const std::string& t) : tag{t} {\n        std::cout << \"[Acquire] \" << tag << \"\\n\";\n    }\n    ~ScopedLogger() {\n        std::cout << \"[Release] \" << tag << \"\\n\";\n    }\n};\nint main() {\n    ScopedLogger outer{\"Outer\"};\n    {\n        ScopedLogger inner{\"Inner\"};\n    }\n    return 0;\n}",
+              "expected_output": "[Acquire] Outer\n[Acquire] Inner\n[Release] Inner\n[Release] Outer",
+              "key_takeaway": "C++ destructors execute deterministically in reverse order of construction (LIFO) as stack frames unwind."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Deep Copy Constructor and Destructor (Rule of Three)",
+              "problem_statement": "Implement a dynamic IntBuffer class with a deep copy constructor and destructor so copying an object duplicates its heap buffer independently.",
+              "code": "#include <iostream>\nclass IntBuffer {\nprivate:\n    int* data;\n    int size;\npublic:\n    IntBuffer(int n, int fillVal) : data{new int[n]}, size{n} {\n        for (int i = 0; i < size; ++i) data[i] = fillVal;\n    }\n    // Deep copy constructor\n    IntBuffer(const IntBuffer& other) : data{new int[other.size]}, size{other.size}\n{\n        for (int i = 0; i < size; ++i) data[i] = other.data[i];\n    }\n    ~IntBuffer() { delete[] data; }\n    void set(int idx, int val) { data[idx] = val; }\n    int get(int idx) const { return data[idx]; }\n};\nint main() {\n    IntBuffer buf1(3, 10);\n    IntBuffer buf2 = buf1; // Invokes deep copy constructor\n    buf2.set(0, 99);\n    std::cout << \"buf1[0] = \" << buf1.get(0) << \" | buf2[0] = \" << buf2.get(0) <<\n\"\\n\";\n    return 0;\n}",
+              "expected_output": "buf1[0] = 10 | buf2[0] = 99",
+              "key_takeaway": "Classes managing raw heap pointers must define a deep copy constructor to prevent double- free crashes and shared aliasing bugs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Functions, Overloading, Inheritance, and Polymorphism",
+      "subtopics": [
+        {
+          "subtopic_id": "4.1",
+          "title": "Inline Functions, Default Arguments, Reference Passing & Overloading",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Default Arguments and Inline Functions",
+              "problem_statement": "Write an inline function power whose exponent defaults to 2 when omitted by the caller.",
+              "code": "#include <iostream>\ninline int power(int base, int exp = 2) {\n    int result = 1;\n    for (int i = 0; i < exp; ++i) result *= base;\n    return result;\n}\nint main() {\n    std::cout << \"5^2 (default): \" << power(5) << \"\\n\";\n    std::cout << \"2^5 (explicit): \" << power(2, 5) << \"\\n\";\n    return 0;\n}",
+              "expected_output": "5^2 (default): 25\n2^5 (explicit): 32",
+              "key_takeaway": "Default arguments must appear from right to left in the parameter list and let one function serve multiple arities."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Function Overloading for Geometry Areas",
+              "problem_statement": "Overload an area function for circles (1 parameter), rectangles (2 parameters), and triangles (3 sides via Heron's formula).",
+              "code": "#include <iostream>\n#include <cmath>\ndouble area(double radius) {\n    return 3.14159 * radius * radius;\n}\ndouble area(double length, double width) {\n    return length * width;\n}\ndouble area(double a, double b, double c) {\n    double s = (a + b + c) / 2.0;\n    return std::sqrt(s * (s - a) * (s - b) * (s - c));\n}\nint main() {\n    std::cout << \"Circle   : \" << area(3.0) << \"\\n\";\n    std::cout << \"Rectangle: \" << area(4.0, 6.0) << \"\\n\";\n    std::cout << \"Triangle : \" << area(3.0, 4.0, 5.0) << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Circle   : 28.2743\nRectangle: 24\nTriangle : 6",
+              "key_takeaway": "C++ resolves overloaded functions at compile time based on the number and types of arguments passed."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Pass by Reference vs. Const Reference",
+              "problem_statement": "Implement a generic-style string normalization helper taking a mutable std::string& and a read-only const std::string& suffix.",
+              "code": "#include <iostream>\n#include <string>\n#include <cctype>\nvoid formatTag(std::string& target, const std::string& prefix) {\n    for (char& ch : target) {\n        ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));\n    }\n    target = prefix + \"-\" + target;\n}\nint main() {\n    std::string code{\"cpp20\"};\n    formatTag(code, \"STD\");\n    std::cout << \"Formatted Tag: \" << code << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Formatted Tag: STD-CPP20",
+              "key_takeaway": "Passing objects by const& avoids expensive deep copies while non-const & communicates intentional in-place mutation."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.2",
+          "title": "Recursion, Static Class Members, and Friend Functions",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Recursive Power Computation",
+              "problem_statement": "Compute x^n in O(log n) recursive calls using exponentiation by squaring.",
+              "code": "#include <iostream>\nlong long fastPow(long long base, int exp) {\n    if (exp == 0) return 1;\n    long long half = fastPow(base, exp / 2);\n    if (exp % 2 == 0) return half * half;\n    return base * half * half;\n}\nint main() {\n    std::cout << \"3^10 = \" << fastPow(3, 10) << \"\\n\";\n    return 0;\n}",
+              "expected_output": "3^10 = 59049",
+              "key_takeaway": "Halving the exponent at each recursive step reduces multiplication depth from linear O(n) to logarithmic O(log n)."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Static Class Members for Active Instance Counting",
+              "problem_statement": "Track how many Session objects currently exist in memory using an inline static member variable and static getter.",
+              "code": "#include <iostream>\nclass Session {\nprivate:\n    static inline int activeCount{0};\npublic:\n    Session()  { ++activeCount; }\n    ~Session() { --activeCount; }\n    static int getActiveCount() { return activeCount; }\n};\nint main() {\n    Session s1;\n    {\n        Session s2, s3;\n        std::cout << \"Active inside block : \" << Session::getActiveCount() << \"\\n\";\n    }\n    std::cout << \"Active outside block: \" << Session::getActiveCount() << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Active inside block : 3\nActive outside block: 1",
+              "key_takeaway": "C++17 static inline data members belong to the class as a whole rather than any individual object instance."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Friend Function for Private Vault Auditing",
+              "problem_statement": "Grant a non-member auditTransfer function friend access to inspect private balances of two Vault instances.",
+              "code": "#include <iostream>\nclass Vault {\nprivate:\n    int id;\n    double reserves;\npublic:\n    Vault(int i, double r) : id{i}, reserves{r} {}\n    friend void auditPair(const Vault& a, const Vault& b);\n};\nvoid auditPair(const Vault& a, const Vault& b) {\n    std::cout << \"Combined Reserves (Vault \" << a.id << \" + \" << b.id\n              << \"): $\" << (a.reserves + b.reserves) << \"\\n\";\n}\nint main() {\n    Vault v1{1, 15000.0}, v2{2, 27500.0};\n    auditPair(v1, v2);\n    return 0;\n}",
+              "expected_output": "Combined Reserves (Vault 1 + 2): $42500",
+              "key_takeaway": "friend declarations grant selective non-member functions access to private internals without making fields globally public."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.3",
+          "title": "Operator Overloading (Unary and Binary)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Binary + Overloading for 2D Vectors",
+              "problem_statement": "Overload the binary + operator on a Vec2 class to add two 2D vectors algebraically.",
+              "code": "#include <iostream>\nclass Vec2 {\npublic:\n    double x, y;\n    Vec2(double xVal = 0.0, double yVal = 0.0) : x{xVal}, y{yVal} {}\n    Vec2 operator+(const Vec2& rhs) const {\n        return Vec2{x + rhs.x, y + rhs.y};\n    }\n};\nint main() {\n    Vec2 v1{2.5, 4.0}, v2{1.5, -1.0};\n    Vec2 sum = v1 + v2;\n    std::cout << \"Sum: (\" << sum.x << \", \" << sum.y << \")\\n\";\n    return 0;\n}",
+              "expected_output": "Sum: (4, 3)",
+              "key_takeaway": "Marking binary arithmetic operators const allows adding temporary and constant objects seamlessly."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Unary Prefix and Postfix ++ Overloading",
+              "problem_statement": "Overload both prefix (++c) and postfix (c++) increment operators on a bounded Counter class.",
+              "code": "#include <iostream>\nclass Counter {\nprivate:\n    int val{0};\npublic:\n    explicit Counter(int v = 0) : val{v} {}\n    Counter& operator++() {    // Prefix\n        ++val;\n        return *this;\n    }\n    Counter operator++(int) {  // Postfix (dummy int parameter)\n        Counter old = *this;\n        ++val;\n        return old;\n    }\n    int value() const { return val; }\n};\nint main() {\n    Counter c{5};\n    std::cout << \"Postfix returns: \" << (c++).value() << \"\\n\";\n    std::cout << \"Prefix returns : \" << (++c).value() << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Postfix returns: 5\nPrefix returns : 7",
+              "key_takeaway": "Postfix operator++(int) uses a dummy int parameter to distinguish its signature from prefix operator++()."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Stream Insertion (<<) and Equality (==) Overloading",
+              "problem_statement": "Overload operator<< as a friend function and operator== on a Complex number class.",
+              "code": "#include <iostream>\nclass Complex {\nprivate:\n    double real, imag;\npublic:\n    Complex(double r, double i) : real{r}, imag{i} {}\n    bool operator==(const Complex& rhs) const {\n        return real == rhs.real && imag == rhs.imag;\n    }\n    friend std::ostream& operator<<(std::ostream& os, const Complex& c) {\n        return os << c.real << (c.imag >= 0 ? \" + \" : \" - \")\n                  << (c.imag >= 0 ? c.imag : -c.imag) << \"i\";\n    }\n};\nint main() {\n    Complex z1{3.0, -4.0}, z2{3.0, -4.0};\n    std::cout << \"z1 = \" << z1 << \" | Equal: \" << std::boolalpha << (z1 == z2) <<\n\"\\n\";\n    return 0;\n}",
+              "expected_output": "z1 = 3 - 4i | Equal: true",
+              "key_takeaway": "Stream insertion << must be a non-member (usually friend) function because its left-hand operand is std::ostream."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.4",
+          "title": "Inheritance, Virtual Functions, and Abstract Classes",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Single Inheritance and Base Constructor Chaining",
+              "problem_statement": "Derive a Car class from a Vehicle base class, forwarding constructor arguments to the base class initializer.",
+              "code": "#include <iostream>\n#include <string>\nclass Vehicle {\nprotected:\n    std::string brand;\npublic:\n    explicit Vehicle(const std::string& b) : brand{b} {}\n};\nclass Car : public Vehicle {\nprivate:\n    int doors;\npublic:\n    Car(const std::string& b, int d) : Vehicle{b}, doors{d} {}\n    void describe() const {\n        std::cout << brand << \" Sedan (\" << doors << \" doors)\\n\";\n    }\n};\nint main() {\n    Car myCar{\"Honda\", 4};\n    myCar.describe();\n    return 0;\n}",
+              "expected_output": "Honda Sedan (4 doors)",
+              "key_takeaway": "Base class subobjects are always constructed first via the derived class's member initializer list."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Runtime Polymorphism with virtual and override",
+              "problem_statement": "Dispatch derived speak() implementations dynamically through a base class pointer using virtual and override.",
+              "code": "#include <iostream>\nclass Animal {\npublic:\n    virtual void speak() const { std::cout << \"...\\n\"; }\n    virtual ~Animal() = default;\n};\nclass Dog : public Animal {\npublic:\n    void speak() const override { std::cout << \"Woof!\\n\"; }\n};\nclass Cat : public Animal {\npublic:\n    void speak() const override { std::cout << \"Meow!\\n\"; }\n};\nint main() {\n    Dog d; Cat c;\n    Animal* animals[2] = {&d, &c};\n    for (const Animal* a : animals) a->speak();\n    return 0;\n}",
+              "expected_output": "Woof!\nMeow!",
+              "key_takeaway": "Polymorphic base classes should always declare a virtual destructor so derived resources are cleaned up properly via base pointers."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Abstract Base Class with Pure Virtual Functions",
+              "problem_statement": "Define an abstract PaymentProcessor interface with a pure virtual pay(double) method and implement it in CardPayment.",
+              "code": "#include <iostream>\nclass PaymentProcessor {\npublic:\n    virtual void pay(double amount) const = 0; // Pure virtual\n    virtual ~PaymentProcessor() = default;\n};\nclass CardPayment : public PaymentProcessor {\npublic:\n    void pay(double amount) const override {\n        std::cout << \"Processed $\" << amount << \" via Credit Card.\\n\";\n    }\n};\nvoid checkout(const PaymentProcessor& proc, double total) {\n    proc.pay(total);\n}\nint main() {\n    CardPayment visa;\n    checkout(visa, 129.99);\n    return 0;\n}",
+              "expected_output": "Processed $129.99 via Credit Card.",
+              "key_takeaway": "Pure virtual functions (= 0) prevent direct instantiation of abstract base classes and enforce a uniform interface across implementations."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "File Handling, Templates, Exceptions, and STL",
+      "subtopics": [
+        {
+          "subtopic_id": "5.1",
+          "title": "File Streams (ifstream, ofstream, fstream)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Writing and Reading Text Files with ofstream and ifstream",
+              "problem_statement": "Write lines to log.txt using std::ofstream and read them back line-by-line with std::getline.",
+              "code": "#include <iostream>\n#include <fstream>\n#include <string>\nint main() {\n    {\n        std::ofstream out{\"log.txt\"};\n        out << \"Boot sequence OK\\nServices online\\n\";\n    } // RAII closes file automatically\n    std::ifstream in{\"log.txt\"};\n    std::string line;\n    while (std::getline(in, line)) {\n        std::cout << line << \"\\n\";\n    }\n    return 0;\n}",
+              "expected_output": "Boot sequence OK\nServices online",
+              "key_takeaway": "C++ file stream destructors flush and close open handles automatically via RAII when the stream object goes out of scope."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Appending Records and Checking Stream State",
+              "problem_statement": "Open a file in append mode (std::ios::app), add a new entry, and verify stream readiness before reading.",
+              "code": "#include <iostream>\n#include <fstream>\n#include <string>\nint main() {\n    std::ofstream out{\"audit.txt\", std::ios::app};\n    if (!out) return 1;\n    out << \"Event recorded\\n\";\n    out.close();\n    std::ifstream in{\"audit.txt\"};\n    std::string line;\n    if (std::getline(in, line)) {\n        std::cout << \"First line: \" << line << \"\\n\";\n    }\n    return 0;\n}",
+              "expected_output": "First line: Event recorded",
+              "key_takeaway": "Passing std::ios::app preserves existing file contents and positions all writes at the end of the stream."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Random Access Binary I/O with seekg and tellg",
+              "problem_statement": "Write an array of 4 integers in binary mode, seek directly to the 3rd integer using seekg, and read it.",
+              "code": "#include <iostream>\n#include <fstream>\nint main() {\n    int nums[4] = {11, 22, 33, 44};\n    std::fstream fs{\"data.bin\", std::ios::in | std::ios::out | std::ios::binary |\nstd::ios::trunc};\n    fs.write(reinterpret_cast<const char*>(nums), sizeof(nums));\n    // Jump to index 2 (3rd int)\n    fs.seekg(2 * static_cast<std::streamoff>(sizeof(int)), std::ios::beg);\n    int third{0};\n    fs.read(reinterpret_cast<char*>(&third), sizeof(int));\n    std::cout << \"Element at index 2: \" << third << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Element at index 2: 33",
+              "key_takeaway": "seekg moves the input get-pointer to an exact byte offset, enabling O(1) random reads on binary files."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.2",
+          "title": "Function/Class Templates and Exception Handling",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Generic Function Template",
+              "problem_statement": "Write a function template findMax that returns the greater of two values for any comparable type.",
+              "code": "#include <iostream>\n#include <string>\ntemplate <typename T>\nT findMax(const T& a, const T& b) {\n    return (a > b) ? a : b;\n}\nint main() {\n    std::cout << \"Max int   : \" << findMax(42, 19) << \"\\n\";\n    std::cout << \"Max string: \" << findMax(std::string{\"Zebra\"},\nstd::string{\"Apple\"}) << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Max int   : 42\nMax string: Zebra",
+              "key_takeaway": "Templates generate type-safe machine code at compile time for each distinct type argument without runtime overhead."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Exception Handling with try, throw, and catch",
+              "problem_statement": "Throw a std::invalid_argument exception on division by zero and catch it gracefully via const std::exception&.",
+              "code": "#include <iostream>\n#include <stdexcept>\ndouble safeDivide(double num, double den) {\n    if (den == 0.0) {\n        throw std::invalid_argument(\"Denominator cannot be zero\");\n    }\n    return num / den;\n}\nint main() {\n    try {\n        std::cout << safeDivide(10.0, 0.0) << \"\\n\";\n    } catch (const std::exception& ex) {\n        std::cout << \"Caught Exception: \" << ex.what() << \"\\n\";\n    }\n    return 0;\n}",
+              "expected_output": "Caught Exception: Denominator cannot be zero",
+              "key_takeaway": "Always throw standard exception types by value and catch them by const reference to avoid object slicing."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Generic Fixed-Capacity Stack Class Template",
+              "problem_statement": "Implement a class template Stack<T, N> with bounds checking that throws std::out_of_range on overflow or underflow.",
+              "code": "#include <iostream>\n#include <stdexcept>\ntemplate <typename T, int Capacity>\nclass Stack {\nprivate:\n    T items[Capacity];\n    int topIdx{-1};\npublic:\n    void push(const T& val) {\n        if (topIdx + 1 >= Capacity) throw std::out_of_range(\"Stack overflow\");\n        items[++topIdx] = val;\n    }\n    T pop() {\n        if (topIdx < 0) throw std::out_of_range(\"Stack underflow\");\n        return items[topIdx--];\n    }\n};\nint main() {\n    Stack<int, 2> st;\n    st.push(10);\n    st.push(20);\n    std::cout << \"Popped: \" << st.pop() << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Popped: 20",
+              "key_takeaway": "Combining type parameters with non-type template parameters (int Capacity) enables zero-heap-allocation generic containers."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.3",
+          "title": "Standard Template Library (Containers, Iterators, Algorithms)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "std::vector and STL Sorting",
+              "problem_statement": "Populate a std::vector<int>, sort it in ascending order using std::sort, and print the sorted elements.",
+              "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\nint main() {\n    std::vector<int> nums{42, 7, 19, 3, 28};\n    std::sort(nums.begin(), nums.end());\n    for (int n : nums) std::cout << n << \" \";\n    std::cout << \"\\n\";\n    return 0;\n}",
+              "expected_output": "3 7 19 28 42",
+              "key_takeaway": "Iterators (.begin(), .end()) decouple STL algorithms like std::sort from the underlying container implementation."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Word Frequency Counter with std::map",
+              "problem_statement": "Count occurrences of each word in a vector using an associative std::map<std::string, int>.",
+              "code": "#include <iostream>\n#include <map>\n#include <vector>\n#include <string>\nint main() {\n    std::vector<std::string> words{\"cpp\", \"stl\", \"cpp\", \"vector\", \"stl\", \"cpp\"};\n    std::map<std::string, int> freq;\n    for (const auto& w : words) {\n        ++freq[w]; // Default-inserts 0 if key absent, then increments\n    }\n    for (const auto& [key, count] : freq) {\n        std::cout << key << \": \" << count << \"\\n\";\n    }\n    return 0;\n}",
+              "expected_output": "cpp: 3\nstl: 2\nvector: 1",
+              "key_takeaway": "Structured bindings (const auto& [key, count]) unpack key-value pairs cleanly when iterating over ordered maps."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Filtering and Transforming with std::copy_if and std::accumulate",
+              "problem_statement": "Extract even numbers into a new vector with std::copy_if and sum them using std::accumulate from <numeric>.",
+              "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n#include <numeric>\n#include <iterator>\nint main() {\n    std::vector<int> src{1, 2, 3, 4, 5, 6, 7, 8};\n    std::vector<int> evens;\n    std::copy_if(src.begin(), src.end(), std::back_inserter(evens),\n                 [](int x) { return x % 2 == 0; });\n    int evenSum = std::accumulate(evens.begin(), evens.end(), 0);\n    std::cout << \"Even count: \" << evens.size() << \" | Sum: \" << evenSum << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Even count: 4 | Sum: 20",
+              "key_takeaway": "Combining lambda predicates with std::back_inserter expresses declarative data pipelines concisely in modern C++."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.4",
+          "title": "Bitwise Operations, enum class, Macros, and CLI Arguments",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Scoped Enumerations (enum class)",
+              "problem_statement": "Define a strongly-typed enum class LogLevel and print a prefix based on the selected level.",
+              "code": "#include <iostream>\nenum class LogLevel { Info, Warning, Error };\nint main() {\n    LogLevel lvl = LogLevel::Warning;\n    if (lvl == LogLevel::Warning) {\n        std::cout << \"[WARN] Disk space running low.\\n\";\n    }\n    return 0;\n}",
+              "expected_output": "[WARN] Disk space running low.",
+              "key_takeaway": "Unlike unscoped C enums, enum class prevents implicit conversion to integers and scopes enumerators inside the enum name."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Bit Fields and Bitwise Power-of-Two Check",
+              "problem_statement": "Pack hardware status flags into a 1-byte bit-field struct and test whether a number is a power of two using bitwise AND.",
+              "code": "#include <iostream>\nstruct StatusFlags {\n    unsigned int ready : 1;\n    unsigned int error : 1;\n    unsigned int mode  : 2;\n};\nint main() {\n    StatusFlags st{1, 0, 3};\n    unsigned int n{64};\n    bool isPow2 = (n > 0) && ((n & (n - 1)) == 0);\n    std::cout << \"Ready: \" << st.ready << \", Mode: \" << st.mode\n              << \" | 64 is power of 2: \" << std::boolalpha << isPow2 << \"\\n\";\n    return 0;\n}",
+              "expected_output": "Ready: 1, Mode: 3 | 64 is power of 2: true",
+              "key_takeaway": "Bit fields pack narrow flags tightly in hardware registers, while (n & (n - 1)) == 0 tests powers of two in a single CPU instruction."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Preprocessor Macros and Command-Line Argument Parser",
+              "problem_statement": "Parse command-line arguments via argc/argv using std::stoi and log debug details when ENABLE_TRACE is defined.",
+              "code": "#include <iostream>\n#include <string>\n#define ENABLE_TRACE 1\nint main(int argc, char* argv[]) {\n#if ENABLE_TRACE\n    std::cout << \"[TRACE] Program: \" << argv[0] << \"\\n\";\n#endif\n    if (argc < 3) {\n        std::cout << \"Usage: \" << argv[0] << \" <int1> <int2>\\n\";\n        return 1;\n    }\n    int a = std::stoi(argv[1]);\n    int b = std::stoi(argv[2]);\n    std::cout << \"Product: \" << (a * b) << \"\\n\";\n    return 0;\n}",
+              "expected_output": "// Executed as: ./app 7 8\n[TRACE] Program: ./app\nProduct: 56",
+              "key_takeaway": "std::stoi safely parses C-style argv strings into integers while throwing exceptions on invalid input."
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

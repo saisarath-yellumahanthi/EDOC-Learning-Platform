@@ -1,12 +1,472 @@
 {
-  "repository": "HTML5 STANDARD CURRICULUM REPOSITORY",
-  "title": "HTML5: Unit-Wise Code Examples",
-  "description": "",
-  "standard": "HTML5",
+  "repository": "WHATWG HTML5 LIVING STANDARD CURRICULUM REPOSITORY",
+  "title": "HTML5 Markup & Semantics: Unit-Wise Code Examples",
+  "description": "Complete, runnable Easy, Medium, and Hard HTML examples mapped across Units I–V for interactive web development learning.",
+  "standard": "WHATWG HTML5 Living Standard",
   "summary": {
-    "total_units": 0,
-    "total_subtopics": 0,
-    "total_examples": 0
+    "total_units": 5,
+    "total_subtopics": 16,
+    "total_examples": 37
   },
-  "units": []
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "Web Fundamentals and Introduction to HTML",
+      "subtopics": [
+        {
+          "subtopic_id": "1.1",
+          "title": "Anatomy of an HTML5 Document and Metadata",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Minimal Valid HTML5 Boilerplate",
+              "problem_statement": "Construct a complete, valid HTML5 document skeleton with <!DOCTYPE html>, language declaration, UTF-8 encoding, and viewport metadata.",
+              "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Hello HTML5</title>\n</head>\n<body>\n  <h1>Welcome to Web Development</h1>\n  <p>Standards-compliant HTML5 document.</p>\n</body>\n</html>",
+              "expected_rendered_output": "Sets browser tab title to \"Hello HTML5\", triggers Standards Mode rendering, and displays a level-1 heading above a body paragraph.",
+              "key_takeaway": "Declaring <!DOCTYPE html> prevents browser Quirks Mode, while <meta charset=\"UTF- 8\"> ensures universal Unicode text rendering."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Document Authoring and Search Metadata",
+              "problem_statement": "Add descriptive document metadata (description, author, theme-color) inside <head> alongside a favicon link.",
+              "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"description\" content=\"Interactive HTML5 curriculum guide.\">\n  <meta name=\"author\" content=\"CS Faculty\">\n  <meta name=\"theme-color\" content=\"#9a3412\">\n  <link rel=\"icon\" href=\"favicon.ico\">\n  <title>Course Metadata</title>\n</head>\n<body><p>Metadata configured in head.</p></body>\n</html>",
+              "expected_rendered_output": "Renders body copy while exposing summary descriptions to search crawlers and tinting mobile browser chrome to #9a3412.",
+              "key_takeaway": "Elements inside <head> provide machine-readable instructions to browsers, search engines, and social crawlers without appearing on the page canvas."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Document Base URL and Content Security Policy Meta",
+              "problem_statement": "Configure a relative URL resolution root with <base> and an inline Content Security Policy meta tag restricting script origins.",
+              "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self';\">\n  <base href=\"https://docs.example.org/html/\">\n  <title>Hardened Document</title>\n</head>\n<body><a href=\"intro.html\">Resolves to https://docs.example.org/html/intro.html</a>\n</body>\n</html>",
+              "expected_rendered_output": "Resolves all relative href/src attributes against https://docs.example.org/html/ while blocking external third-party resource loads.",
+              "key_takeaway": "A document may contain at most one <base> element, and it must precede any elements that reference relative URLs."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.2",
+          "title": "Headings, Paragraphs, and Semantic Text Formatting",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Semantic Emphasis (<strong>, <em>) vs. Presentational Tags",
+              "problem_statement": "Highlight urgent warnings with <strong> and vocal stress with <em> rather than purely visual <b> or <i> tags.",
+              "code": "<p>\n  <strong>Warning:</strong> You <em>must</em> save your work before closing the\ntab.\n</p>",
+              "expected_rendered_output": "Displays \"Warning:\" in bold and \"must\" in italics while signaling semantic importance and stress to screen readers.",
+              "key_takeaway": "HTML5 separates semantic meaning (<strong>, <em>) from visual presentation, enabling assistive technologies to convey tone accurately."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Abbreviations, Inline Quotes, and Citations",
+              "problem_statement": "Define an acronym with <abbr title=\"...\">, an inline quotation with <q>, and a cited work title with <cite>.",
+              "code": "<p>\n  The <abbr title=\"World Wide Web Consortium\">W3C</abbr> states in\n  <cite>Web Content Accessibility Guidelines</cite>:\n  <q>Provide text alternatives for any non-text content.</q>\n</p>",
+              "expected_rendered_output": "Displays \"W3C\" with a tooltip expansion on hover, italicizes the cited specification title, and wraps the quote in locale-aware quotation marks.",
+              "key_takeaway": "Using <q> inserts language-appropriate typographic quotation marks automatically via CSS quotes rules."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Editorial Revision Tracking (<del>, <ins>) and Scientific Notation",
+              "problem_statement": "Represent document edits with timestamped <del> and <ins> tags alongside chemical/mathematical subscripts and superscripts.",
+              "code": "<p>\n  Water (H<sub>2</sub>O) boils at\n  <del datetime=\"2026-01-10\">212&deg;F</del>\n  <ins datetime=\"2026-02-01\">100&deg;C</ins> at 10<sup>5</sup> Pa.\n</p>",
+              "expected_rendered_output": "Renders H₂O and 10⁵ with proper baseline shifts, striking through \"212°F\" and underlining \"100°C\" with machine-readable edit timestamps.",
+              "key_takeaway": "Always use semantic <sub> and <sup> for formulas and exponents because removing them alters mathematical meaning."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.3",
+          "title": "HTML Entities, Preformatted Text, and Code Blocks",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Escaping Reserved HTML Characters with Named Entities",
+              "problem_statement": "Display literal HTML angle brackets, ampersands, and copyright symbols safely using named character references.",
+              "code": "<p>Use &lt;p&gt; for paragraphs &amp; &lt;br&gt; for line breaks. &copy; 2026</p>",
+              "expected_rendered_output": "Use <p> for paragraphs & <br> for line breaks. © 2026",
+              "key_takeaway": "Reserved syntax characters (<, >, &) must be escaped as entities when displayed as literal text so the parser does not treat them as tags."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Preserving Whitespace with <pre> and <code>",
+              "problem_statement": "Display a multi-line indented code snippet inside nested <pre><code> tags so whitespace is preserved verbatim.",
+              "code": "<pre><code>function greet(name) {\n    return \"Hello, \" + name;\n}</code></pre>",
+              "expected_rendered_output": "Renders a monospaced block preserving exact newline breaks and 4-space indentation without collapsing whitespace.",
+              "key_takeaway": "Browsers collapse consecutive spaces and newlines in normal flow, whereas <pre> preserves every whitespace character literally."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Keyboard Shortcuts (<kbd>) and Program Output (<samp>)",
+              "problem_statement": "Document a CLI command workflow distinguishing user keystrokes (<kbd>), variables (<var>), and terminal output (<samp>).",
+              "code": "<p>\n  Press <kbd><kbd>Ctrl</kbd> + <kbd>C</kbd></kbd> to stop process <var>pid</var>.\n  Terminal prints: <samp>Process terminated (exit code 130)</samp>.\n</p>",
+              "expected_rendered_output": "Formats \"Ctrl + C\" as keyboard input, italicizes the variable \"pid\", and renders \"Process terminated (exit code 130)\" in monospaced sample output style.",
+              "key_takeaway": "Nesting individual <kbd> elements inside an outer <kbd> accurately models multi-key shortcuts for styling and accessibility."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Links, Lists, Media, and Tables",
+      "subtopics": [
+        {
+          "subtopic_id": "2.1",
+          "title": "Hyperlinks, Internal Anchors, and Security Attributes",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "External Links with Safe rel=\"noopener noreferrer\"",
+              "problem_statement": "Open an external documentation link in a new tab using target=\"_blank\" paired with rel=\"noopener noreferrer\".",
+              "code": "<a href=\"https://html.spec.whatwg.org/\" target=\"_blank\" rel=\"noopener noreferrer\">\n  WHATWG HTML Living Standard (Opens in new tab)\n</a>",
+              "expected_rendered_output": "Renders a clickable link that opens the external specification in a new browser tab without exposing window.opener access.",
+              "key_takeaway": "Always include rel=\"noopener\" on target=\"_blank\" links to prevent reverse tabnabbing attacks and cross-window process coupling."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Same-Page Fragment Anchor Navigation",
+              "problem_statement": "Build a quick-jump table of contents linking to section headings via matching href=\"#id\" and id=\"...\" attributes.",
+              "code": "<nav>\n  <a href=\"#sec-install\">Installation</a> | <a href=\"#sec-faq\">FAQ</a>\n</nav>\n<h2 id=\"sec-install\">1. Installation</h2>\n<h2 id=\"sec-faq\">2. Frequently Asked Questions</h2>",
+              "expected_rendered_output": "Clicking \"Installation\" or \"FAQ\" scrolls the viewport directly to the matching heading and appends the fragment identifier to the URL.",
+              "key_takeaway": "Fragment identifiers (#target) work natively without JavaScript and also trigger the CSS :target pseudo-class on the destination element."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "File Download Links and Protocol Handlers (mailto / tel)",
+              "problem_statement": "Provide a direct file download link using the download attribute alongside structured mailto: and tel: action links.",
+              "code": "<a href=\"/assets/syllabus.pdf\" download=\"HTML5-Syllabus-2026.pdf\">Download Syllabus\nPDF</a> |\n<a href=\"mailto:support@edu.org?subject=HTML5%20Question\">Email Instructor</a> |\n<a href=\"tel:+918912345678\">Call Helpdesk</a>",
+              "expected_rendered_output": "Prompts the browser to save the same-origin PDF as \"HTML5-Syllabus-2026.pdf\", while mailto: and tel: launch the OS mail and phone clients.",
+              "key_takeaway": "The download attribute overrides inline browser viewing for same-origin resources and suggests a clean default filename."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.2",
+          "title": "Ordered, Unordered, Nested, and Description Lists",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Ordered List with Custom Start and Reversed Attributes",
+              "problem_statement": "Create a top-3 countdown list using <ol reversed start=\"3\">.",
+              "code": "<ol reversed start=\"3\">\n  <li>Bronze Medal</li>\n  <li>Silver Medal</li>\n  <li>Gold Medal</li>\n</ol>",
+              "expected_rendered_output": "3. Bronze Medal 2. Silver Medal 1. Gold Medal",
+              "key_takeaway": "Native start and reversed attributes control list numbering semantics directly in markup without manual counters."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Properly Nested Multi-Level Outline Lists",
+              "problem_statement": "Nest a secondary unordered list inside a parent <li> element following valid HTML5 content-model rules.",
+              "code": "<ul>\n  <li>Frontend Core\n    <ul>\n      <li>HTML5 Semantics</li>\n      <li>CSS Grid &amp; Flexbox</li>\n    </ul>\n  </li>\n  <li>Backend APIs</li>\n</ul>",
+              "expected_rendered_output": "• Frontend Core ◦ HTML5 Semantics ◦ CSS Grid & Flexbox • Backend APIs",
+              "key_takeaway": "Nested lists must always be placed inside a parent <li> element—never as direct children of <ul> or <ol>."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Key-Value Metadata Glossaries with Description Lists (<dl>, <dt>, <dd>)",
+              "problem_statement": "Structure a technical glossary mapping terms (<dt>) to multiple definitions (<dd>) using a description list.",
+              "code": "<dl>\n  <dt>DOM</dt>\n  <dd>Document Object Model: live tree representation of parsed HTML.</dd>\n  <dt>ARIA</dt>\n  <dd>Accessible Rich Internet Applications specification.</dd>\n</dl>",
+              "expected_rendered_output": "DOM Document Object Model: live tree representation of parsed HTML. ARIA Accessible Rich Internet Applications specification.",
+              "key_takeaway": "<dl> natively associates terms and descriptions in one-to-many or many-to-one pairs, ideal for glossaries and metadata summaries."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.3",
+          "title": "Responsive Images (srcset, picture) and Captioned Video",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Accessible Image with Explicit Dimensions and Lazy Loading",
+              "problem_statement": "Embed an image with descriptive alt text, intrinsic width/height attributes to prevent layout shift, and loading=\"lazy\".",
+              "code": "<img src=\"diagram.png\"\n     alt=\"Client-server HTTP request and response cycle\"\n     width=\"640\" height=\"360\"\n     loading=\"lazy\">",
+              "expected_rendered_output": "Reserves a 640×360 aspect box immediately during page load and defers image fetching until the user scrolls near the element.",
+              "key_takeaway": "Always supply intrinsic width and height attributes so browsers compute aspect ratio before the image bytes arrive."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Art Direction and Next-Gen Formats with <picture>",
+              "problem_statement": "Serve modern AVIF/WebP images to supporting browsers with an automatic JPEG fallback using <picture> and <source>.",
+              "code": "<picture>\n  <source srcset=\"hero.avif\" type=\"image/avif\">\n  <source srcset=\"hero.webp\" type=\"image/webp\">\n  <img src=\"hero.jpg\" alt=\"Campus coding lab\" width=\"800\" height=\"450\">\n</picture>",
+              "expected_rendered_output": "The browser selects the first supported MIME format (AVIF, then WebP) and renders it inside the fallback <img> element.",
+              "key_takeaway": "The inner <img> tag inside <picture> is mandatory—it supplies the fallback URL, alt text, and layout box."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Accessible HTML5 Video with Multi-Source and WebVTT Subtitles",
+              "problem_statement": "Embed a responsive HTML5 video player with multiple codec sources, poster frame, and closed captions via <track kind=\"captions\">.",
+              "code": "<video controls preload=\"metadata\" poster=\"thumb.jpg\" width=\"640\">\n  <source src=\"lecture.webm\" type=\"video/webm\">\n  <source src=\"lecture.mp4\" type=\"video/mp4\">\n  <track src=\"captions_en.vtt\" kind=\"captions\" srclang=\"en\" label=\"English\"\ndefault>\n</video>",
+              "expected_rendered_output": "Displays native playback controls with a preview poster, fetches only video metadata initially, and enables synchronized English WebVTT captions.",
+              "key_takeaway": "Setting preload=\"metadata\" avoids downloading large video files until the user actively initiates playback."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.4",
+          "title": "Structured Data Tables (thead, tbody, tfoot, scope, colspan)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Semantic Table with Caption and Column Scopes",
+              "problem_statement": "Build a clean 2-column course schedule table using <caption>, <thead>, <tbody>, and <th scope=\"col\">.",
+              "code": "<table>\n  <caption>Weekly Lab Schedule</caption>\n  <thead>\n    <tr><th scope=\"col\">Day</th><th scope=\"col\">Topic</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>Monday</td><td>Semantic HTML</td></tr>\n    <tr><td>Wednesday</td><td>Forms &amp; ARIA</td></tr>\n  </tbody>\n</table>",
+              "expected_rendered_output": "Renders a titled data table with bold column headers explicitly bound to their vertical data cells for assistive screen readers.",
+              "key_takeaway": "Explicit scope=\"col\" and scope=\"row\" attributes let screen readers announce cell headers accurately during table navigation."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Summary Footer (<tfoot>) and Column Spanning (colspan)",
+              "problem_statement": "Add a <tfoot> summary row spanning two label columns via colspan=\"2\" to display total credit hours.",
+              "code": "<table>\n  <thead>\n    <tr><th scope=\"col\">Code</th><th scope=\"col\">Course</th><th\nscope=\"col\">Credits</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>CS101</td><td>Web Foundations</td><td>3</td></tr>\n    <tr><td>CS102</td><td>Data Structures</td><td>4</td></tr>\n  </tbody>\n  <tfoot>\n    <tr><th scope=\"row\" colspan=\"2\">Total Credits</th><td>7</td></tr>\n  </tfoot>\n</table>",
+              "expected_rendered_output": "Displays the two course rows followed by a summary footer where \"Total Credits\" spans the first two columns above \"7\".",
+              "key_takeaway": "Separating header, body, and footer sections enables browsers to repeat headers and footers automatically when multi-page tables print."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "Semantic HTML and Modern Page Structure",
+      "subtopics": [
+        {
+          "subtopic_id": "3.1",
+          "title": "Page Landmarks (header, nav, main, article, aside, footer)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Core Document Landmark Skeleton",
+              "problem_statement": "Structure a web page using semantic HTML5 landmark elements (<header>,",
+              "code": "<nav>, <main>, <footer>) instead of generic <div> wrappers.\n<header><h1>TechBlog</h1><nav><a href=\"/\">Home</a> <a href=\"/about\">About</a></nav>\n</header>\n<main>\n  <article><h2>Understanding HTML5 Landmarks</h2><p>Article content...</p>\n</article>\n</main>\n<footer><p>&copy; 2026 TechBlog</p></footer>",
+              "expected_rendered_output": "Exposes top-level banner, navigation, main content, and contentinfo landmarks directly in the browser accessibility tree.",
+              "key_takeaway": "A document should have only one visible <main> element, allowing keyboard and screen- reader users to jump straight to primary content."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Self-Contained <article> with Complementary <aside>",
+              "problem_statement": "Pair a syndicated blog <article> with a related-links <aside> and an <address> author contact block.",
+              "code": "<article>\n  <header><h2>Semantic Markup Guide</h2></header>\n  <p>Main editorial prose goes here.</p>\n  <footer>\n    <address>Written by <a href=\"mailto:editor@site.org\">Priya Rao</a></address>\n  </footer>\n</article>\n<aside aria-label=\"Related Resources\"><h3>Further Reading</h3></aside>",
+              "expected_rendered_output": "Binds the <address> contact details specifically to the enclosing <article> while separating tangential links into <aside>.",
+              "key_takeaway": "<address> represents contact information for its nearest <article> or <body> ancestor —never arbitrary postal addresses."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.2",
+          "title": "Text-Level Semantics (figure, figcaption, time, mark)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Machine-Readable Dates (<time>) and Highlighted Text (<mark>)",
+              "problem_statement": "Annotate an event date with an ISO-8601 datetime attribute on <time> and highlight search matches with <mark>.",
+              "code": "<p>\n  Workshop starts on <time datetime=\"2026-12-15T09:30:00+05:30\">Dec 15, 2026 at\n9:30 AM</time>.\n  Focus topic: <mark>Semantic Accessibility</mark>.\n</p>",
+              "expected_rendered_output": "Displays human-friendly date/time text backed by an ISO-8601 timestamp and highlights \"Semantic Accessibility\" in yellow.",
+              "key_takeaway": "<time datetime=\"...\"> bridges human-readable prose with unambiguous ISO-8601 timestamps for calendars and search engines."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Self-Contained Captioned Figures (<figure> and <figcaption>)",
+              "problem_statement": "Wrap a data table or diagram inside <figure> with an explicit <figcaption> so assistive tools associate the caption automatically.",
+              "code": "<figure>\n  <pre><code>html -> head + body</code></pre>\n  <figcaption>Figure 1: Top-level HTML5 DOM hierarchy.</figcaption>\n</figure>",
+              "expected_rendered_output": "Groups the code block and its descriptive caption into a single semantic unit referenced by the surrounding prose.",
+              "key_takeaway": "<figure> works for images, code listings, equations, and tables—any self-contained content referenced as a single unit."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.3",
+          "title": "Native Interactive Disclosures (details, summary, dialog)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Zero-JavaScript Accordion with <details> and <summary>",
+              "problem_statement": "Build an accessible expand/collapse FAQ widget using native <details> and <summary> elements.",
+              "code": "<details>\n  <summary>What is the HTML5 Living Standard?</summary>\n  <p>It is the continuously maintained HTML specification published by WHATWG.</p>\n</details>",
+              "expected_rendered_output": "Renders a keyboard-accessible disclosure triangle that toggles visibility of the inner paragraph upon click or Enter/Space key press.",
+              "key_takeaway": "Native <details> provides built-in keyboard focus, ARIA expanded states, and search-in- page auto-expansion with zero JavaScript."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Native Modal Dialog (<dialog>) with Form Close Method",
+              "problem_statement": "Define a native <dialog> element containing a <form method=\"dialog\"> close button that dismisses the modal cleanly.",
+              "code": "<dialog id=\"confirmBox\" open>\n  <h3>Confirm Submission</h3>\n  <p>Ready to submit your lab assignment?</p>\n  <form method=\"dialog\">\n    <button value=\"cancel\">Cancel</button>\n    <button value=\"ok\">Confirm</button>\n  </form>\n</dialog>",
+              "expected_rendered_output": "Displays a native dialog box where clicking either button closes the dialog and sets dialog.returnValue to the clicked button's value.",
+              "key_takeaway": "<form method=\"dialog\"> closes an enclosing <dialog> without submitting an HTTP request and records the chosen button value."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Forms, Input Validation, and User Interaction",
+      "subtopics": [
+        {
+          "subtopic_id": "4.1",
+          "title": "Form Architecture, Fieldsets, and Accessible Labels",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Explicit Label-Input Binding with for and id",
+              "problem_statement": "Associate a text <label> with its <input> using matching for and id attributes so clicking the label focuses the input.",
+              "code": "<form action=\"/login\" method=\"post\">\n  <label for=\"user-email\">Email Address:</label>\n  <input type=\"email\" id=\"user-email\" name=\"email\" required>\n  <button type=\"submit\">Sign In</button>\n</form>",
+              "expected_rendered_output": "Enlarges the clickable hit area to include the label text and announces \"Email Address\" when a screen reader focuses the input.",
+              "key_takeaway": "Never replace visible <label> elements with placeholder text, which disappears as soon as the user begins typing."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Grouping Radio Controls with <fieldset> and <legend>",
+              "problem_statement": "Group mutually exclusive radio buttons inside a <fieldset> titled by a <legend> so assistive tools announce the group question.",
+              "code": "<fieldset>\n  <legend>Select Preferred Track</legend>\n  <label><input type=\"radio\" name=\"track\" value=\"fe\" checked> Frontend</label>\n  <label><input type=\"radio\" name=\"track\" value=\"be\"> Backend</label>\n</fieldset>",
+              "expected_rendered_output": "Draws a grouped border titled \"Select Preferred Track\" and ensures selecting one radio option automatically deselects siblings sharing name=\"track\".",
+              "key_takeaway": "Radio buttons belong to the same mutually exclusive group if and only if they share an identical name attribute."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.2",
+          "title": "Specialized Inputs, Optgroups, and Datalists",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Categorized Dropdown (<select> with <optgroup>)",
+              "problem_statement": "Organize programming language options into logical categories inside a <select> menu using <optgroup>.",
+              "code": "<label for=\"lang\">Language:</label>\n<select id=\"lang\" name=\"lang\">\n  <optgroup label=\"Web Core\">\n    <option value=\"html\">HTML5</option>\n    <option value=\"css\">CSS3</option>\n  </optgroup>\n  <optgroup label=\"Systems\">\n    <option value=\"rust\">Rust</option>\n  </optgroup>\n</select>",
+              "expected_rendered_output": "Displays a native dropdown with non-selectable bold group headers (\"Web Core\", \"Systems\") organizing the selectable options.",
+              "key_takeaway": "<optgroup> improves scannability in long dropdown lists while keeping keyboard type- ahead selection intact."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Hybrid Autocomplete Input with <datalist>",
+              "problem_statement": "Pair a free-text <input list=\"...\"> with a <datalist> so users can either pick a suggested framework or type a custom value.",
+              "code": "<label for=\"fw\">Framework:</label>\n<input id=\"fw\" name=\"framework\" list=\"fw-suggestions\" placeholder=\"Choose or\ntype...\">\n<datalist id=\"fw-suggestions\">\n  <option value=\"React\"><option value=\"Vue\"><option value=\"Svelte\">\n</datalist>",
+              "expected_rendered_output": "Shows native browser autocomplete suggestions as the user types while still permitting arbitrary custom text entries.",
+              "key_takeaway": "Unlike <select> (which restricts input to fixed choices), <datalist> acts as a non- restrictive autocomplete combo-box."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.3",
+          "title": "Native Constraint Validation and Autocomplete",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Regex Pattern, Length Bounds, and Autocomplete Hints",
+              "problem_statement": "Enforce a 6-character alphanumeric invite code using pattern=\"[A-Z0-9]{6}\" and optimize mobile autofill with standard autocomplete tokens.",
+              "code": "<form>\n  <label for=\"fname\">Full Name:</label>\n  <input id=\"fname\" name=\"name\" autocomplete=\"name\" required>\n  <label for=\"code\">Invite Code (6 uppercase chars):</label>\n  <input id=\"code\" name=\"code\" pattern=\"[A-Z0-9]{6}\" title=\"6 uppercase letters or\ndigits\" required>\n  <button type=\"submit\">Redeem</button>\n</form>",
+              "expected_rendered_output": "Blocks form submission and displays a native validation tooltip containing the title hint if the invite code does not match 6 uppercase characters.",
+              "key_takeaway": "HTML5 pattern regexes are implicitly anchored across the entire input value (as if wrapped in ^(?:...)$)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "Accessibility (a11y), SEO, and HTML5 APIs",
+      "subtopics": [
+        {
+          "subtopic_id": "5.1",
+          "title": "ARIA Roles, Live Regions, and Keyboard Navigation",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Skip-to-Content Link and Accessible Icon Button",
+              "problem_statement": "Provide a keyboard skip link at the top of the page and label an icon-only close button using aria-label.",
+              "code": "<a href=\"#main-content\" class=\"skip-link\">Skip to main content</a>\n<button type=\"button\" aria-label=\"Close notification\">&times;</button>\n<main id=\"main-content\" tabindex=\"-1\"><h1>Dashboard</h1></main>",
+              "expected_rendered_output": "Allows keyboard users to bypass navigation links in one keystroke and announces \"Close notification, button\" instead of \"times\".",
+              "key_takeaway": "Adding tabindex=\"-1\" to <main> allows programmatic and fragment-link focus transfer without inserting <main> into the Tab order."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Dynamic Status Announcements with aria-live=\"polite\"",
+              "problem_statement": "Mark a status toast container with role=\"status\" and aria-live=\"polite\" so screen readers announce asynchronous updates automatically.",
+              "code": "<div role=\"status\" aria-live=\"polite\" aria-atomic=\"true\">\n  Draft saved at 21:44.\n</div>",
+              "expected_rendered_output": "Whenever text inside the region updates, assistive screen readers announce the entire message politely after finishing current speech.",
+              "key_takeaway": "Use aria-live=\"polite\" for routine status messages and reserve role=\"alert\" (assertive) strictly for critical errors."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.2",
+          "title": "Technical SEO (Open Graph, Canonical, and JSON-LD)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Canonical URL and Open Graph Social Preview Metadata",
+              "problem_statement": "Prevent duplicate-content indexing with <link rel=\"canonical\"> and configure rich link previews using Open Graph meta tags.",
+              "code": "<link rel=\"canonical\" href=\"https://example.org/courses/html5\">\n<meta property=\"og:title\" content=\"Complete HTML5 Mastery\">\n<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:url\" content=\"https://example.org/courses/html5\">\n<meta property=\"og:image\" content=\"https://example.org/og-banner.png\">",
+              "expected_rendered_output": "Consolidates search ranking signals onto the canonical URL and renders a rich title/thumbnail card when shared on messaging or social platforms.",
+              "key_takeaway": "Always use absolute https:// URLs in canonical links and og:image tags so external crawlers can resolve them reliably."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Schema.org Structured Data with JSON-LD",
+              "problem_statement": "Embed machine-readable Schema.org Course structured data inside a <script type=\"application/ld+json\"> block.",
+              "code": "<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Course\",\n  \"name\": \"HTML5 Semantic Architecture\",\n  \"provider\": { \"@type\": \"Organization\", \"name\": \"CS Academy\" }\n}\n</script>",
+              "expected_rendered_output": "Ignored by script execution engines (non-JS MIME type) while enabling search engines to extract structured course entities for rich snippets.",
+              "key_takeaway": "JSON-LD decouples structured SEO metadata from visible HTML layout, making it far easier to maintain than inline Microdata attributes."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.3",
+          "title": "Inline SVG, Data Attributes, and Script Loading Hints",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Accessible Inline Vector Graphics with <svg>",
+              "problem_statement": "Render a crisp, scalable checkmark icon using inline <svg> with viewBox, role=\"img\", and an accessible <title>.",
+              "code": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" fill=\"none\"\nstroke=\"#16a34a\" stroke-width=\"2.5\">\n  <title>Completed</title>\n  <polyline points=\"20 6 9 17 4 12\"></polyline>\n</svg>",
+              "expected_rendered_output": "Draws a razor-sharp 24×24 green checkmark at any DPI resolution and announces \"Completed\" to assistive technologies.",
+              "key_takeaway": "Inline SVGs inherit CSS properties, scale infinitely without pixelation, and require zero extra HTTP requests."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Non-Blocking Script Loading (defer vs. async) and Preload",
+              "problem_statement": "Preload a critical web font with <link rel=\"preload\"> and load application scripts without blocking HTML parsing using defer.",
+              "code": "<link rel=\"preload\" href=\"/fonts/inter.woff2\" as=\"font\" type=\"font/woff2\"\ncrossorigin>\n<script src=\"/js/app.js\" defer></script>",
+              "expected_rendered_output": "Fetches the font early in parallel with HTML parsing and executes app.js in document order immediately after DOM construction completes.",
+              "key_takeaway": "Unlike async (which executes out-of-order as soon as downloaded), defer preserves script execution order and waits until the DOM is ready."
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

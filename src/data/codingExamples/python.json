@@ -1,12 +1,703 @@
 {
-  "repository": "PYTHON 3 STANDARD CURRICULUM REPOSITORY",
+  "repository": "PYTHON 3.10+ STANDARD CURRICULUM REPOSITORY",
   "title": "Python Programming: Unit-Wise Code Examples",
-  "description": "",
-  "standard": "Python 3",
+  "description": "Complete, runnable Easy, Medium, and Hard programs mapped across Units I–V for interactive learning.",
+  "standard": "Python 3.10+",
   "summary": {
-    "total_units": 0,
-    "total_subtopics": 0,
-    "total_examples": 0
+    "total_units": 5,
+    "total_subtopics": 20,
+    "total_examples": 60
   },
-  "units": []
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "Problem Solving and Introduction to Python",
+      "subtopics": [
+        {
+          "subtopic_id": "1.1",
+          "title": "Script Execution, Indentation, and Identifiers",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Basic Script Output and Comments",
+              "problem_statement": "Print a multi-line welcome message using standard print() statements and single-line comments.",
+              "code": "# Standard Python script entry\nprint(\"Welcome to Python 3 Programming!\")\nprint(\"Interpreted, Dynamic, and Multi-Paradigm\")",
+              "expected_output": "Welcome to Python 3 Programming!\nInterpreted, Dynamic, and Multi-Paradigm",
+              "key_takeaway": "Python executes top-level statements sequentially without requiring a mandatory boilerplate class or main() wrapper."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Custom Separators, Endings, and Line Continuation",
+              "problem_statement": "Format a structured CLI header using sep and end keyword arguments alongside implicit multi-line parenthesis continuation.",
+              "code": "print(\"2026\", \"12\", \"02\", sep=\"-\", end=\" | \")\nprint(\n    \"System Status:\",\n    \"ONLINE\",\n    sep=\" \"\n)",
+              "expected_output": "2026-12-02 | System Status: ONLINE",
+              "key_takeaway": "Passing sep and end customizes how print() joins arguments and terminates lines, while parentheses allow clean multi-line formatting."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Introspecting Reserved Keywords and Unicode Identifiers",
+              "problem_statement": "Query Python's built-in keyword module to verify valid identifiers and demonstrate UTF-8 variable naming.",
+              "code": "import keyword\n# Valid Unicode identifiers in Python 3\nπ = 3.1415926535\nradius_cm = 5.0\narea_cm2 = π * (radius_cm ** 2)\nprint(\"Total Python keywords:\", len(keyword.kwlist))\nprint(\"Is 'async' a keyword?:\", keyword.iskeyword(\"async\"))\nprint(\"Circle Area (cm^2)   :\", round(area_cm2, 4))",
+              "expected_output": "Total Python keywords: 35\nIs 'async' a keyword?: True\nCircle Area (cm^2)   : 78.5398",
+              "key_takeaway": "Python 3 supports Unicode characters in identifiers and provides the standard keyword module to inspect reserved words programmatically."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.2",
+          "title": "Dynamic Typing, Variables, and Naming Constants",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Dynamic Rebinding and Multiple Assignment",
+              "problem_statement": "Demonstrate dynamic typing by rebinding a single variable across integer, string, and float objects while inspecting type().",
+              "code": "value = 100\nprint(value, \"->\", type(value))\nvalue = \"One Hundred\"\nprint(value, \"->\", type(value))\n# Simultaneous tuple-style assignment\nx, y, z = 10, 20.5, True\nprint(\"x, y, z:\", x, y, z)",
+              "expected_output": "100 -> <class 'int'>\nOne Hundred -> <class 'str'>\nx, y, z: 10 20.5 True",
+              "key_takeaway": "In Python, types belong to runtime objects rather than variable names, allowing names to be rebound dynamically."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Constant Conventions and Variable Swapping",
+              "problem_statement": "Compute gravitational potential energy using PEP 8 UPPER_SNAKE_CASE constants and swap two mass readings without a temporary variable.",
+              "code": "GRAVITY_MS2 = 9.80665  # PEP 8 constant convention\nmass_a = 12.5\nmass_b = 30.0\nmass_a, mass_b = mass_b, mass_a  # Idiomatic swap\nheight_m = 10.0\npotential_energy = mass_a * GRAVITY_MS2 * height_m\nprint(\"Swapped mass_a:\", mass_a, \"kg | Potential Energy:\", round(potential_energy,\n2), \"J\")",
+              "expected_output": "Swapped mass_a: 30.0 kg | Potential Energy: 2941.99 J",
+              "key_takeaway": "Python enforces constants by naming convention (ALL_CAPS) and supports single-statement swaps via tuple packing and unpacking."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Object Identity (id) and Small-Integer Interning",
+              "problem_statement": "Inspect memory object identifiers via id() to observe how Python interns small integers versus creating distinct heap objects for large computations.",
+              "code": "a = 42\nb = 42\nc = int(\"100000\")\nd = int(\"100000\")\nprint(\"Same object for 42?    :\", id(a) == id(b))\nprint(\"Equal value for 100000?:\", c == d)\nprint(\"Same object for 100000?:\", id(c) == id(d))",
+              "expected_output": "Same object for 42?    : True\nEqual value for 100000?: True\nSame object for 100000?: False",
+              "key_takeaway": "Every Python value is a heap-allocated object with a unique identity (id()), and CPython caches small integers (-5 to 256) for efficiency."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.3",
+          "title": "Built-in Scalar Types (int, float, complex, bool, None)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Working with Arbitrary-Precision int, float, and bool",
+              "problem_statement": "Compute a huge power of two using Python's arbitrary-precision integers and inspect boolean truthiness.",
+              "code": "huge_int = 2 ** 80\nratio = 22 / 7\nflag = bool(huge_int)\nprint(\"2^80 :\", huge_int)\nprint(\"Ratio:\", round(ratio, 5), \"| Flag:\", flag)",
+              "expected_output": "2^80 : 1208925819614629174706176\nRatio: 3.14286 | Flag: True",
+              "key_takeaway": "Python integers expand dynamically to arbitrary bit widths without overflow, whereas / always performs true floating-point division."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Complex Number Arithmetic",
+              "problem_statement": "Add and multiply two electrical impedance values represented using Python's native complex data type.",
+              "code": "z1 = 3 + 4j\nz2 = 1 - 2j\nz_sum = z1 + z2\nz_prod = z1 * z2\nprint(\"Sum     :\", z_sum, \"| Real:\", z_sum.real, \"Imag:\", z_sum.imag)\nprint(\"Product :\", z_prod, \"| Magnitude of z1:\", abs(z1))",
+              "expected_output": "Sum     : (4+2j) | Real: 4.0 Imag: 2.0\nProduct : (11-2j) | Magnitude of z1: 5.0",
+              "key_takeaway": "Python natively supports complex numbers with the j imaginary suffix, exposing .real, .imag, and Euclidean magnitude via abs()."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Sentinel None Handling and Explicit Type Conversions",
+              "problem_statement": "Represent an unset sensor calibration offset using None, check its presence with is None, and parse numeric strings safely.",
+              "code": "calibration_offset = None\nraw_reading = \"48.75\"\n# Always test None using 'is' rather than '=='\neffective_offset = 0.0 if calibration_offset is None else calibration_offset\ncalibrated_value = float(raw_reading) + effective_offset\nprint(\"Offset was unset:\", calibration_offset is None)\nprint(\"Calibrated Value:\", calibrated_value)",
+              "expected_output": "Offset was unset: True\nCalibrated Value: 48.75",
+              "key_takeaway": "None is a singleton object representing the absence of a value and should always be compared using identity operators (is / is not)."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.4",
+          "title": "Expressions, Arithmetic Operators, and Precedence",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "True Division, Floor Division, Modulo, and Exponentiation",
+              "problem_statement": "Contrast standard division (/), floor division (//), modulo (%), and exponentiation (**) on integers.",
+              "code": "a, b = 17, 5\nprint(\"True division (17 / 5) :\", a / b)\nprint(\"Floor division (17 // 5):\", a // b)\nprint(\"Remainder (17 % 5)     :\", a % b)\nprint(\"Power (5 ** 3)         :\", b ** 3)",
+              "expected_output": "True division (17 / 5) : 3.4\nFloor division (17 // 5): 3\nRemainder (17 % 5)     : 2\nPower (5 ** 3)         : 125",
+              "key_takeaway": "Python separates true division (/) from floor division (//) so integer quotients never happen accidentally."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Right-Associative Exponentiation and Precedence",
+              "problem_statement": "Demonstrate that exponentiation (**) evaluates right-to-left while unary minus binds looser than **.",
+              "code": "tower = 2 ** 3 ** 2      # Evaluated as 2 ** (3 ** 2) = 2 ** 9\nneg_square = -3 ** 2     # Evaluated as -(3 ** 2) = -9\nparen_square = (-3) ** 2 # Evaluated as (-3) * (-3) = 9\nprint(\"2 ** 3 ** 2 =\", tower)\nprint(\"-3 ** 2     =\", neg_square)\nprint(\"(-3) ** 2   =\", paren_square)",
+              "expected_output": "2 ** 3 ** 2 = 512\n-3 ** 2     = -9\n(-3) ** 2   = 9",
+              "key_takeaway": "Exponentiation binds tighter than unary negation and associates right-to-left, so wrap negative bases in parentheses."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Currency Denomination Breakdown with divmod()",
+              "problem_statement": "Decompose a total cent amount into quarters, dimes, nickels, and pennies using Python's built-in divmod() function.",
+              "code": "total_cents = 187\nquarters, rem = divmod(total_cents, 25)\ndimes, rem = divmod(rem, 10)\nnickels, pennies = divmod(rem, 5)\nprint(total_cents, \"cents -> Quarters:\", quarters, \"Dimes:\", dimes,\n      \"Nickels:\", nickels, \"Pennies:\", pennies)",
+              "expected_output": "187 cents -> Quarters: 7 Dimes: 1 Nickels: 0 Pennies: 2",
+              "key_takeaway": "divmod(a, b) returns the quotient and remainder tuple (a // b, a % b) in a single division operation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Operators, Input/Output, and Decision Making",
+      "subtopics": [
+        {
+          "subtopic_id": "2.1",
+          "title": "Console I/O (input, print, f-strings) and Built-in Functions",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Interactive Input and f-String Formatting",
+              "problem_statement": "Read a user's name and birth year via input() and print their age using a formatted f-string.",
+              "code": "name = input(\"Enter your name: \")\nbirth_year = int(input(\"Enter birth year: \"))\nage = 2026 - birth_year\nprint(f\"Hello {name}, you turn {age} in 2026!\")",
+              "expected_output": "Enter your name: Aarav\nEnter birth year: 2005\nHello Aarav, you turn 21 in 2026!",
+              "key_takeaway": "input() always returns a str, so numeric inputs must be converted explicitly with int() or float() before arithmetic."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "f-String Alignment, Precision, and Built-in Math Helpers",
+              "problem_statement": "Display a formatted financial summary using f-string width/precision specifiers alongside abs() and round().",
+              "code": "raw_delta = -142.6789\nclean_delta = round(abs(raw_delta), 2)\nprint(f\"{'Metric':<15} | {'Value':>10}\")\nprint(\"-\" * 28)\nprint(f\"{'Raw Variance':<15} | {raw_delta:>10.2f}\")\nprint(f\"{'Abs Rounded':<15} | {clean_delta:>10.2f}\")",
+              "expected_output": "Metric          |      Value\n----------------------------\nRaw Variance    |    -142.68\nAbs Rounded     |     142.68",
+              "key_takeaway": "f-string format mini-language specifiers like :<15 and :>10.2f align columnar text and control decimal rounding inline."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Debug Self-Documenting f-Strings (Python 3.8+)",
+              "problem_statement": "Use the f-string = debugging specifier to inspect intermediate expression names and values simultaneously during a physics calculation.",
+              "code": "velocity = 24.5\ntime_sec = 4.0\naccel = 2.5\n# '=' prints both the expression text and its evaluated result\ndistance = (velocity * time_sec) + (0.5 * accel * (time_sec ** 2))\nprint(f\"{velocity=}, {time_sec=}, {accel=}\")\nprint(f\"{distance=:.2f} meters\")",
+              "expected_output": "velocity=24.5, time_sec=4.0, accel=2.5\ndistance=118.00 meters",
+              "key_takeaway": "Adding = inside an f-string placeholder automatically outputs both the variable/expression name and its value for rapid debugging."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.2",
+          "title": "Identity (is), Membership (in), and Conditional Operators",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Substring Membership and Conditional Ternary Expression",
+              "problem_statement": "Check whether an email string contains \"@\" using the in operator and assign a status string with a ternary expression.",
+              "code": "email = \"student@university.edu\"\nstatus = \"Valid Email\" if (\"@\" in email and \".\" in email) else \"Invalid Email\"\nprint(f\"{email} -> {status}\")",
+              "expected_output": "student@university.edu -> Valid Email",
+              "key_takeaway": "Python's conditional expression (A if condition else B) evaluates lazily, executing only the chosen branch."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Chained Relational Comparisons and Logical Short-Circuiting",
+              "problem_statement": "Validate whether a sensor temperature lies within an optimal operating window using Python's chained comparison syntax.",
+              "code": "temp_c = 22.4\nin_range = 18.0 <= temp_c <= 26.0\nalert_msg = \"NOMINAL\" if in_range else \"OUT OF RANGE\"\nprint(f\"Temp: {temp_c}C | Optimal: {in_range} | Status: {alert_msg}\")",
+              "expected_output": "Temp: 22.4C | Optimal: True | Status: NOMINAL",
+              "key_takeaway": "Python supports mathematical chained comparisons like 18.0 <= x <= 26.0, evaluating x only once."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Walrus Operator (:=) in Conditional Expressions",
+              "problem_statement": "Compute a string's character length once inside an if condition using the",
+              "code": "assignment expression operator (:=) and reuse it in the body.\nusername = \"python_learner_2026\"\nif (n := len(username)) > 12:\n    print(f\"Username '{username}' is too long ({n} chars; max 12).\")\nelse:\n    print(f\"Username accepted ({n} chars).\")",
+              "expected_output": "Username 'python_learner_2026' is too long (19 chars; max 12).",
+              "key_takeaway": "The walrus operator (:=) binds a sub-expression to a variable inline, avoiding redundant function calls in conditionals."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.3",
+          "title": "Decision Making (if-elif-else and match-case)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Grade Classification with if-elif-else",
+              "problem_statement": "Map a numeric exam score to a letter grade using an if-elif-else chain.",
+              "code": "score = 86\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelse:\n    grade = \"F\"\nprint(f\"Score {score} -> Grade {grade}\")",
+              "expected_output": "Score 86 -> Grade B",
+              "key_takeaway": "Python evaluates elif branches top-to-bottom and executes only the first matching block."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Structural Pattern Matching with match-case (Python 3.10+)",
+              "problem_statement": "Route HTTP status codes to human-readable categories using Python's match- case statement with OR patterns (|) and wildcard (_).",
+              "code": "http_status = 404\nmatch http_status:\n    case 200 | 201:\n        meaning = \"Success\"\n    case 400 | 401 | 403 | 404:\n        meaning = \"Client Error\"\n    case 500 | 502 | 503:\n        meaning = \"Server Error\"\n    case _:\n        meaning = \"Unknown Status\"\nprint(f\"HTTP {http_status}: {meaning}\")",
+              "expected_output": "HTTP 404: Client Error",
+              "key_takeaway": "match-case does not fall through between cases and uses _ as the catch-all default pattern."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Leap Year & Days-in-Month Validator",
+              "problem_statement": "Determine the exact number of days in any given month and year using Gregorian leap-year rules inside nested conditionals.",
+              "code": "year = 2024\nmonth = 2\nis_leap = (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)\nif month in (1, 3, 5, 7, 8, 10, 12):\n    days = 31\nelif month in (4, 6, 9, 11):\n    days = 30\nelif month == 2:\n    days = 29 if is_leap else 28\nelse:\n    days = -1\nprint(f\"Year {year}, Month {month} has {days} days (Leap={is_leap})\")",
+              "expected_output": "Year 2024, Month 2 has 29 days (Leap=True)",
+              "key_takeaway": "Combining membership tests (month in (...)) with boolean leap-year logic produces compact, readable calendar validation."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.4",
+          "title": "Loops (for, range, while, loop-else, break, continue, pass)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Step Iteration with range() and continue",
+              "problem_statement": "Print all odd numbers between 1 and 12 using range() and skip multiples of 5 using continue.",
+              "code": "for num in range(1, 13, 2):\n    if num % 5 == 0:\n        continue  # Skip 5\n    print(num, end=\" \")\nprint()",
+              "expected_output": "1 3 7 9 11",
+              "key_takeaway": "range(start, stop, step) generates an arithmetic progression lazily in O(1) memory, excluding stop."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Primality Test Using for-else and break",
+              "problem_statement": "Check whether an integer is prime by testing divisors up to √n and using Python's for-else clause to detect loop completion without break.",
+              "code": "n = 37\nif n <= 1:\n    print(f\"{n} is Not Prime\")\nelse:\n    for d in range(2, int(n ** 0.5) + 1):\n        if n % d == 0:\n            print(f\"{n} is Composite (divisible by {d})\")\n            break\n    else:\n        # Runs only if the loop finished without hitting 'break'\n        print(f\"{n} is Prime\")",
+              "expected_output": "37 is Prime",
+              "key_takeaway": "A loop's else block executes if and only if the loop terminates naturally without encountering a break statement."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Collatz Conjecture Sequence with while Loop",
+              "problem_statement": "Compute the Collatz hailstone sequence starting from n = 19 until reaching 1, tracking total steps and peak value.",
+              "code": "n = 19\nsteps = 0\npeak = n\nwhile n != 1:\n    if n % 2 == 0:\n        n //= 2\n    else:\n        n = 3 * n + 1\n    if n > peak:\n        peak = n\n    steps += 1\nprint(f\"Reached 1 in {steps} steps | Peak value: {peak}\")",
+              "expected_output": "Reached 1 in 20 steps | Peak value: 88",
+              "key_takeaway": "while loops naturally express indeterminate convergence algorithms where iteration count is unknown beforehand."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "Strings and Core Data Structures",
+      "subtopics": [
+        {
+          "subtopic_id": "3.1",
+          "title": "String Slicing, Methods, and Regular Expressions (re)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "String Indexing, Slicing, and Case Methods",
+              "problem_statement": "Extract substrings using positive/negative slice indices, reverse a string with step -1, and normalize whitespace.",
+              "code": "raw = \"  Python Programming  \"\nclean = raw.strip()\nprint(\"Cleaned :\", clean)\nprint(\"First 6 :\", clean[:6])\nprint(\"Last 11 :\", clean[-11:])\nprint(\"Reversed:\", clean[::-1])",
+              "expected_output": "Cleaned : Python Programming\nFirst 6 : Python\nLast 11 : Programming\nReversed: gnimmargorP nohtyP",
+              "key_takeaway": "Extended slice syntax s[start:stop:step] never raises an IndexError on out-of- bounds endpoints and reverses sequences cleanly with [::-1]."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "String Splitting, Joining, and Frequency Counting",
+              "problem_statement": "Normalize a sentence, split it into words, and reconstruct a hyphenated slug using .join().",
+              "code": "title = \"Intro to Python Data Structures\"\nwords = title.lower().split()\nslug = \"-\".join(words)\nprint(\"Word count:\", len(words))\nprint(\"URL Slug  :\", slug)",
+              "expected_output": "Word count: 5\nURL Slug  : intro-to-python-data-structures",
+              "key_takeaway": "Calling .split() with no arguments splits on arbitrary runs of whitespace and strips leading/trailing spaces automatically."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Pattern Extraction with Regular Expressions (re)",
+              "problem_statement": "Extract all valid dates in YYYY-MM-DD format and redact email addresses from a log snippet using the re module.",
+              "code": "import re\nlog = \"2026-12-02: User alice@example.com logged in; backup scheduled 2026-12-09.\"\ndates = re.findall(r\"\\d{4}-\\d{2}-\\d{2}\", log)\nredacted = re.sub(r\"[\\w.-]+@[\\w.-]+\", \"[REDACTED]\", log)\nprint(\"Extracted Dates:\", dates)\nprint(\"Sanitized Log  :\", redacted)",
+              "expected_output": "Extracted Dates: ['2026-12-02', '2026-12-09']\nSanitized Log  : 2026-12-02: User [REDACTED] logged in; backup scheduled 2026-12-\n09.",
+              "key_takeaway": "Always prefix regex patterns with r\"...\" (raw strings) so backslashes reach the regex engine unescaped."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.2",
+          "title": "Lists and List Comprehensions",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "List Mutation Methods and Sorting",
+              "problem_statement": "Append, insert, remove, and sort elements in a dynamic Python list.",
+              "code": "scores = [85, 92, 78]\nscores.append(95)\nscores.insert(1, 88)\nscores.remove(78)\nscores.sort(reverse=True)\nprint(\"Sorted Scores:\", scores)",
+              "expected_output": "Sorted Scores: [95, 92, 88, 85]",
+              "key_takeaway": "list.sort() mutates the list in place using Timsort in O(n log n) time and returns None."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Filtered List Comprehension",
+              "problem_statement": "Generate the squares of all even numbers from 1 to 15 in a single declarative list comprehension.",
+              "code": "even_squares = [x ** 2 for x in range(1, 16) if x % 2 == 0]\nprint(\"Even Squares:\", even_squares)",
+              "expected_output": "Even Squares: [4, 16, 36, 64, 100, 144, 196]",
+              "key_takeaway": "List comprehensions combine mapping and filtering in a single C-speed loop without manual .append() boilerplate."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "2D Matrix Transpose via Nested List Comprehension",
+              "problem_statement": "Transpose a 2×3 nested matrix into a 3×2 matrix using a nested list comprehension.",
+              "code": "matrix = [\n    [1, 2, 3],\n    [4, 5, 6]\n]\ntransposed = [[row[c] for row in matrix] for c in range(len(matrix[0]))]\nfor r in transposed:\n    print(r)",
+              "expected_output": "[1, 4]\n[2, 5]\n[3, 6]",
+              "key_takeaway": "Nested comprehensions evaluate outer clauses first, building each column slice of the original matrix into a new row."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.3",
+          "title": "Tuples and Sets (Packing, Unpacking, Set Operations)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Tuple Packing and Extended Star Unpacking",
+              "problem_statement": "Unpack the first, middle elements, and last element of a tuple using extended iterable unpacking (*middle).",
+              "code": "record = (\"CS101\", \"Algorithms\", \"Data Structures\", \"Databases\", 4)\ncode, *subjects, credits = record\nprint(\"Code    :\", code)\nprint(\"Subjects:\", subjects)\nprint(\"Credits :\", credits)",
+              "expected_output": "Code    : CS101\nSubjects: ['Algorithms', 'Data Structures', 'Databases']\nCredits : 4",
+              "key_takeaway": "Extended unpacking captures variable-length middle segments into a list while binding fixed edge positions cleanly."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Deduplication and Mathematical Set Operations",
+              "problem_statement": "Deduplicate enrolled student lists into sets and compute union, intersection, and set difference.",
+              "code": "python_students = {\"Aarav\", \"Diya\", \"Rohan\", \"Aarav\"}\njava_students = {\"Rohan\", \"Meera\", \"Kabir\"}\nprint(\"Both courses :\", python_students & java_students)\nprint(\"Only Python  :\", python_students - java_students)\nprint(\"All unique   :\", sorted(python_students | java_students))",
+              "expected_output": "Both courses : {'Rohan'}\nOnly Python  : {'Aarav', 'Diya'}\nAll unique   : ['Aarav', 'Diya', 'Kabir', 'Meera', 'Rohan']",
+              "key_takeaway": "Sets use hash tables to guarantee unique elements and perform intersection (&) and difference (-) in O(min(len(s), len(t))) average time."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Set Comprehension for Unique Word Lengths",
+              "problem_statement": "Find all distinct word lengths present in a sentence using a set comprehension.",
+              "code": "sentence = \"Python sets eliminate duplicate items automatically\"\nlengths = {len(word) for word in sentence.split()}\nprint(\"Distinct word lengths:\", sorted(lengths))",
+              "expected_output": "Distinct word lengths: [4, 5, 6, 9, 13]",
+              "key_takeaway": "Curly braces with a single expression (without key: value colons) construct a deduplicated set comprehension."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.4",
+          "title": "Dictionaries, References, and Shallow vs. Deep Copy",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Dictionary Lookup, Update, and Safe .get()",
+              "problem_statement": "Store student grades in a dictionary, update an entry, and safely query a missing key with .get().",
+              "code": "grades = {\"Ananya\": 91, \"Vikram\": 84}\ngrades[\"Neha\"] = 95\nprint(\"Vikram:\", grades.get(\"Vikram\"))\nprint(\"Guest :\", grades.get(\"Guest\", \"Not Enrolled\"))",
+              "expected_output": "Vikram: 84\nGuest : Not Enrolled",
+              "key_takeaway": "Using dict.get(key, default) prevents KeyError exceptions when querying optional dictionary keys."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Word Frequency Dictionary Comprehension",
+              "problem_statement": "Build a frequency mapping of characters in a word using a dictionary comprehension.",
+              "code": "word = \"mississippi\"\nfreq = {ch: word.count(ch) for ch in set(word)}\nprint(\"Sorted frequencies:\", dict(sorted(freq.items())))",
+              "expected_output": "Sorted frequencies: {'i': 4, 'm': 1, 'p': 2, 's': 4}",
+              "key_takeaway": "Iterating over set(word) avoids recounting duplicate characters while preserving insertion order in modern Python dictionaries."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Shallow Copy vs. Deep Copy on Nested Structures",
+              "problem_statement": "Contrast copy.copy() (shallow) and copy.deepcopy() when mutating a nested list inside a dictionary.",
+              "code": "import copy\noriginal = {\"team\": \"Alpha\", \"scores\": [10, 20]}\nshallow = copy.copy(original)\ndeep = copy.deepcopy(original)\noriginal[\"scores\"].append(30)\nprint(\"Original:\", original[\"scores\"])\nprint(\"Shallow :\", shallow[\"scores\"])  # Shares inner list reference\nprint(\"Deep    :\", deep[\"scores\"])     # Independent nested copy",
+              "expected_output": "Original: [10, 20, 30]\nShallow : [10, 20, 30]\nDeep    : [10, 20]",
+              "key_takeaway": "A shallow copy duplicates only the outer container, whereas copy.deepcopy() recursively clones all nested mutable objects."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Functions, Modules, and Object-Oriented Programming",
+      "subtopics": [
+        {
+          "subtopic_id": "4.1",
+          "title": "Functions, *args, **kwargs, and Recursion",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Default Arguments and Keyword Calling",
+              "problem_statement": "Define a greeting function with a default role parameter and invoke it using both positional and keyword arguments.",
+              "code": "def format_badge(name, role=\"Student\"):\n    return f\"[{role.upper()}] {name}\"\nprint(format_badge(\"Riya\"))\nprint(format_badge(role=\"Instructor\", name=\"Dr. Sharma\"))",
+              "expected_output": "[STUDENT] Riya\n[INSTRUCTOR] Dr. Sharma",
+              "key_takeaway": "Keyword arguments decouple call sites from parameter ordering and pair naturally with default parameter values."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Variadic Positional (*args) and Keyword (**kwargs) Arguments",
+              "problem_statement": "Write an order summary function accepting an arbitrary number of item prices via *args and metadata tags via **kwargs.",
+              "code": "def summarize_order(order_id, *prices, **meta):\n    total = sum(prices)\n    print(f\"Order #{order_id}: {len(prices)} items | Total: ${total:.2f} | Meta:\n{meta}\")\nsummarize_order(501, 19.99, 5.50, 12.00, customer=\"Karan\", express=True)",
+              "expected_output": "Order #501: 3 items | Total: $37.49 | Meta: {'customer': 'Karan', 'express': True}",
+              "key_takeaway": "*args collects extra positional arguments into a tuple, while **kwargs collects extra keyword arguments into a dict."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Memoized Recursive Fibonacci with @functools.lru_cache",
+              "problem_statement": "Compute the 40th Fibonacci number recursively in O(n) time by caching subproblem results with @lru_cache.",
+              "code": "from functools import lru_cache\n@lru_cache(maxsize=None)\ndef fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\nprint(\"fib(40) =\", fib(40))",
+              "expected_output": "fib(40) = 102334155",
+              "key_takeaway": "@lru_cache memoizes deterministic recursive calls, turning exponential O(2n) tree recursion into linear O(n) execution."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.2",
+          "title": "Lambda, Higher-Order Functions, Closures, and Decorators",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Sorting Records with a Lambda Key Function",
+              "problem_statement": "Sort a list of (name, score) tuples in descending order by score using an inline lambda key.",
+              "code": "students = [(\"Mira\", 88), (\"Dev\", 95), (\"Tara\", 91)]\nranked = sorted(students, key=lambda item: item[1], reverse=True)\nprint(\"Leaderboard:\", ranked)",
+              "expected_output": "Leaderboard: [('Dev', 95), ('Tara', 91), ('Mira', 88)]",
+              "key_takeaway": "Passing a lambda to sorted(..., key=...) extracts custom sort keys without mutating the original list."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Functional Pipeline with map(), filter(), and reduce()",
+              "problem_statement": "Filter positive numbers, double them with map, and compute their product using functools.reduce.",
+              "code": "from functools import reduce\nnums = [-2, 3, 0, 4, -5, 2]\npositives = filter(lambda x: x > 0, nums)\ndoubled = map(lambda x: x * 2, positives)\nproduct = reduce(lambda acc, val: acc * val, doubled, 1)\nprint(\"Product of doubled positives:\", product)",
+              "expected_output": "Product of doubled positives: 192",
+              "key_takeaway": "In Python 3, map() and filter() return lazy iterators that compose cleanly into single- pass reduction pipelines."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Lexical Closure and Custom Function Decorator",
+              "problem_statement": "Build a @log_calls decorator using closures and functools.wraps to trace function invocations and return values.",
+              "code": "from functools import wraps\ndef log_calls(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        result = func(*args, **kwargs)\n        print(f\"[CALL] {func.__name__}{args} -> {result}\")\n        return result\n    return wrapper\n@log_calls\ndef multiply(a, b):\n    return a * b\nmultiply(6, 7)",
+              "expected_output": "[CALL] multiply(6, 7) -> 42",
+              "key_takeaway": "A decorator is a higher-order function that wraps another callable, and @wraps preserves the original function's name and docstring."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.3",
+          "title": "Classes, __init__, Methods, and Dunder Protocols",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Class Definition, __init__, and Instance Methods",
+              "problem_statement": "Define a Circle class with an __init__ constructor and methods for area and circumference.",
+              "code": "import math\nclass Circle:\n    def __init__(self, radius):\n        self.radius = radius\n    def area(self):\n        return math.pi * (self.radius ** 2)\nc = Circle(4.0)\nprint(f\"Radius: {c.radius} | Area: {c.area():.2f}\")",
+              "expected_output": "Radius: 4.0 | Area: 50.27",
+              "key_takeaway": "Python automatically passes the newly created instance as the first argument (self) to __init__ and all instance methods."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "@classmethod Alternate Constructor and @staticmethod",
+              "problem_statement": "Provide a Date.from_iso() class method factory and an is_valid_year() static helper on a Date class.",
+              "code": "class Date:\n    def __init__(self, year, month, day):\n        self.year, self.month, self.day = year, month, day\n    @classmethod\n    def from_iso(cls, iso_str):\n        y, m, d = map(int, iso_str.split(\"-\"))\n        return cls(y, m, d)\n    @staticmethod\n    def is_valid_year(year):\n        return 1900 <= year <= 2100\ndt = Date.from_iso(\"2026-12-02\")\nprint(f\"Parsed: {dt.day}/{dt.month}/{dt.year} | Valid:\n{Date.is_valid_year(dt.year)}\")",
+              "expected_output": "Parsed: 2/12/2026 | Valid: True",
+              "key_takeaway": "@classmethod receives the class (cls) so subclass factories return the right type, while @staticmethod needs neither self nor cls."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Operator Overloading via Special (Dunder) Methods",
+              "problem_statement": "Implement __repr__, __add__, and __eq__ on a 2D Vector class to integrate",
+              "code": "with Python's built-in operators.\nclass Vector:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __add__(self, other):\n        return Vector(self.x + other.x, self.y + other.y)\n    def __eq__(self, other):\n        return (self.x, self.y) == (other.x, other.y)\n    def __repr__(self):\n        return f\"Vector({self.x}, {self.y})\"\nv1 = Vector(2, 3)\nv2 = Vector(4, 1)\nprint(\"Sum:\", v1 + v2, \"| Matches Vector(6, 4)?:\", (v1 + v2) == Vector(6, 4))",
+              "expected_output": "Sum: Vector(6, 4) | Matches Vector(6, 4)?: True",
+              "key_takeaway": "Implementing dunder methods lets user-defined objects behave like built-in numeric and container types."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.4",
+          "title": "Encapsulation, Inheritance, and Polymorphism",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Property Encapsulation with @property",
+              "problem_statement": "Protect a Temperature object's Celsius attribute against sub-absolute-zero values using @property and a setter.",
+              "code": "class Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius\n    @property\n    def celsius(self):\n        return self._celsius\n    @celsius.setter\n    def celsius(self, value):\n        if value < -273.15:\n            raise ValueError(\"Below absolute zero!\")\n        self._celsius = value\nt = Temperature(25.0)\nprint(\"Celsius:\", t.celsius)",
+              "expected_output": "Celsius: 25.0",
+              "key_takeaway": "@property lets you start with clean attribute syntax and add validation logic later without breaking callers."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Inheritance and Method Overriding with super()",
+              "problem_statement": "Extend a base Account class into a SavingsAccount subclass that overrides summary() using super().",
+              "code": "class Account:\n    def __init__(self, owner, balance):\n        self.owner = owner\n        self.balance = balance\n    def summary(self):\n        return f\"{self.owner}: ${self.balance:.2f}\"\nclass SavingsAccount(Account):\n    def __init__(self, owner, balance, rate):\n        super().__init__(owner, balance)\n        self.rate = rate\n    def summary(self):\n        return f\"{super().summary()} (APY: {self.rate}%)\"\nacc = SavingsAccount(\"Nikhil\", 1500.0, 4.5)\nprint(acc.summary())",
+              "expected_output": "Nikhil: $1500.00 (APY: 4.5%)",
+              "key_takeaway": "super() delegates initialization and base formatting to the parent class without hardcoding the parent's class name."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Duck-Typed Polymorphism Across Heterogeneous Objects",
+              "problem_statement": "Process a list of unrelated payment objects (UPIPayment, CardPayment) uniformly via Python duck typing.",
+              "code": "class UPIPayment:\n    def pay(self, amount):\n        return f\"Paid ₹ {amount} via UPI\"\nclass CardPayment:\n    def pay(self, amount):\n        return f\"Paid ₹ {amount} via Credit Card\"\nprocessors = [UPIPayment(), CardPayment()]\nfor p in processors:\n    print(p.pay(500))  # Works on any object implementing .pay()",
+              "expected_output": "Paid ₹ 500 via UPI\nPaid ₹ 500 via Credit Card",
+              "key_takeaway": "Python polymorphism relies on behavioral protocols (duck typing) rather than requiring a shared inheritance hierarchy."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "File Handling, Exceptions, and Advanced Features",
+      "subtopics": [
+        {
+          "subtopic_id": "5.1",
+          "title": "File Handling (Text, JSON, seek/tell, and pickle)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Context-Managed Text File Writing and Reading",
+              "problem_statement": "Write lines to a file using with open(..., \"w\") and read them back cleanly with UTF-8 encoding.",
+              "code": "with open(\"tasks.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"1. Learn Python\\n2. Build Projects\\n\")\nwith open(\"tasks.txt\", \"r\", encoding=\"utf-8\") as f:\n    print(f.read().strip())",
+              "expected_output": "1. Learn Python\n2. Build Projects",
+              "key_takeaway": "The with context manager guarantees the file descriptor is closed automatically even if an exception occurs mid-write."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "JSON Serialization and Deserialization",
+              "problem_statement": "Serialize a Python configuration dictionary to config.json using json.dump and load it back with json.load.",
+              "code": "import json\nconfig = {\"app\": \"CodeTutor\", \"version\": 3, \"features\": [\"quiz\", \"editor\"]}\nwith open(\"config.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(config, f, indent=2)\nwith open(\"config.json\", \"r\", encoding=\"utf-8\") as f:\n    loaded = json.load(f)\nprint(\"Loaded App:\", loaded[\"app\"], \"| Features:\", len(loaded[\"features\"]))",
+              "expected_output": "Loaded App: CodeTutor | Features: 2",
+              "key_takeaway": "The standard json module converts Python dictionaries and lists into human-readable, language-agnostic JSON text."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Random File Access with seek() and tell()",
+              "problem_statement": "Write a fixed ASCII string to a binary file, inspect the cursor offset with tell(), and jump to byte index 6 with seek().",
+              "code": "with open(\"stream.bin\", \"wb+\") as f:\n    f.write(b\"HEADER_PAYLOAD_END\")\n    print(\"Total bytes written:\", f.tell())\n    f.seek(7)  # Jump directly to 'PAYLOAD_END'\n    chunk = f.read(7)\n    print(\"Sliced chunk at 7  :\", chunk.decode(\"ascii\"))",
+              "expected_output": "Total bytes written: 18\nSliced chunk at 7  : PAYLOAD",
+              "key_takeaway": "Opening a file in binary mode (\"wb+\") guarantees exact 1-to-1 byte offsets for seek() and tell()."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.2",
+          "title": "Exception Handling and Custom Exceptions",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Full try-except-else-finally Flow",
+              "problem_statement": "Parse an integer string safely, executing the else block only on success and finally unconditionally.",
+              "code": "raw = \"42\"\ntry:\n    num = int(raw)\nexcept ValueError:\n    print(\"Invalid number!\")\nelse:\n    print(\"Parsed successfully:\", num * 2)\nfinally:\n    print(\"Validation finished.\")",
+              "expected_output": "Parsed successfully: 84\nValidation finished.",
+              "key_takeaway": "Placing post-parse logic inside else avoids accidentally catching exceptions raised by subsequent code."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Custom Domain Exception Class",
+              "problem_statement": "Define a custom QuotaExceededError inheriting from Exception and raise it when usage exceeds a threshold.",
+              "code": "class QuotaExceededError(Exception):\n    def __init__(self, used, limit):\n        super().__init__(f\"Used {used}MB exceeds {limit}MB limit\")\n        self.used = used\n        self.limit = limit\ntry:\n    raise QuotaExceededError(540, 500)\nexcept QuotaExceededError as err:\n    print(\"Alert:\", err)",
+              "expected_output": "Alert: Used 540MB exceeds 500MB limit",
+              "key_takeaway": "Subclassing Exception allows callers to catch domain-specific failures selectively while carrying structured attributes."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Exception Chaining with raise ... from",
+              "problem_statement": "Catch a low-level KeyError while reading settings and raise a high-level RuntimeError chained via from.",
+              "code": "settings = {\"host\": \"127.0.0.1\"}\ntry:\n    try:\n        port = settings[\"port\"]\n    except KeyError as ke:\n        raise RuntimeError(\"Missing required 'port' setting\") from ke\nexcept RuntimeError as re_err:\n    print(\"Error:\", re_err, \"| Root cause:\", type(re_err.__cause__).__name__)",
+              "expected_output": "Error: Missing required 'port' setting | Root cause: KeyError",
+              "key_takeaway": "Explicit chaining with raise NewError(...) from original sets __cause__ so stack traces retain the underlying failure."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.3",
+          "title": "Bitwise Operations, Generators (yield), and Enumerations",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Enumerations with enum.Enum and auto()",
+              "problem_statement": "Define a Role enumeration using enum.Enum and auto() and inspect its member name and value.",
+              "code": "from enum import Enum, auto\nclass Role(Enum):\n    GUEST = auto()\n    MEMBER = auto()\n    ADMIN = auto()\ncurrent = Role.ADMIN\nprint(f\"Name: {current.name} | Value: {current.value}\")",
+              "expected_output": "Name: ADMIN | Value: 3",
+              "key_takeaway": "Enum prevents invalid magic constants and provides type-safe symbolic identities across application states."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Bitwise Permission Flags with IntFlag",
+              "problem_statement": "Combine and test file permission bitmasks using bitwise OR (|) and AND (&) with enum.IntFlag.",
+              "code": "from enum import IntFlag\nclass Perm(IntFlag):\n    READ = 1\n    WRITE = 2\n    EXEC = 4\nuser_perm = Perm.READ | Perm.EXEC\nprint(\"Can Read :\", bool(user_perm & Perm.READ))\nprint(\"Can Write:\", bool(user_perm & Perm.WRITE))",
+              "expected_output": "Can Read : True\nCan Write: False",
+              "key_takeaway": "IntFlag combines symbolic readability with native bitwise operators (|, &, ~) for compact bitmask flags."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Memory-Efficient Fibonacci Generator with yield",
+              "problem_statement": "Write a lazy generator function using yield to stream the first 8 Fibonacci numbers without storing a list in memory.",
+              "code": "def fibonacci_stream(limit):\n    a, b = 0, 1\n    for _ in range(limit):\n        yield a\n        a, b = b, a + b\nprint(\"Streamed:\", list(fibonacci_stream(8)))",
+              "expected_output": "Streamed: [0, 1, 1, 2, 3, 5, 8, 13]",
+              "key_takeaway": "Functions containing yield suspend execution between items, producing values lazily on demand in O(1) memory."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.4",
+          "title": "Type Hints, Command-Line Arguments, and Concurrency",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Static Type Annotations with typing",
+              "problem_statement": "Annotate a function accepting a list[float] and returning an optional average (float | None).",
+              "code": "def mean_score(values: list[float]) -> float | None:\n    if not values:\n        return None\n    return sum(values) / len(values)\nprint(\"Mean:\", mean_score([88.5, 91.5, 90.0]))",
+              "expected_output": "Mean: 90.0",
+              "key_takeaway": "Modern Python 3.10+ supports built-in generic annotations (list[float]) and union syntax (float | None) for static type checkers."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Parsing CLI Arguments with argparse",
+              "problem_statement": "Configure an argparse.ArgumentParser to parse a numeric input and optional multiplier flag from a simulated CLI argument list.",
+              "code": "import argparse\nparser = argparse.ArgumentParser(description=\"Scale a number\")\nparser.add_argument(\"number\", type=int)\nparser.add_argument(\"--scale\", type=int, default=2)\nargs = parser.parse_args([\"15\", \"--scale\", \"4\"])\nprint(\"Scaled Result:\", args.number * args.scale)",
+              "expected_output": "Scaled Result: 60",
+              "key_takeaway": "argparse handles type conversion, default values, and automatic --help generation far more reliably than raw sys.argv indexing."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Concurrent Task Execution with asyncio",
+              "problem_statement": "Run two simulated I/O-bound tasks concurrently using async def, await asyncio.sleep(), and asyncio.gather().",
+              "code": "import asyncio\nasync def fetch_item(name: str, delay: float) -> str:\n    await asyncio.sleep(delay)\n    return f\"{name} ready\"\nasync def main() -> None:\n    results = await asyncio.gather(\n        fetch_item(\"Profile\", 0.05),\n        fetch_item(\"Settings\", 0.02)\n    )\n    print(\"Concurrent Results:\", results)\nasyncio.run(main())",
+              "expected_output": "Concurrent Results: ['Profile ready', 'Settings ready']",
+              "key_takeaway": "asyncio.gather() schedules multiple coroutines concurrently on a single event loop and preserves result order matching the input tasks."
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

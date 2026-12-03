@@ -1,12 +1,703 @@
 {
-  "repository": "SQL STANDARD CURRICULUM REPOSITORY",
-  "title": "SQL: Unit-Wise Code Examples",
-  "description": "",
-  "standard": "SQLite / ANSI SQL",
+  "repository": "ANSI SQL / POSTGRESQL STANDARD CURRICULUM REPOSITORY",
+  "title": "SQL Programming: Unit-Wise Code Examples",
+  "description": "Complete, runnable Easy, Medium, and Hard SQL scripts mapped across Units I–V for interactive database learning.",
+  "standard": "ANSI SQL / PostgreSQL",
   "summary": {
-    "total_units": 0,
-    "total_subtopics": 0,
-    "total_examples": 0
+    "total_units": 5,
+    "total_subtopics": 20,
+    "total_examples": 60
   },
-  "units": []
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "Relational Database Fundamentals and SQL Basics",
+      "subtopics": [
+        {
+          "subtopic_id": "1.1",
+          "title": "Relational Schemas, Tuples, Attributes, and Data Types",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Defining a Relational Table with Core SQL Data Types",
+              "problem_statement": "Create a courses table demonstrating numeric, character, date, and boolean data types, insert one tuple, and query it.",
+              "code": "CREATE TABLE courses (\n    course_id   INT PRIMARY KEY,\n    course_code VARCHAR(10) NOT NULL,\n    credits     NUMERIC(3, 1),\n    start_date  DATE,\n    is_active   BOOLEAN DEFAULT TRUE\n);\nINSERT INTO courses VALUES (101, 'CS101', 4.0, '2026-08-15', TRUE);\nSELECT course_id, course_code, credits, start_date, is_active FROM courses;",
+              "expected_output": "course_id | course_code | credits | start_date | is_active\n----------+-------------+---------+------------+----------\n      101 | CS101       |     4.0 | 2026-08-15 | true",
+              "key_takeaway": "Fixed-scale NUMERIC(p, s) stores exact decimal values without binary floating-point rounding artifacts."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Schema Qualification and Multi-Type Literals",
+              "problem_statement": "Create a dedicated analytics schema and store structured telemetry events using timestamps, intervals, and typed literals.",
+              "code": "CREATE SCHEMA analytics;\nCREATE TABLE analytics.sensor_events (\n    event_id    SERIAL PRIMARY KEY,\n    recorded_at TIMESTAMP NOT NULL,\n    uptime      INTERVAL,\n    temperature NUMERIC(5, 2)\n);\nINSERT INTO analytics.sensor_events (recorded_at, uptime, temperature)\nVALUES (TIMESTAMP '2026-12-02 09:30:00', INTERVAL '4 hours 15 minutes', 23.45);\nSELECT event_id, recorded_at, uptime, temperature FROM analytics.sensor_events;",
+              "expected_output": "event_id | recorded_at         | uptime   | temperature\n---------+---------------------+----------+------------\n       1 | 2026-12-02 09:30:00 | 04:15:00 |       23.45",
+              "key_takeaway": "Named schemas act as logical namespaces inside a database, isolating tables across modules or environments."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Semi-Structured JSONB and UUID Columns",
+              "problem_statement": "Store user preferences inside a PostgreSQL JSONB column paired with a UUID identifier and query a nested JSON attribute.",
+              "code": "CREATE TABLE user_profiles (\n    user_uuid   UUID PRIMARY KEY,\n    username    VARCHAR(30) NOT NULL,\n    preferences JSONB NOT NULL\n);\nINSERT INTO user_profiles VALUES (\n    '550e8400-e29b-41d4-a716-446655440000',\n    'ananya_dev',\n    '{\"theme\": \"dark\", \"notifications\": true, \"lang\": \"en\"}'::jsonb\n);\nSELECT username, preferences->>'theme' AS active_theme\nFROM user_profiles;",
+              "expected_output": "username   | active_theme\n-----------+-------------\nananya_dev | dark",
+              "key_takeaway": "Combining relational columns with JSONB (->> text extraction) lets tables store flexible metadata alongside strongly typed keys."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.2",
+          "title": "Keys (Primary, Foreign, Composite, Surrogate, Candidate)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Surrogate Primary Key vs. Natural Candidate Key",
+              "problem_statement": "Define an employees table with an auto-generated surrogate PRIMARY KEY and a UNIQUE natural candidate key (email).",
+              "code": "CREATE TABLE employees (\n    emp_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    email  VARCHAR(100) UNIQUE NOT NULL,\n    name   VARCHAR(60) NOT NULL\n);\nINSERT INTO employees (email, name) VALUES ('ravi@corp.com', 'Ravi Kumar');\nSELECT emp_id, email, name FROM employees;",
+              "expected_output": "emp_id | email         | name\n-------+---------------+-----------\n     1 | ravi@corp.com | Ravi Kumar",
+              "key_takeaway": "Identity surrogate keys provide compact, immutable join targets while UNIQUE NOT NULL enforces natural candidate keys."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Composite Primary Key for Weak/Associative Entities",
+              "problem_statement": "Model a course section schedule where a room can host only one class per time slot using a composite primary key.",
+              "code": "CREATE TABLE room_bookings (\n    room_no   VARCHAR(10),\n    time_slot VARCHAR(20),\n    course_id VARCHAR(10) NOT NULL,\n    PRIMARY KEY (room_no, time_slot)\n);\nINSERT INTO room_bookings VALUES ('LAB-2', 'MON-09:00', 'CS201');\nINSERT INTO room_bookings VALUES ('LAB-2', 'MON-11:00', 'CS202');\nSELECT * FROM room_bookings;",
+              "expected_output": "room_no | time_slot | course_id\n--------+-----------+----------\nLAB-2   | MON-09:00 | CS201\nLAB-2   | MON-11:00 | CS202",
+              "key_takeaway": "A composite primary key guarantees uniqueness across the combined tuple of columns rather than any single column alone."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Multi-Table Foreign Key Chain",
+              "problem_statement": "Link organizations → teams → projects using cascading foreign keys and verify valid relational insertion.",
+              "code": "CREATE TABLE organizations (org_id INT PRIMARY KEY, org_name VARCHAR(50));\nCREATE TABLE teams (\n    team_id INT PRIMARY KEY,\n    org_id  INT REFERENCES organizations(org_id),\n    team_name VARCHAR(50)\n);\nCREATE TABLE projects (\n    proj_id INT PRIMARY KEY,\n    team_id INT REFERENCES teams(team_id),\n    title   VARCHAR(60)\n);\nINSERT INTO organizations VALUES (1, 'Acme Tech');\nINSERT INTO teams VALUES (10, 1, 'Core Platform');\nINSERT INTO projects VALUES (100, 10, 'Query Optimizer');\nSELECT proj_id, title FROM projects;",
+              "expected_output": "proj_id | title\n--------+----------------\n    100 | Query Optimizer",
+              "key_takeaway": "Foreign key chains enforce top-down existence dependencies so child records cannot reference nonexistent parent entities."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.3",
+          "title": "Entity-Relationship (ER) Cardinality Modeling (1:1, 1:N, M:N)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Modeling a 1:1 Relationship",
+              "problem_statement": "Enforce a strict 1:1 relationship between citizens and passports by placing a UNIQUE foreign key on the dependent table.",
+              "code": "CREATE TABLE citizens (\n    citizen_id INT PRIMARY KEY,\n    full_name  VARCHAR(60) NOT NULL\n);\nCREATE TABLE passports (\n    passport_no VARCHAR(15) PRIMARY KEY,\n    citizen_id  INT UNIQUE NOT NULL REFERENCES citizens(citizen_id)\n);\nINSERT INTO citizens VALUES (1, 'Meera Nair');\nINSERT INTO passports VALUES ('Z9876543', 1);\nSELECT passport_no, citizen_id FROM passports;",
+              "expected_output": "passport_no | citizen_id\n------------+-----------\nZ9876543    |          1",
+              "key_takeaway": "Adding a UNIQUE constraint to a foreign key restricts cardinality from 1:N down to 1:1."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Modeling a 1:N Relationship",
+              "problem_statement": "Model a 1:N relationship where one author writes many books, and retrieve all books belonging to author ID 1.",
+              "code": "CREATE TABLE authors (\n    author_id INT PRIMARY KEY,\n    name      VARCHAR(60) NOT NULL\n);\nCREATE TABLE books (\n    book_id   INT PRIMARY KEY,\n    title     VARCHAR(80) NOT NULL,\n    author_id INT NOT NULL REFERENCES authors(author_id)\n);\nINSERT INTO authors VALUES (1, 'Donald Knuth');\nINSERT INTO books VALUES (10, 'The Art of Computer Programming Vol. 1', 1);\nINSERT INTO books VALUES (11, 'Concrete Mathematics', 1);\nSELECT book_id, title FROM books WHERE author_id = 1;",
+              "expected_output": "book_id | title\n--------+---------------------------------------\n     10 | The Art of Computer Programming Vol. 1\n     11 | Concrete Mathematics",
+              "key_takeaway": "In a 1:N relationship, the foreign key always resides on the \"many\" side referencing the primary key of the \"one\" side."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Resolving an M:N Relationship with a Junction Table",
+              "problem_statement": "Resolve a many-to-many relationship between students and tags (skills) using an associative junction table with a composite primary key.",
+              "code": "CREATE TABLE students (student_id INT PRIMARY KEY, name VARCHAR(50));\nCREATE TABLE skills (skill_id INT PRIMARY KEY, skill_name VARCHAR(30));\nCREATE TABLE student_skills (\n    student_id INT REFERENCES students(student_id),\n    skill_id   INT REFERENCES skills(skill_id),\n    proficiency VARCHAR(20),\n    PRIMARY KEY (student_id, skill_id)\n);\nINSERT INTO students VALUES (1, 'Kabir');\nINSERT INTO skills VALUES (10, 'SQL'), (20, 'Python');\nINSERT INTO student_skills VALUES (1, 10, 'Expert'), (1, 20, 'Intermediate');\nSELECT student_id, skill_id, proficiency FROM student_skills;",
+              "expected_output": "student_id | skill_id | proficiency\n-----------+----------+-------------\n         1 |       10 | Expert\n         1 |       20 | Intermediate",
+              "key_takeaway": "Relational databases decompose M:N relationships into two 1:N relationships bridged by a junction table that can also store relationship attributes."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.4",
+          "title": "SQL Sublanguages (DDL, DML, DQL, TCL)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Distinguishing DDL, DML, and DQL Statements",
+              "problem_statement": "Execute one DDL statement (CREATE), one DML statement (INSERT), and one DQL query (SELECT) in sequence.",
+              "code": "-- DDL: Define structure\nCREATE TABLE status_codes (code INT PRIMARY KEY, label VARCHAR(20));\n-- DML: Populate state\nINSERT INTO status_codes VALUES (200, 'OK'), (404, 'NOT FOUND');\n-- DQL: Query state\nSELECT code, label FROM status_codes;",
+              "expected_output": "code | label\n-----+----------\n 200 | OK\n 404 | NOT FOUND",
+              "key_takeaway": "DDL defines schema metadata, DML mutates stored tuples, and DQL retrieves projections without modifying state."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Atomic State Mutation with TCL (BEGIN / COMMIT)",
+              "problem_statement": "Wrap two related account balance updates inside an explicit transaction block (BEGIN ... COMMIT) to ensure atomicity.",
+              "code": "CREATE TABLE wallets (user_id INT PRIMARY KEY, balance NUMERIC(10, 2));\nINSERT INTO wallets VALUES (1, 500.00), (2, 200.00);\nBEGIN;\nUPDATE wallets SET balance = balance - 100.00 WHERE user_id = 1;\nUPDATE wallets SET balance = balance + 100.00 WHERE user_id = 2;\nCOMMIT;\nSELECT user_id, balance FROM wallets ORDER BY user_id;",
+              "expected_output": "user_id | balance\n--------+--------\n      1 |  400.00\n      2 |  300.00",
+              "key_takeaway": "Transaction Control Language (TCL) binds multi-step DML changes into a single all-or-nothing atomic unit."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "TRUNCATE vs. DELETE Behavior Inspection",
+              "problem_statement": "Populate a staging table, remove rows selectively with DELETE, and wipe remaining rows with TRUNCATE.",
+              "code": "CREATE TABLE staging_logs (log_id INT PRIMARY KEY, level VARCHAR(10));\nINSERT INTO staging_logs VALUES (1, 'INFO'), (2, 'ERROR'), (3, 'DEBUG');\nDELETE FROM staging_logs WHERE level = 'DEBUG';\nTRUNCATE TABLE staging_logs;\nSELECT COUNT(*) AS remaining_rows FROM staging_logs;",
+              "expected_output": "remaining_rows\n--------------\n             0",
+              "key_takeaway": "DELETE is a row-level DML operation supporting WHERE filters, whereas TRUNCATE is a fast DDL table-reset operation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Schema Definition (DDL), Data Manipulation (DML), and Basic Querying",
+      "subtopics": [
+        {
+          "subtopic_id": "2.1",
+          "title": "Creating, Modifying, and Removing Tables (CREATE, ALTER, DROP)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Adding and Renaming Columns with ALTER TABLE",
+              "problem_statement": "Add a new phone column to a customers table and rename an existing column using ALTER TABLE.",
+              "code": "CREATE TABLE customers (cust_id INT PRIMARY KEY, cust_name VARCHAR(50));\nALTER TABLE customers ADD COLUMN phone VARCHAR(15);\nALTER TABLE customers RENAME COLUMN cust_name TO full_name;\nINSERT INTO customers VALUES (1, 'Diya Patel', '555-0199');\nSELECT * FROM customers;",
+              "expected_output": "cust_id | full_name  | phone\n--------+------------+---------\n      1 | Diya Patel | 555-0199",
+              "key_takeaway": "ALTER TABLE evolves live table schemas incrementally without dropping existing data."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Modifying Column Data Types and Dropping Columns",
+              "problem_statement": "Widen a postal_code column from VARCHAR(6) to VARCHAR(12) and remove an obsolete column cleanly.",
+              "code": "CREATE TABLE addresses (\n    addr_id     INT PRIMARY KEY,\n    postal_code VARCHAR(6),\n    legacy_flag CHAR(1)\n);\nALTER TABLE addresses ALTER COLUMN postal_code TYPE VARCHAR(12);\nALTER TABLE addresses DROP COLUMN legacy_flag;\nINSERT INTO addresses VALUES (1, '530048-1234');\nSELECT * FROM addresses;",
+              "expected_output": "addr_id | postal_code\n--------+------------\n      1 | 530048-1234",
+              "key_takeaway": "Widening column types preserves existing values safely, while DROP COLUMN removes unused attributes from the catalog."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Conditional Schema Teardown with DROP TABLE IF EXISTS ... CASCADE",
+              "problem_statement": "Safely tear down dependent parent and child tables in idempotent migration scripts using DROP TABLE IF EXISTS.",
+              "code": "CREATE TABLE parent_cfg (id INT PRIMARY KEY);\nCREATE TABLE child_cfg (id INT PRIMARY KEY, parent_id INT REFERENCES\nparent_cfg(id));\nDROP TABLE IF EXISTS child_cfg;\nDROP TABLE IF EXISTS parent_cfg;\nSELECT 'Tables dropped cleanly' AS migration_status;",
+              "expected_output": "migration_status\n----------------------\nTables dropped cleanly",
+              "key_takeaway": "Dropping child tables before parent tables (or using IF EXISTS) makes DDL setup scripts re- runnable without errors."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.2",
+          "title": "Constraints and Referential Integrity Rules",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Enforcing Domain Rules with CHECK and DEFAULT",
+              "problem_statement": "Create an inventory table ensuring stock_qty >= 0 and unit_price > 0 via named CHECK constraints.",
+              "code": "CREATE TABLE inventory (\n    sku        VARCHAR(15) PRIMARY KEY,\n    stock_qty  INT DEFAULT 0 CONSTRAINT chk_nonneg_stock CHECK (stock_qty >= 0),\n    unit_price NUMERIC(8, 2) CONSTRAINT chk_pos_price CHECK (unit_price > 0)\n);\nINSERT INTO inventory (sku, stock_qty, unit_price) VALUES ('USB-C-01', 25, 14.99);\nSELECT * FROM inventory;",
+              "expected_output": "sku      | stock_qty | unit_price\n---------+-----------+-----------\nUSB-C-01 |        25 |      14.99",
+              "key_takeaway": "Naming CHECK constraints produces clear, self-explanatory error messages whenever invalid data is rejected."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Referential Action ON DELETE CASCADE",
+              "problem_statement": "Configure ON DELETE CASCADE on order_items so deleting a parent order automatically removes its line items.",
+              "code": "CREATE TABLE orders (order_id INT PRIMARY KEY, customer VARCHAR(40));\nCREATE TABLE order_items (\n    item_id  INT PRIMARY KEY,\n    order_id INT REFERENCES orders(order_id) ON DELETE CASCADE,\n    product  VARCHAR(40)\n);\nINSERT INTO orders VALUES (1, 'Aarav'), (2, 'Neha');\nINSERT INTO order_items VALUES (101, 1, 'Laptop'), (102, 1, 'Mouse'), (103, 2,\n'Monitor');\nDELETE FROM orders WHERE order_id = 1;\nSELECT * FROM order_items;",
+              "expected_output": "item_id | order_id | product\n--------+----------+--------\n    103 |        2 | Monitor",
+              "key_takeaway": "ON DELETE CASCADE maintains referential integrity automatically for tightly coupled parent- child compositions."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Referential Action ON DELETE SET NULL",
+              "problem_statement": "Configure ON DELETE SET NULL on tickets.assignee_id so deleting a staff member unassigns their open tickets instead of deleting ticket history.",
+              "code": "CREATE TABLE agents (agent_id INT PRIMARY KEY, name VARCHAR(40));\nCREATE TABLE tickets (\n    ticket_id   INT PRIMARY KEY,\n    subject     VARCHAR(60),\n    assignee_id INT REFERENCES agents(agent_id) ON DELETE SET NULL\n);\nINSERT INTO agents VALUES (7, 'Vikram');\nINSERT INTO tickets VALUES (501, 'VPN Timeout', 7);\nDELETE FROM agents WHERE agent_id = 7;\nSELECT ticket_id, subject, assignee_id FROM tickets;",
+              "expected_output": "ticket_id | subject     | assignee_id\n----------+-------------+------------\n      501 | VPN Timeout | NULL",
+              "key_takeaway": "ON DELETE SET NULL preserves historical child records while cleanly severing references to deleted parent rows."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.3",
+          "title": "DML Operations (INSERT, UPDATE, DELETE)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Multi-Row INSERT and RETURNING Clause",
+              "problem_statement": "Insert multiple rows in a single INSERT INTO ... VALUES statement and inspect the inserted records.",
+              "code": "CREATE TABLE categories (cat_id INT PRIMARY KEY, title VARCHAR(30));\nINSERT INTO categories (cat_id, title)\nVALUES\n    (1, 'Databases'),\n    (2, 'Algorithms'),\n    (3, 'Networking');\nSELECT * FROM categories ORDER BY cat_id;",
+              "expected_output": "cat_id | title\n-------+-----------\n     1 | Databases\n     2 | Algorithms\n     3 | Networking",
+              "key_takeaway": "Batching multiple value tuples in one INSERT minimizes round-trips and transaction commit overhead."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Conditional Bulk UPDATE",
+              "problem_statement": "Apply a 10% price increase exclusively to products in the 'Hardware' category whose price is below $100.",
+              "code": "CREATE TABLE catalog (id INT PRIMARY KEY, category VARCHAR(20), price NUMERIC(8,\n2));\nINSERT INTO catalog VALUES (1, 'Hardware', 50.00), (2, 'Hardware', 150.00), (3,\n'Software', 40.00);\nUPDATE catalog\nSET price = ROUND(price * 1.10, 2)\nWHERE category = 'Hardware' AND price < 100.00;\nSELECT * FROM catalog ORDER BY id;",
+              "expected_output": "id | category | price\n---+----------+-------\n 1 | Hardware |  55.00\n 2 | Hardware | 150.00\n 3 | Software |  40.00",
+              "key_takeaway": "Always verify the WHERE predicate before running UPDATE or DELETE to avoid unintended full-table mutations."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Upsert (INSERT ... ON CONFLICT DO UPDATE)",
+              "problem_statement": "Insert new daily page-view metrics or increment existing counts atomically when a conflicting page_slug already exists.",
+              "code": "CREATE TABLE page_views (page_slug VARCHAR(40) PRIMARY KEY, hits INT NOT NULL);\nINSERT INTO page_views VALUES ('/home', 100);\nINSERT INTO page_views (page_slug, hits)\nVALUES ('/home', 25), ('/docs', 40)\nON CONFLICT (page_slug)\nDO UPDATE SET hits = page_views.hits + EXCLUDED.hits;\nSELECT * FROM page_views ORDER BY page_slug;",
+              "expected_output": "page_slug | hits\n----------+-----\n/docs     |   40\n/home     |  125",
+              "key_takeaway": "The EXCLUDED pseudo-table inside ON CONFLICT DO UPDATE exposes the proposed row values that triggered the uniqueness conflict."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.4",
+          "title": "Filtering, Sorting, and Pagination (WHERE, ORDER BY, LIMIT)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "DISTINCT, Column Aliases, and Multi-Column ORDER BY",
+              "problem_statement": "Retrieve unique department names sorted alphabetically, and list employees ordered by department ascending and salary descending.",
+              "code": "CREATE TABLE staff (name VARCHAR(30), dept VARCHAR(20), salary INT);\nINSERT INTO staff VALUES\n    ('Tara', 'Engineering', 95000),\n    ('Dev',  'Engineering', 110000),\n    ('Mira', 'Design',      85000);\nSELECT name AS employee_name, dept, salary\nFROM staff\nORDER BY dept ASC, salary DESC;",
+              "expected_output": "employee_name | dept        | salary\n--------------+-------------+-------\nMira          | Design      |  85000\nDev           | Engineering | 110000\nTara          | Engineering |  95000",
+              "key_takeaway": "Multi-column ORDER BY breaks ties sequentially from left to right using independent ASC or DESC directions."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Pattern Matching (LIKE), Range (BETWEEN), and IS NULL",
+              "problem_statement": "Filter active products priced between $20 and $80 whose SKU starts with 'PRO-' and whose discount field is NULL.",
+              "code": "CREATE TABLE items (sku VARCHAR(15), price NUMERIC(6, 2), discount NUMERIC(4, 2));\nINSERT INTO items VALUES\n    ('PRO-101', 45.00, NULL),\n    ('PRO-102', 90.00, NULL),\n    ('STD-201', 30.00, NULL),\n    ('PRO-103', 60.00, 5.00);\nSELECT sku, price\nFROM items\nWHERE sku LIKE 'PRO-%'\n  AND price BETWEEN 20.00 AND 80.00\n  AND discount IS NULL;",
+              "expected_output": "sku     | price\n--------+------\nPRO-101 | 45.00",
+              "key_takeaway": "NULL represents unknown state, so equality checks like = NULL evaluate to unknown; always test with IS NULL or IS NOT NULL."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Deterministic Pagination with ORDER BY, LIMIT, and OFFSET",
+              "problem_statement": "Fetch Page 2 (items 3 and 4) of a leaderboard sorted by score descending with a tie-breaking primary key.",
+              "code": "CREATE TABLE players (player_id INT PRIMARY KEY, handle VARCHAR(20), score INT);\nINSERT INTO players VALUES\n    (1, 'Alpha', 500), (2, 'Beta', 450), (3, 'Gamma', 450),\n    (4, 'Delta', 400), (5, 'Epsilon', 350);\n-- Page size = 2, Page 2 -> OFFSET = (2 - 1) * 2 = 2\nSELECT player_id, handle, score\nFROM players\nORDER BY score DESC, player_id ASC\nLIMIT 2 OFFSET 2;",
+              "expected_output": "player_id | handle | score\n----------+--------+------\n        3 | Gamma  |   450\n        4 | Delta  |   400",
+              "key_takeaway": "Always include a unique tie-breaker column in ORDER BY when paginating with LIMIT/OFFSET so rows never skip or repeat across pages."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "Aggregation, Joins, Subqueries, and Set Operations",
+      "subtopics": [
+        {
+          "subtopic_id": "3.1",
+          "title": "Aggregate Functions, GROUP BY, and HAVING",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Summary Aggregations (COUNT, SUM, AVG, MIN, MAX)",
+              "problem_statement": "Compute order count, total revenue, average order value, and min/max sale amounts across an invoices table.",
+              "code": "CREATE TABLE invoices (inv_id INT, amount NUMERIC(8, 2));\nINSERT INTO invoices VALUES (1, 100.00), (2, 250.00), (3, 150.00);\nSELECT COUNT(*) AS total_orders,\n       SUM(amount) AS revenue,\n       ROUND(AVG(amount), 2) AS avg_order,\n       MIN(amount) AS min_sale,\n       MAX(amount) AS max_sale\nFROM invoices;",
+              "expected_output": "total_orders | revenue | avg_order | min_sale | max_sale\n-------------+---------+-----------+----------+---------\n           3 |  500.00 |    166.67 |   100.00 |   250.00",
+              "key_takeaway": "Aggregate functions collapse multiple input rows into a single summary value, ignoring NULL values except in COUNT(*)."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Filtering Pre-Group vs. Post-Group (WHERE vs. HAVING)",
+              "problem_statement": "Filter out cancelled orders with WHERE, group completed sales by region, and return regions exceeding $500 using HAVING.",
+              "code": "CREATE TABLE regional_sales (region VARCHAR(20), status VARCHAR(15), total\nNUMERIC(8, 2));\nINSERT INTO regional_sales VALUES\n    ('North', 'PAID', 350.00), ('North', 'PAID', 250.00),\n    ('South', 'PAID', 200.00), ('South', 'CANCELLED', 900.00);\nSELECT region, SUM(total) AS net_sales\nFROM regional_sales\nWHERE status = 'PAID'\nGROUP BY region\nHAVING SUM(total) > 500.00;",
+              "expected_output": "region | net_sales\n-------+----------\nNorth  |    600.00",
+              "key_takeaway": "WHERE filters individual rows before grouping occurs, whereas HAVING filters aggregated group buckets after GROUP BY."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Conditional Aggregation with FILTER / CASE",
+              "problem_statement": "Pivot order counts by status (PAID vs. PENDING) per customer in a single grouped query.",
+              "code": "CREATE TABLE cust_orders (cust VARCHAR(20), status VARCHAR(15));\nINSERT INTO cust_orders VALUES\n    ('Riya', 'PAID'), ('Riya', 'PAID'), ('Riya', 'PENDING'),\n    ('Karan', 'PENDING');\nSELECT cust,\n       COUNT(*) AS total,\n       SUM(CASE WHEN status = 'PAID' THEN 1 ELSE 0 END) AS paid_cnt,\n       SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END) AS pending_cnt\nFROM cust_orders\nGROUP BY cust\nORDER BY cust;",
+              "expected_output": "cust  | total | paid_cnt | pending_cnt\n------+-------+----------+------------\nKaran |     1 |        0 |           1\nRiya  |     3 |        2 |           1",
+              "key_takeaway": "Wrapping CASE WHEN inside SUM() computes multi-bucket cross-tab summaries in a single table scan."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.2",
+          "title": "Built-In Scalar Functions and Conditional Expressions",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "NULL Handling with COALESCE and NULLIF",
+              "problem_statement": "Substitute missing nickname values using COALESCE and safely avoid division-by- zero errors using NULLIF.",
+              "code": "SELECT COALESCE(NULL, 'GuestUser') AS display_name,\n       100 / NULLIF(0, 0) AS safe_ratio;",
+              "expected_output": "display_name | safe_ratio\n-------------+-----------\nGuestUser    | NULL",
+              "key_takeaway": "COALESCE returns its first non-null argument, while NULLIF(x, 0) converts zero denominators into NULL to prevent runtime division errors."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "String Normalization and Date Extraction",
+              "problem_statement": "Clean raw email strings with LOWER(TRIM(...)) and extract the registration year and month using EXTRACT.",
+              "code": "SELECT LOWER(TRIM('  Alice.Smith@Example.COM  ')) AS clean_email,\n       EXTRACT(YEAR FROM DATE '2026-12-02') AS reg_year,\n       EXTRACT(MONTH FROM DATE '2026-12-02') AS reg_month;",
+              "expected_output": "clean_email             | reg_year | reg_month\n------------------------+----------+----------\nalice.smith@example.com |     2026 |        12",
+              "key_takeaway": "Standard ANSI EXTRACT(field FROM source) isolates calendar components portably across SQL engines."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Tiered Customer Classification with Searched CASE",
+              "problem_statement": "Classify customers into Platinum, Gold, or Standard tiers based on lifetime spend using a searched CASE WHEN expression.",
+              "code": "CREATE TABLE loyalty (name VARCHAR(20), spend NUMERIC(8, 2));\nINSERT INTO loyalty VALUES ('Nikhil', 12500.00), ('Tara', 4200.00), ('Dev',\n850.00);\nSELECT name,\n       spend,\n       CASE\n           WHEN spend >= 10000 THEN 'Platinum'\n           WHEN spend >= 3000  THEN 'Gold'\n           ELSE 'Standard'\n       END AS tier\nFROM loyalty\nORDER BY spend DESC;",
+              "expected_output": "name   | spend    | tier\n-------+----------+---------\nNikhil | 12500.00 | Platinum\nTara   |  4200.00 | Gold\nDev    |   850.00 | Standard",
+              "key_takeaway": "Searched CASE expressions evaluate branches top-to-bottom and return the result of the first matching condition."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.3",
+          "title": "Multi-Table Joins (INNER, LEFT, FULL OUTER, SELF)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "INNER JOIN Across Two Normalized Tables",
+              "problem_statement": "Join employees with departments on dept_id to display employee names alongside their department names.",
+              "code": "CREATE TABLE departments (dept_id INT PRIMARY KEY, dept_name VARCHAR(30));\nCREATE TABLE dept_emp (emp_name VARCHAR(30), dept_id INT);\nINSERT INTO departments VALUES (10, 'Product'), (20, 'Security');\nINSERT INTO dept_emp VALUES ('Asha', 10), ('Rohan', 20), ('Guest', NULL);\nSELECT e.emp_name, d.dept_name\nFROM dept_emp e\nINNER JOIN departments d ON e.dept_id = d.dept_id;",
+              "expected_output": "emp_name | dept_name\n---------+----------\nAsha     | Product\nRohan    | Security",
+              "key_takeaway": "INNER JOIN emits only rows with matching join keys in both tables, excluding unassigned rows like Guest."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Finding Unmatched Records with LEFT JOIN ... IS NULL",
+              "problem_statement": "Identify all customers who have never placed an order using a LEFT JOIN anti-join pattern.",
+              "code": "CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(30));\nCREATE TABLE user_orders (order_id INT PRIMARY KEY, user_id INT);\nINSERT INTO users VALUES (1, 'Ananya'), (2, 'Kabir'), (3, 'Meera');\nINSERT INTO user_orders VALUES (101, 1), (102, 1);\nSELECT u.id, u.name\nFROM users u\nLEFT JOIN user_orders o ON u.id = o.user_id\nWHERE o.order_id IS NULL\nORDER BY u.id;",
+              "expected_output": "id | name\n---+------\n 2 | Kabir\n 3 | Meera",
+              "key_takeaway": "A LEFT JOIN preserves all left-table rows and fills unmatched right-table columns with NULL, making WHERE right.pk IS NULL an effective anti-join."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Organizational Hierarchy via SELF JOIN",
+              "problem_statement": "Pair each employee with their direct manager's name from a single org_chart table using a LEFT SELF JOIN.",
+              "code": "CREATE TABLE org_chart (emp_id INT PRIMARY KEY, name VARCHAR(30), manager_id INT);\nINSERT INTO org_chart VALUES (1, 'CEO Priya', NULL), (2, 'VP Arjun', 1), (3, 'Lead\nDiya', 2);\nSELECT e.name AS employee,\n       COALESCE(m.name, 'Top Executive') AS reports_to\nFROM org_chart e\nLEFT JOIN org_chart m ON e.manager_id = m.emp_id\nORDER BY e.emp_id;",
+              "expected_output": "employee  | reports_to\n----------+--------------\nCEO Priya | Top Executive\nVP Arjun  | CEO Priya\nLead Diya | VP Arjun",
+              "key_takeaway": "Self-joins require distinct table aliases (e and m) to treat two logical roles of the same physical table independently."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.4",
+          "title": "Subqueries and Set Operations (EXISTS, UNION, EXCEPT)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Scalar Subquery Comparison",
+              "problem_statement": "Retrieve all products priced strictly above the catalog-wide average price using a scalar subquery.",
+              "code": "CREATE TABLE store_items (name VARCHAR(30), price NUMERIC(8, 2));\nINSERT INTO store_items VALUES ('Cable', 10.00), ('Keyboard', 80.00), ('Monitor',\n210.00);\nSELECT name, price\nFROM store_items\nWHERE price > (SELECT AVG(price) FROM store_items);",
+              "expected_output": "name    | price\n--------+-------\nMonitor | 210.00",
+              "key_takeaway": "A scalar subquery returns a single 1×1 value that can be used directly inside standard comparison expressions."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Correlated Subquery with EXISTS",
+              "problem_statement": "List departments that have at least one employee earning over $100,000 using a correlated EXISTS subquery.",
+              "code": "CREATE TABLE depts (id INT PRIMARY KEY, name VARCHAR(30));\nCREATE TABLE workers (name VARCHAR(30), dept_id INT, salary INT);\nINSERT INTO depts VALUES (1, 'AI Research'), (2, 'Support');\nINSERT INTO workers VALUES ('Dev', 1, 130000), ('Sam', 2, 65000);\nSELECT d.name\nFROM depts d\nWHERE EXISTS (\n    SELECT 1 FROM workers w\n    WHERE w.dept_id = d.id AND w.salary > 100000\n);",
+              "expected_output": "name\n-----------\nAI Research",
+              "key_takeaway": "EXISTS short-circuits as soon as the inner correlated query finds a single matching tuple, avoiding duplicate row expansion."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Set Difference with EXCEPT and UNION ALL",
+              "problem_statement": "Find subscribers enrolled in the web_bootcamp who have not yet registered for the sql_bootcamp using EXCEPT.",
+              "code": "CREATE TABLE web_bootcamp (email VARCHAR(50));\nCREATE TABLE sql_bootcamp (email VARCHAR(50));\nINSERT INTO web_bootcamp VALUES ('a@edu.org'), ('b@edu.org'), ('c@edu.org');\nINSERT INTO sql_bootcamp VALUES ('b@edu.org');\nSELECT email FROM web_bootcamp\nEXCEPT\nSELECT email FROM sql_bootcamp\nORDER BY email;",
+              "expected_output": "email\n---------\na@edu.org\nc@edu.org",
+              "key_takeaway": "Set operators require union-compatible column counts and types, with EXCEPT returning distinct rows present only in the top query."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Advanced Analytical SQL and Database Programmability",
+      "subtopics": [
+        {
+          "subtopic_id": "4.1",
+          "title": "Common Table Expressions (CTEs and Recursive CTEs)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Readable Query Decomposition with a CTE",
+              "problem_statement": "Compute total spend per customer inside a WITH CTE and filter high-value customers in the outer query.",
+              "code": "CREATE TABLE txns (cust VARCHAR(20), amt NUMERIC(8, 2));\nINSERT INTO txns VALUES ('Mira', 400), ('Mira', 350), ('Rohan', 200);\nWITH customer_totals AS (\n    SELECT cust, SUM(amt) AS total_spent\n    FROM txns\n    GROUP BY cust\n)\nSELECT cust, total_spent\nFROM customer_totals\nWHERE total_spent >= 500;",
+              "expected_output": "cust | total_spent\n-----+------------\nMira |      750.00",
+              "key_takeaway": "CTEs replace deeply nested derived tables with top-down named steps that improve query maintainability."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Chained Multi-Step CTE Pipeline",
+              "problem_statement": "Chain two CTEs—first aggregating monthly revenue, then computing the overall monthly average—to flag above-average months.",
+              "code": "CREATE TABLE monthly_rev (month_num INT, rev INT);\nINSERT INTO monthly_rev VALUES (1, 1000), (2, 1800), (3, 1400);\nWITH avg_cte AS (\n    SELECT AVG(rev) AS mean_rev FROM monthly_rev\n)\nSELECT m.month_num, m.rev\nFROM monthly_rev m\nCROSS JOIN avg_cte a\nWHERE m.rev > a.mean_rev;",
+              "expected_output": "month_num | rev\n----------+-----\n        2 | 1800",
+              "key_takeaway": "Cross-joining a single-row summary CTE exposes global benchmarks alongside every detail row cleanly."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Traversing Tree Hierarchies with WITH RECURSIVE",
+              "problem_statement": "Traverse a category tree starting from the root node (parent_id IS NULL) and compute each category's depth level using WITH RECURSIVE.",
+              "code": "CREATE TABLE categories_tree (id INT PRIMARY KEY, name VARCHAR(30), parent_id INT);\nINSERT INTO categories_tree VALUES\n    (1, 'Technology', NULL),\n    (2, 'Software', 1),\n    (3, 'Databases', 2);\nWITH RECURSIVE tree AS (\n    SELECT id, name, parent_id, 0 AS depth\n    FROM categories_tree\n    WHERE parent_id IS NULL\n    UNION ALL\n    SELECT c.id, c.name, c.parent_id, t.depth + 1\n    FROM categories_tree c\n    JOIN tree t ON c.parent_id = t.id\n)\nSELECT id, name, depth FROM tree ORDER BY depth;",
+              "expected_output": "id | name       | depth\n---+------------+------\n 1 | Technology |     0\n 2 | Software   |     1\n 3 | Databases  |     2",
+              "key_takeaway": "A recursive CTE pairs an anchor base query with a recursive step via UNION ALL, terminating when an iteration produces zero new rows."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.2",
+          "title": "Window Ranking Functions (ROW_NUMBER, RANK, DENSE_RANK)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Contrasting ROW_NUMBER, RANK, and DENSE_RANK",
+              "problem_statement": "Compare how ROW_NUMBER, RANK, and DENSE_RANK assign positions when two competitors tie for first place.",
+              "code": "CREATE TABLE exam_scores (student VARCHAR(20), score INT);\nINSERT INTO exam_scores VALUES ('Aarav', 98), ('Diya', 98), ('Kabir', 92);\nSELECT student,\n       score,\n       ROW_NUMBER() OVER (ORDER BY score DESC) AS row_num,\n       RANK()       OVER (ORDER BY score DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY score DESC) AS dense_rnk\nFROM exam_scores;",
+              "expected_output": "student | score | row_num | rnk | dense_rnk\n--------+-------+---------+-----+----------\nAarav   |    98 |       1 |   1 |         1\nDiya    |    98 |       2 |   1 |         1\nKabir   |    92 |       3 |   3 |         2",
+              "key_takeaway": "RANK leaves gaps after ties (1, 1, 3), whereas DENSE_RANK assigns consecutive tier numbers without gaps (1, 1, 2)."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Top-N Per Group with PARTITION BY",
+              "problem_statement": "Retrieve the single highest-paid employee within each department using PARTITION BY dept and DENSE_RANK.",
+              "code": "CREATE TABLE dept_salaries (dept VARCHAR(20), emp VARCHAR(20), sal INT);\nINSERT INTO dept_salaries VALUES\n    ('Eng', 'Dev', 120000), ('Eng', 'Tara', 105000),\n    ('Ops', 'Sam', 90000),  ('Ops', 'Neha', 85000);\nWITH ranked AS (\n    SELECT dept, emp, sal,\n           ROW_NUMBER() OVER (PARTITION BY dept ORDER BY sal DESC) AS rn\n    FROM dept_salaries\n)\nSELECT dept, emp, sal FROM ranked WHERE rn = 1 ORDER BY dept;",
+              "expected_output": "dept | emp | sal\n-----+-----+-------\nEng  | Dev | 120000\nOps  | Sam |  90000",
+              "key_takeaway": "Because window functions execute after WHERE, wrap windowed rankings in a CTE before filtering on rank thresholds."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Quartile Bucketing with NTILE(4)",
+              "problem_statement": "Divide 8 latency measurements into 4 equal performance quartiles using NTILE(4).",
+              "code": "CREATE TABLE latencies (req_id INT, ms INT);\nINSERT INTO latencies VALUES (1,12),(2,18),(3,25),(4,31),(5,44),(6,59),(7,80),\n(8,120);\nSELECT req_id, ms, NTILE(4) OVER (ORDER BY ms ASC) AS quartile\nFROM latencies;",
+              "expected_output": "req_id | ms  | quartile\n-------+-----+---------\n     1 |  12 |        1\n     2 |  18 |        1\n     3 |  25 |        2\n     4 |  31 |        2\n     5 |  44 |        3\n     6 |  59 |        3\n     7 |  80 |        4\n     8 | 120 |        4",
+              "key_takeaway": "NTILE(k) partitions an ordered result set into k nearly equal-sized buckets for percentile and quartile reporting."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.3",
+          "title": "Analytic Offset Functions (LAG, LEAD, Running Totals)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Cumulative Running Total",
+              "problem_statement": "Calculate a cumulative running balance across chronological ledger transactions using SUM(...) OVER (ORDER BY ...).",
+              "code": "CREATE TABLE ledger (txn_id INT, amount INT);\nINSERT INTO ledger VALUES (1, 500), (2, -120), (3, 300);\nSELECT txn_id,\n       amount,\n       SUM(amount) OVER (ORDER BY txn_id ROWS BETWEEN UNBOUNDED PRECEDING AND\nCURRENT ROW) AS running_balance\nFROM ledger;",
+              "expected_output": "txn_id | amount | running_balance\n-------+--------+----------------\n     1 |    500 |             500\n     2 |   -120 |             380\n     3 |    300 |             680",
+              "key_takeaway": "Specifying an explicit ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW frame guarantees deterministic row-by-row accumulation even with duplicate keys."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Period-over-Period Growth with LAG",
+              "problem_statement": "Compute quarterly revenue change compared to the immediately preceding quarter using LAG(revenue, 1).",
+              "code": "CREATE TABLE quarterly (qtr VARCHAR(6), rev INT);\nINSERT INTO quarterly VALUES ('2026Q1', 40000), ('2026Q2', 46000), ('2026Q3',\n44500);\nSELECT qtr,\n       rev,\n       rev - LAG(rev, 1) OVER (ORDER BY qtr) AS qoq_delta\nFROM quarterly;",
+              "expected_output": "qtr    | rev   | qoq_delta\n-------+-------+----------\n2026Q1 | 40000 | NULL\n2026Q2 | 46000 |      6000\n2026Q3 | 44500 |     -1500",
+              "key_takeaway": "LAG accesses prior rows without requiring a costly self-join, returning NULL (or a custom default) at partition boundaries."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "3-Point Moving Average",
+              "problem_statement": "Smooth daily temperature readings using a 3-day trailing moving average via ROWS BETWEEN 2 PRECEDING AND CURRENT ROW.",
+              "code": "CREATE TABLE daily_temps (day_num INT, temp_c NUMERIC(4, 1));\nINSERT INTO daily_temps VALUES (1, 20.0), (2, 22.0), (3, 25.0), (4, 28.0);\nSELECT day_num,\n       temp_c,\n       ROUND(AVG(temp_c) OVER (ORDER BY day_num ROWS BETWEEN 2 PRECEDING AND\nCURRENT ROW), 2) AS moving_avg_3d\nFROM daily_temps;",
+              "expected_output": "day_num | temp_c | moving_avg_3d\n--------+--------+--------------\n      1 |   20.0 |         20.00\n      2 |   22.0 |         21.00\n      3 |   25.0 |         22.33\n      4 |   28.0 |         25.00",
+              "key_takeaway": "Sliding window frames (ROWS BETWEEN n PRECEDING AND CURRENT ROW) compute rolling metrics cleanly in a single pass."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.4",
+          "title": "Views, Functions, and Triggers",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Creating and Querying a Standard View",
+              "problem_statement": "Encapsulate a reusable projection of active high-priority tasks inside a VIEW.",
+              "code": "CREATE TABLE tasks (id INT, title VARCHAR(40), priority VARCHAR(10), done BOOLEAN);\nINSERT INTO tasks VALUES (1, 'Patch DB', 'HIGH', FALSE), (2, 'Update Docs', 'LOW',\nFALSE);\nCREATE VIEW v_urgent_tasks AS\nSELECT id, title FROM tasks WHERE priority = 'HIGH' AND done = FALSE;\nSELECT * FROM v_urgent_tasks;",
+              "expected_output": "id | title\n---+---------\n 1 | Patch DB",
+              "key_takeaway": "Standard views store query definitions (not duplicated data) and simplify access control over sensitive base tables."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Scalar User-Defined Function (UDF)",
+              "problem_statement": "Create a SQL scalar function calc_discounted_price that applies a percentage discount and call it inside a SELECT query.",
+              "code": "CREATE FUNCTION calc_discounted_price(price NUMERIC, pct NUMERIC)\nRETURNS NUMERIC AS $$\n    SELECT ROUND(price * (1.0 - pct / 100.0), 2);\n$$ LANGUAGE SQL IMMUTABLE;\nSELECT calc_discounted_price(80.00, 15.0) AS final_price;",
+              "expected_output": "final_price\n-----------\n      68.00",
+              "key_takeaway": "Marking deterministic pure functions IMMUTABLE allows the query planner to fold constants and optimize index expressions."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Audit Trail Trigger on Row Updates",
+              "problem_statement": "Attach an AFTER UPDATE trigger on accounts that automatically records old and new balances into audit_log.",
+              "code": "CREATE TABLE accounts (id INT PRIMARY KEY, balance NUMERIC(10, 2));\nCREATE TABLE audit_log (acc_id INT, old_bal NUMERIC(10, 2), new_bal NUMERIC(10,\n2));\nCREATE OR REPLACE FUNCTION log_balance_change() RETURNS TRIGGER AS $$\nBEGIN\n    IF NEW.balance <> OLD.balance THEN\n        INSERT INTO audit_log VALUES (OLD.id, OLD.balance, NEW.balance);\n    END IF;\n    RETURN NEW;\nEND;\n$$ LANGUAGE plpgsql;\nCREATE TRIGGER trg_account_audit\nAFTER UPDATE ON accounts\nFOR EACH ROW EXECUTE FUNCTION log_balance_change();\nINSERT INTO accounts VALUES (1, 1000.00);\nUPDATE accounts SET balance = 1250.00 WHERE id = 1;\nSELECT * FROM audit_log;",
+              "expected_output": "acc_id | old_bal | new_bal\n-------+---------+--------\n     1 | 1000.00 | 1250.00",
+              "key_takeaway": "Row-level triggers expose OLD and NEW record variables, enforcing tamper-proof audit trails automatically at the database layer."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "Normalization, Transactions, Indexing, and Performance Mastery",
+      "subtopics": [
+        {
+          "subtopic_id": "5.1",
+          "title": "Schema Normalization (1NF, 2NF, 3NF Decomposition)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Eliminating Repeating Groups (1NF)",
+              "problem_statement": "Normalize an unnormalized comma-separated phone list into atomic 1NF rows in a dedicated contact_phones table.",
+              "code": "CREATE TABLE contacts (contact_id INT PRIMARY KEY, name VARCHAR(40));\nCREATE TABLE contact_phones (\n    contact_id INT REFERENCES contacts(contact_id),\n    phone      VARCHAR(15),\n    PRIMARY KEY (contact_id, phone)\n);\nINSERT INTO contacts VALUES (1, 'Arjun');\nINSERT INTO contact_phones VALUES (1, '555-1111'), (1, '555-2222');\nSELECT c.name, p.phone FROM contacts c JOIN contact_phones p USING (contact_id);",
+              "expected_output": "name  | phone\n------+---------\nArjun | 555-1111\nArjun | 555-2222",
+              "key_takeaway": "First Normal Form (1NF) requires every attribute domain to hold atomic scalar values with no multi-valued repeating groups."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Removing Partial Dependencies (2NF)",
+              "problem_statement": "Decompose an order-line table where product_name depends only on product_id (part of composite key (order_id, product_id)) into 2NF tables.",
+              "code": "CREATE TABLE products_2nf (product_id INT PRIMARY KEY, product_name VARCHAR(40));\nCREATE TABLE order_lines_2nf (\n    order_id   INT,\n    product_id INT REFERENCES products_2nf(product_id),\n    qty        INT NOT NULL,\n    PRIMARY KEY (order_id, product_id)\n);\nINSERT INTO products_2nf VALUES (50, 'Mechanical Switch');\nINSERT INTO order_lines_2nf VALUES (1001, 50, 4);\nSELECT ol.order_id, p.product_name, ol.qty\nFROM order_lines_2nf ol JOIN products_2nf p USING (product_id);",
+              "expected_output": "order_id | product_name      | qty\n---------+-------------------+----\n    1001 | Mechanical Switch |   4",
+              "key_takeaway": "Second Normal Form (2NF) eliminates update anomalies by ensuring every non-prime attribute depends on the entire composite primary key."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Eliminating Transitive Dependencies (3NF)",
+              "problem_statement": "Remove the transitive dependency emp_id → zip_code → city by extracting zip_locations into a separate 3NF lookup table.",
+              "code": "CREATE TABLE zip_locations (zip_code VARCHAR(10) PRIMARY KEY, city VARCHAR(40));\nCREATE TABLE employees_3nf (\n    emp_id   INT PRIMARY KEY,\n    name     VARCHAR(40),\n    zip_code VARCHAR(10) REFERENCES zip_locations(zip_code)\n);\nINSERT INTO zip_locations VALUES ('530048', 'Visakhapatnam');\nINSERT INTO employees_3nf VALUES (1, 'Priya', '530048');\nSELECT e.name, e.zip_code, z.city\nFROM employees_3nf e JOIN zip_locations z USING (zip_code);",
+              "expected_output": "name  | zip_code | city\n------+----------+--------------\nPriya | 530048   | Visakhapatnam",
+              "key_takeaway": "Third Normal Form (3NF) ensures non-key attributes depend only on candidate keys (\"the key, the whole key, and nothing but the key\")."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.2",
+          "title": "Transaction Control, Savepoints, and Rollbacks",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Rolling Back an Uncommitted Mistake",
+              "problem_statement": "Execute a DELETE inside a BEGIN transaction block and undo it completely using",
+              "code": "ROLLBACK.\nCREATE TABLE config_flags (flag VARCHAR(20) PRIMARY KEY, enabled BOOLEAN);\nINSERT INTO config_flags VALUES ('dark_mode', TRUE);\nBEGIN;\nDELETE FROM config_flags;\nROLLBACK;\nSELECT * FROM config_flags;",
+              "expected_output": "flag      | enabled\n----------+--------\ndark_mode | true",
+              "key_takeaway": "Uncommitted changes remain isolated inside the active transaction and can be reverted cleanly via ROLLBACK."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Partial Transaction Recovery with SAVEPOINT",
+              "problem_statement": "Insert two valid items inside a transaction, set a SAVEPOINT, roll back a bad third insert, and commit the valid rows.",
+              "code": "CREATE TABLE batch_items (id INT PRIMARY KEY);\nBEGIN;\nINSERT INTO batch_items VALUES (1), (2);\nSAVEPOINT sp_valid;\nINSERT INTO batch_items VALUES (999);\nROLLBACK TO SAVEPOINT sp_valid;\nCOMMIT;\nSELECT id FROM batch_items ORDER BY id;",
+              "expected_output": "id\n--\n 1\n 2",
+              "key_takeaway": "Savepoints create nested rollback markers within a single transaction without aborting earlier valid operations."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Setting Serializable Isolation Level",
+              "problem_statement": "Start an explicit transaction with ISOLATION LEVEL SERIALIZABLE to prevent write skew and phantom anomalies during critical inventory reservation.",
+              "code": "CREATE TABLE seats (seat_no VARCHAR(5) PRIMARY KEY, booked BOOLEAN);\nINSERT INTO seats VALUES ('1A', FALSE);\nBEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nUPDATE seats SET booked = TRUE WHERE seat_no = '1A' AND booked = FALSE;\nCOMMIT;\nSELECT * FROM seats;",
+              "expected_output": "seat_no | booked\n--------+-------\n1A      | true",
+              "key_takeaway": "SERIALIZABLE isolation guarantees that concurrent transactions produce the exact same state as if executed sequentially one after another."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.3",
+          "title": "Indexing Strategies and Query Execution Plans",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Creating a B-Tree Composite Index",
+              "problem_statement": "Create a composite B-Tree index on (customer_id, created_at DESC) to accelerate customer order history queries.",
+              "code": "CREATE TABLE customer_orders (\n    order_id    INT PRIMARY KEY,\n    customer_id INT NOT NULL,\n    created_at  DATE NOT NULL,\n    total       NUMERIC(8, 2)\n);\nCREATE INDEX idx_cust_orders_date\nON customer_orders (customer_id, created_at DESC);\nINSERT INTO customer_orders VALUES (1, 42, '2026-12-01', 199.00);\nSELECT order_id, total FROM customer_orders WHERE customer_id = 42;",
+              "expected_output": "order_id | total\n---------+-------\n       1 | 199.00",
+              "key_takeaway": "Composite B-Tree indexes follow the leftmost-prefix rule, accelerating queries filtering on customer_id alone or (customer_id, created_at) together."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Filtered Partial Index for Active Workloads",
+              "problem_statement": "Build a compact partial index covering only rows where status = 'OPEN' to reduce index storage and write overhead.",
+              "code": "CREATE TABLE jobs (job_id INT PRIMARY KEY, status VARCHAR(15), queued_at\nTIMESTAMP);\nCREATE INDEX idx_open_jobs\nON jobs (queued_at)\nWHERE status = 'OPEN';\nINSERT INTO jobs VALUES (1, 'OPEN', '2026-12-02 10:00:00'), (2, 'DONE', '2026-12-01\n09:00:00');\nSELECT job_id, status FROM jobs WHERE status = 'OPEN';",
+              "expected_output": "job_id | status\n-------+-------\n     1 | OPEN",
+              "key_takeaway": "Partial indexes exclude historical/completed rows, keeping the active index small enough to stay resident in RAM."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Inspecting Query Plans with EXPLAIN",
+              "problem_statement": "Use EXPLAIN to inspect the query optimizer's chosen access path on an indexed lookup.",
+              "code": "CREATE TABLE lookup_codes (code VARCHAR(10) PRIMARY KEY, label VARCHAR(30));\nINSERT INTO lookup_codes VALUES ('IN', 'India'), ('US', 'United States');\nEXPLAIN (COSTS OFF)\nSELECT label FROM lookup_codes WHERE code = 'IN';",
+              "expected_output": "QUERY PLAN\n-------------------------------------------------------\nIndex Scan using lookup_codes_pkey on lookup_codes\n  Index Cond: ((code)::text = 'IN'::text)",
+              "key_takeaway": "Reading EXPLAIN plans confirms whether the planner utilizes an Index Scan rather than falling back to a full Seq Scan."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.4",
+          "title": "Access Control (GRANT/REVOKE) and Parameterized Queries",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Principle of Least Privilege with GRANT and REVOKE",
+              "problem_statement": "Create a read-only reporting role, grant SELECT on a summary table, and revoke INSERT/DELETE privileges.",
+              "code": "CREATE ROLE analyst_readonly;\nCREATE TABLE metrics (id INT PRIMARY KEY, val INT);\nGRANT SELECT ON metrics TO analyst_readonly;\nREVOKE INSERT, UPDATE, DELETE ON metrics FROM analyst_readonly;\nSELECT 'Permissions configured' AS security_status;",
+              "expected_output": "security_status\n----------------------\nPermissions configured",
+              "key_takeaway": "Role-based access control (RBAC) groups permissions into named roles rather than granting privileges directly to individual user accounts."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Preventing SQL Injection via Prepared Statements",
+              "problem_statement": "Define and execute a parameterized prepared statement (PREPARE / EXECUTE) so user-supplied strings are never parsed as SQL syntax.",
+              "code": "CREATE TABLE directory (username VARCHAR(30) PRIMARY KEY, role VARCHAR(20));\nINSERT INTO directory VALUES ('admin', 'SUPERUSER');\nPREPARE find_user (VARCHAR) AS\n    SELECT username, role FROM directory WHERE username = $1;\n-- Malicious payload is treated strictly as a literal string, not SQL code\nEXECUTE find_user(''' OR 1=1 --');",
+              "expected_output": "username | role\n---------+-----\n(0 rows)",
+              "key_takeaway": "Parameterized placeholders ($1, ?) separate SQL parse trees from data payloads, neutralizing SQL injection attacks completely."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Row-Level Security (RLS) Multi-Tenant Policy",
+              "problem_statement": "Enable Row-Level Security on a multi-tenant tenant_docs table with a policy restricting visibility to the active session's app.tenant_id.",
+              "code": "CREATE TABLE tenant_docs (doc_id INT PRIMARY KEY, tenant_id INT, title\nVARCHAR(40));\nINSERT INTO tenant_docs VALUES (1, 101, 'Tenant 101 Roadmap'), (2, 202, 'Tenant 202\nBudget');\nALTER TABLE tenant_docs ENABLE ROW LEVEL SECURITY;\nCREATE POLICY tenant_isolation ON tenant_docs\n    USING (tenant_id = current_setting('app.tenant_id')::INT);\nSELECT doc_id, title FROM tenant_docs;",
+              "expected_output": "doc_id | title\n-------+-------------------\n     1 | Tenant 101 Roadmap",
+              "key_takeaway": "Row-Level Security enforces tenant isolation policies directly inside the database engine, protecting data even if an application query omits a WHERE filter."
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
