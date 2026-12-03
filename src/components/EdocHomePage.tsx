@@ -33,6 +33,7 @@ import { QUIZ_BANK_TRACKS } from '../utils/quizBank';
 import { DSA_300_PROBLEMS, DSA_CATEGORIES } from '../utils/dsaAndTerminalLogic';
 import { PUBLIC_LEGAL_ROUTES, navigateToPath } from '../utils/publicRoutes';
 import { isAdminRole } from '../utils/adminLogic';
+import { getCodingExamplesStats } from '../data/codingExamples';
 
 interface EdocHomePageProps {
   user: AuthenticatedUser | null;
@@ -204,6 +205,8 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
     navigateToPath(path);
   };
 
+  const codingExamplesStats = useMemo(() => getCodingExamplesStats(), []);
+
   const moduleCards: {
     index: string;
     id: NavSectionId;
@@ -371,23 +374,32 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
       index: '07',
       id: 'examples',
       title: 'Coding Examples',
-      subtitle: 'Organized by language, topic & subtopic',
-      meta: 'Coming soon',
+      subtitle: 'Organized by language, unit & subtopic',
+      meta: codingExamplesStats.hasAnyExamples
+        ? `${codingExamplesStats.populatedLanguagesCount} ${
+            codingExamplesStats.populatedLanguagesCount === 1
+              ? 'language'
+              : 'languages'
+          } · ${codingExamplesStats.totalExamples.toLocaleString()} ${
+            codingExamplesStats.totalExamples === 1 ? 'example' : 'examples'
+          }`
+        : 'Coming soon',
       icon: <FileCode2 className="w-4 h-4" aria-hidden="true" />,
       preview: (
-        <div className="font-mono text-[10.5px] leading-[1.55] text-slate-300 space-y-0.5">
-          <div className="truncate text-slate-500">
-            # Python · Recursion
+        <div className="space-y-1.5 font-mono text-[10px]">
+          <div className="flex items-center justify-between rounded-md bg-white/[0.03] border border-white/[0.06] px-2 py-1 text-slate-300">
+            <span className="text-violet-300">UNIT-I</span>
+            <span className="text-slate-400">Subtopics → Run</span>
           </div>
-          <div className="truncate">
-            <span className="text-violet-300 font-semibold">def</span>{' '}
-            <span className="text-sky-300">fact</span>(n):
-          </div>
-          <div className="truncate pl-2">
-            <span className="text-violet-300">return</span>{' '}
-            <span className="text-amber-300">1</span>{' '}
-            <span className="text-violet-300">if</span> n &lt; 2{' '}
-            <span className="text-violet-300">else</span> n * fact(n-1)
+          <div className="grid grid-cols-4 gap-1 text-center text-[9.5px] text-slate-400">
+            {['C', 'C++', 'Java', 'Py'].map((track) => (
+              <span
+                key={track}
+                className="rounded bg-white/[0.03] border border-white/[0.06] py-0.5 text-slate-300"
+              >
+                {track}
+              </span>
+            ))}
           </div>
         </div>
       ),
@@ -708,7 +720,8 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
                         {item.index}. {item.label}
                       </span>
                     </span>
-                    {item.id === 'examples' ? (
+                    {item.id === 'examples' &&
+                    !codingExamplesStats.hasAnyExamples ? (
                       <span className="px-1.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/35 font-mono text-[9px] font-semibold tracking-wider text-violet-200 uppercase shrink-0">
                         SOON
                       </span>

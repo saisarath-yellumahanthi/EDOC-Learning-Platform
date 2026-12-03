@@ -10,6 +10,7 @@ import {
   FileCode2,
   FolderTree,
   Layers,
+  Lightbulb,
   Play,
   Search,
   Sparkles,
@@ -17,7 +18,6 @@ import {
 } from 'lucide-react';
 import {
   CODING_EXAMPLE_LANGUAGES,
-  type CodingExampleDifficulty,
   type CodingExampleItem,
   type CodingExampleLanguageId,
   countLanguageExamples,
@@ -41,6 +41,15 @@ const KEYWORD_SET = new Set([
   'char',
   'void',
   'bool',
+  'long',
+  'short',
+  'unsigned',
+  'signed',
+  'size_t',
+  'typedef',
+  'enum',
+  'union',
+  'sizeof',
   'return',
   'if',
   'else',
@@ -49,6 +58,7 @@ const KEYWORD_SET = new Set([
   'do',
   'switch',
   'case',
+  'default',
   'break',
   'continue',
   'struct',
@@ -78,6 +88,7 @@ const KEYWORD_SET = new Set([
   'true',
   'false',
   'null',
+  'NULL',
   'new',
   'try',
   'catch',
@@ -102,6 +113,7 @@ const KEYWORD_SET = new Set([
   'ASC',
   'LIMIT',
   '#include',
+  '#define',
   'using',
   'namespace',
 ]);
@@ -112,13 +124,14 @@ function renderHighlightedCodeLine(line: string): React.ReactNode {
     trimmed.startsWith('//') ||
     trimmed.startsWith('# ') ||
     trimmed.startsWith('--') ||
-    trimmed.startsWith('/*')
+    trimmed.startsWith('/*') ||
+    trimmed.startsWith('* ')
   ) {
     return <span className="text-slate-500 italic">{line}</span>;
   }
 
   const tokenRegex =
-    /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|#include|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+    /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|#include|#define|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
   const parts: React.ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -159,10 +172,26 @@ function renderHighlightedCodeLine(line: string): React.ReactNode {
   return parts.length > 0 ? parts : ' ';
 }
 
-function getDifficultyTextClass(difficulty: CodingExampleDifficulty): string {
-  if (difficulty === 'Beginner') return 'text-emerald-300';
-  if (difficulty === 'Intermediate') return 'text-amber-300';
-  return 'text-rose-300';
+function getDifficultyTextClass(difficulty?: string): string {
+  if (!difficulty) return 'text-slate-400';
+  const normalized = difficulty.trim().toLowerCase();
+  if (normalized === 'easy' || normalized === 'beginner') {
+    return 'text-emerald-300';
+  }
+  if (normalized === 'medium' || normalized === 'intermediate') {
+    return 'text-amber-300';
+  }
+  if (normalized === 'hard' || normalized === 'advanced') {
+    return 'text-rose-300';
+  }
+  return 'text-violet-300';
+}
+
+function resolveDefaultLanguage(): CodingExampleLanguageId {
+  const firstPopulated = CODING_EXAMPLE_LANGUAGES.find((lang) =>
+    hasCodingExamples(lang.id)
+  );
+  return firstPopulated?.id ?? 'c';
 }
 
 export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
@@ -170,17 +199,18 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
   onOpenTerminal,
   onOpenInTerminal,
 }) => {
-  const [selectedLang, setSelectedLang] =
-    useState<CodingExampleLanguageId>('python');
+  const [selectedLang, setSelectedLang] = useState<CodingExampleLanguageId>(
+    resolveDefaultLanguage
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
+  const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
   const [selectedSubtopicId, setSelectedSubtopicId] = useState<string | null>(
     null
   );
   const [selectedExampleId, setSelectedExampleId] = useState<string | null>(
     null
   );
-  const [expandedTopics, setExpandedTopics] = useState<Record<string, boolean>>(
+  const [expandedUnits, setExpandedUnits] = useState<Record<string, boolean>>(
     {}
   );
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -193,83 +223,91 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
     () => getCodingExamplesDataset(selectedLang),
     [selectedLang]
   );
-  const hasExamplesForLang = useMemo(
-    () => hasCodingExamples(selectedLang),
+  const exampleCountForLang = useMemo(
+    () => countLanguageExamples(selectedLang),
     [selectedLang]
   );
+  const hasExamplesForLang = exampleCountForLang > 0;
 
-  // Filter topics/subtopics/examples when search query is active
-  const filteredTopics = useMemo(() => {
+  // Filter units/subtopics/examples when search query is active
+  const filteredUnits = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return dataset.topics;
-    return dataset.topics
-      .map((topic) => {
-        const topicMatch = topic.title.toLowerCase().includes(q);
-        const filteredSubtopics = topic.subtopics
+    if (!q) return dataset.units;
+    return dataset.units
+      .map((unit) => {
+        const unitMatch =
+          unit.title.toLowerCase().includes(q) ||
+          (unit.unitLabel?.toLowerCase().includes(q) ?? false);
+        const filteredSubtopics = unit.subtopics
           .map((subtopic) => {
-            const subtopicMatch = subtopic.title.toLowerCase().includes(q);
+            const subtopicMatch =
+              subtopic.title.toLowerCase().includes(q) ||
+              (subtopic.subtopicId?.toLowerCase().includes(q) ?? false);
             const matchingExamples =
-              topicMatch || subtopicMatch
+              unitMatch || subtopicMatch
                 ? subtopic.examples
                 : subtopic.examples.filter(
                     (ex) =>
                       ex.title.toLowerCase().includes(q) ||
-                      ex.explanation.toLowerCase().includes(q) ||
+                      (ex.problemStatement?.toLowerCase().includes(q) ??
+                        false) ||
+                      (ex.keyTakeaway?.toLowerCase().includes(q) ?? false) ||
+                      (ex.difficulty?.toLowerCase().includes(q) ?? false) ||
                       ex.code.toLowerCase().includes(q)
                   );
             return { ...subtopic, examples: matchingExamples };
           })
           .filter((sub) => sub.examples.length > 0);
-        return { ...topic, subtopics: filteredSubtopics };
+        return { ...unit, subtopics: filteredSubtopics };
       })
-      .filter((topic) => topic.subtopics.length > 0);
-  }, [dataset.topics, searchQuery]);
+      .filter((unit) => unit.subtopics.length > 0);
+  }, [dataset.units, searchQuery]);
 
-  // Synchronize default selected topic, subtopic, and example when switching languages or filtering
+  // Synchronize default selected unit, subtopic, and example when switching languages or filtering
   useEffect(() => {
-    if (filteredTopics.length === 0) {
-      setSelectedTopicId(null);
+    if (filteredUnits.length === 0) {
+      setSelectedUnitId(null);
       setSelectedSubtopicId(null);
       setSelectedExampleId(null);
       return;
     }
 
     const nextExpanded: Record<string, boolean> = {};
-    filteredTopics.forEach((topic, idx) => {
-      nextExpanded[topic.id] = idx === 0 || Boolean(searchQuery.trim());
+    filteredUnits.forEach((unit, idx) => {
+      nextExpanded[unit.id] = idx === 0 || Boolean(searchQuery.trim());
     });
-    setExpandedTopics(nextExpanded);
+    setExpandedUnits(nextExpanded);
 
-    const activeTopic =
-      filteredTopics.find((t) => t.id === selectedTopicId) ?? filteredTopics[0];
+    const activeUnit =
+      filteredUnits.find((u) => u.id === selectedUnitId) ?? filteredUnits[0];
     const activeSubtopic =
-      activeTopic.subtopics.find((s) => s.id === selectedSubtopicId) ??
-      activeTopic.subtopics[0] ??
+      activeUnit.subtopics.find((s) => s.id === selectedSubtopicId) ??
+      activeUnit.subtopics[0] ??
       null;
     const activeExample =
       activeSubtopic?.examples.find((ex) => ex.id === selectedExampleId) ??
       activeSubtopic?.examples[0] ??
       null;
 
-    setSelectedTopicId(activeTopic.id);
+    setSelectedUnitId(activeUnit.id);
     setSelectedSubtopicId(activeSubtopic?.id ?? null);
     setSelectedExampleId(activeExample?.id ?? null);
-  }, [selectedLang, filteredTopics, searchQuery]);
+  }, [selectedLang, filteredUnits, searchQuery]);
 
-  const activeTopic = useMemo(
+  const activeUnit = useMemo(
     () =>
-      filteredTopics.find((t) => t.id === selectedTopicId) ??
-      filteredTopics[0] ??
+      filteredUnits.find((u) => u.id === selectedUnitId) ??
+      filteredUnits[0] ??
       null,
-    [filteredTopics, selectedTopicId]
+    [filteredUnits, selectedUnitId]
   );
 
   const activeSubtopic = useMemo(
     () =>
-      activeTopic?.subtopics.find((s) => s.id === selectedSubtopicId) ??
-      activeTopic?.subtopics[0] ??
+      activeUnit?.subtopics.find((s) => s.id === selectedSubtopicId) ??
+      activeUnit?.subtopics[0] ??
       null,
-    [activeTopic, selectedSubtopicId]
+    [activeUnit, selectedSubtopicId]
   );
 
   const activeExample: CodingExampleItem | null = useMemo(
@@ -315,7 +353,7 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
   const handleLanguageChange = (nextLang: CodingExampleLanguageId) => {
     setSelectedLang(nextLang);
     setSearchQuery('');
-    setSelectedTopicId(null);
+    setSelectedUnitId(null);
     setSelectedSubtopicId(null);
     setSelectedExampleId(null);
   };
@@ -333,23 +371,35 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
       {/* ================================================================= */}
       <div className="flex flex-col gap-5 pb-2">
         <div className="space-y-2.5 max-w-3xl">
-          <div className="inline-flex items-center gap-2 text-[11px] font-mono text-violet-300 tracking-wider uppercase">
+          <div className="inline-flex flex-wrap items-center gap-2 text-[11px] font-mono text-violet-300 tracking-wider uppercase">
             <FileCode2 className="w-3.5 h-3.5 text-violet-400 shrink-0" />
             <span>MODULE 07</span>
             <span className="text-slate-600" aria-hidden="true">
               •
             </span>
-            <span className="text-slate-300">CODE EXAMPLES VAULT</span>
+            <span className="text-slate-300">
+              {dataset.repository ?? 'CODE EXAMPLES VAULT'}
+            </span>
+            {dataset.standard && (
+              <>
+                <span className="text-slate-600" aria-hidden="true">
+                  •
+                </span>
+                <span className="text-violet-200">{dataset.standard}</span>
+              </>
+            )}
           </div>
 
           <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-display font-bold tracking-tight text-white text-balance">
-            Coding Examples by Language &amp; Topic
+            {hasExamplesForLang && dataset.title
+              ? dataset.title
+              : 'Coding Examples by Language & Topic'}
           </h1>
 
           <p className="text-sm sm:text-[15px] text-slate-400 leading-relaxed max-w-2xl">
-            Curated, runnable code examples organized by language, topic, and
-            subtopic so you can study clean patterns and launch them straight in
-            the EDOC Terminal.
+            {hasExamplesForLang && dataset.description
+              ? dataset.description
+              : 'Curated, runnable code examples organized by language, unit, and subtopic so you can study clean patterns and launch them straight in the EDOC Terminal.'}
           </p>
         </div>
 
@@ -394,8 +444,10 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
           <div className="text-xs font-mono text-slate-400 tabular-nums">
             {hasExamplesForLang ? (
               <span>
-                {langMeta.label} · {countLanguageExamples(selectedLang)}{' '}
-                examples ready
+                {langMeta.label} · {dataset.units.length}{' '}
+                {dataset.units.length === 1 ? 'unit' : 'units'} ·{' '}
+                {exampleCountForLang}{' '}
+                {exampleCountForLang === 1 ? 'example' : 'examples'} ready
               </span>
             ) : (
               <span>{langMeta.label} Track · Vault compiling</span>
@@ -408,7 +460,7 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
       {/* DUAL-MODE STAGE: LIVE BROWSABLE VIEW OR OBSIDIAN "COMING SOON"    */}
       {/* ================================================================= */}
       {!hasExamplesForLang ? (
-        /* COMING SOON TWO-COLUMN OBSIDIAN PREVIEW */
+        /* COMING SOON TWO-COLUMN OBSIDIAN VIEW */
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_328px] gap-6 items-start">
           {/* Left Main Card */}
           <section
@@ -437,11 +489,10 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
 
               <p className="text-sm sm:text-[15px] text-slate-300/90 leading-relaxed">
                 Curated, runnable {langMeta.label} code examples organized by
-                every language, topic, and subtopic are currently being compiled
-                and verified for our vault and will launch shortly. Once
-                published, each snippet will include concise explanations,
-                expected output, one-click copy, and direct execution inside the
-                EDOC Terminal.
+                unit and subtopic are currently being compiled and verified for
+                our vault and will launch shortly. Once published, each snippet
+                will include problem statements, expected output, key takeaways,
+                one-click copy, and direct execution inside the EDOC Terminal.
               </p>
             </div>
 
@@ -449,11 +500,11 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
             <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-5 pt-5 border-t border-white/[0.07]">
               <div className="space-y-1">
                 <div className="text-xs font-mono text-violet-300 font-semibold">
-                  01 · Topic Hierarchy
+                  01 · Unit Hierarchy
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Structured cleanly across {langMeta.sampleTopics.join(', ')}{' '}
-                  and more.
+                  Structured cleanly across syllabus units, numbered subtopics,
+                  and progressive examples.
                 </p>
               </div>
               <div className="space-y-1">
@@ -462,7 +513,7 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
                   Every example pairs clean code with expected runtime output
-                  and notes.
+                  and concise takeaways.
                 </p>
               </div>
               <div className="space-y-1">
@@ -542,11 +593,11 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
                 </span>
                 <div className="space-y-1 min-w-0">
                   <div className="text-xs font-semibold text-slate-200">
-                    2. Choose Topic
+                    2. Choose Unit &amp; Subtopic
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">
-                    Filter into focused concepts such as{' '}
-                    {langMeta.sampleTopics[0]} or {langMeta.sampleTopics[1]}.
+                    Browse syllabus units and filter directly to any subtopic or
+                    keyword.
                   </p>
                 </div>
               </li>
@@ -557,11 +608,11 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
                 </span>
                 <div className="space-y-1 min-w-0">
                   <div className="text-xs font-semibold text-slate-200">
-                    3. Pick Subtopic &amp; Run
+                    3. Inspect &amp; Run Live
                   </div>
                   <p className="text-xs text-slate-400 leading-relaxed">
-                    Inspect difficulty, explanation, expected output, copy
-                    cleanly, or launch straight into the live terminal.
+                    Review the problem statement, expected output, and takeaway,
+                    or open directly in the EDOC Terminal.
                   </p>
                 </div>
               </li>
@@ -569,16 +620,16 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
 
             <div className="pt-3 border-t border-white/[0.07] text-[11px] font-mono text-slate-500 flex items-center justify-between gap-2">
               <span className="truncate">Target file: {langMeta.filename}</span>
-              <span className="text-violet-300/80 shrink-0">JSON-ready</span>
+              <span className="text-violet-300/80 shrink-0">Schema ready</span>
             </div>
           </aside>
         </div>
       ) : (
-        /* LIVE BROWSABLE EXAMPLES VIEW (AUTO-ACTIVATED WHEN JSON ENTRIES EXIST) */
-        <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-6 items-start">
-          {/* Left Topic & Subtopic Filter Sidebar */}
+        /* LIVE BROWSABLE EXAMPLES VIEW (AUTO-ACTIVATED WHEN JSON UNITS EXIST) */
+        <div className="grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)] gap-6 items-start">
+          {/* Left Unit & Subtopic Explorer Sidebar */}
           <aside
-            aria-label="Topics and Subtopics Filter"
+            aria-label="Units and Subtopics Filter"
             className="rounded-2xl bg-[#0c0b16] border border-white/[0.08] p-4 space-y-4"
           >
             <div className="relative">
@@ -587,13 +638,13 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={`Filter ${langMeta.label} examples...`}
-                aria-label={`Filter ${langMeta.label} examples`}
+                placeholder={`Search ${langMeta.label} units & code...`}
+                aria-label={`Search ${langMeta.label} examples`}
                 className="w-full rounded-xl bg-[#06050d] border border-white/[0.08] focus:border-violet-400/50 pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-500 outline-none transition-colors"
               />
             </div>
 
-            {filteredTopics.length === 0 ? (
+            {filteredUnits.length === 0 ? (
               <div className="py-6 text-center text-xs text-slate-400 space-y-2">
                 <p>No examples match &ldquo;{searchQuery}&rdquo;.</p>
                 <button
@@ -605,21 +656,21 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
                 </button>
               </div>
             ) : (
-              <nav className="space-y-2 max-h-[560px] overflow-y-auto pr-0.5">
-                {filteredTopics.map((topic) => {
-                  const isOpen = Boolean(expandedTopics[topic.id]);
-                  const topicCount = topic.subtopics.reduce(
+              <nav className="space-y-2 max-h-[600px] overflow-y-auto pr-0.5">
+                {filteredUnits.map((unit) => {
+                  const isOpen = Boolean(expandedUnits[unit.id]);
+                  const unitCount = unit.subtopics.reduce(
                     (acc, sub) => acc + sub.examples.length,
                     0
                   );
                   return (
-                    <div key={topic.id} className="space-y-1">
+                    <div key={unit.id} className="space-y-1">
                       <button
                         type="button"
                         onClick={() =>
-                          setExpandedTopics((prev) => ({
+                          setExpandedUnits((prev) => ({
                             ...prev,
-                            [topic.id]: !prev[topic.id],
+                            [unit.id]: !prev[unit.id],
                           }))
                         }
                         className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-white/[0.04] transition-colors cursor-pointer"
@@ -630,25 +681,32 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
                           ) : (
                             <ChevronRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                           )}
-                          <span className="truncate">{topic.title}</span>
+                          <span className="truncate">
+                            {unit.unitLabel && (
+                              <span className="font-mono text-[10px] text-violet-300 mr-1.5">
+                                {unit.unitLabel}
+                              </span>
+                            )}
+                            {unit.title}
+                          </span>
                         </span>
                         <span className="font-mono text-[10px] text-slate-500 tabular-nums shrink-0">
-                          {topicCount}
+                          {unitCount}
                         </span>
                       </button>
 
                       {isOpen && (
-                        <div className="pl-4 space-y-1">
-                          {topic.subtopics.map((subtopic) => {
+                        <div className="pl-3.5 space-y-1">
+                          {unit.subtopics.map((subtopic) => {
                             const subActive =
-                              activeTopic?.id === topic.id &&
+                              activeUnit?.id === unit.id &&
                               activeSubtopic?.id === subtopic.id;
                             return (
                               <button
                                 key={subtopic.id}
                                 type="button"
                                 onClick={() => {
-                                  setSelectedTopicId(topic.id);
+                                  setSelectedUnitId(unit.id);
                                   setSelectedSubtopicId(subtopic.id);
                                   setSelectedExampleId(
                                     subtopic.examples[0]?.id ?? null
@@ -660,7 +718,20 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
                                     : 'border border-transparent text-slate-400 hover:text-slate-100 hover:bg-white/[0.03]'
                                 }`}
                               >
-                                <span className="truncate">{subtopic.title}</span>
+                                <span className="truncate">
+                                  {subtopic.subtopicId && (
+                                    <span
+                                      className={`font-mono text-[10px] mr-1.5 tabular-nums ${
+                                        subActive
+                                          ? 'text-violet-300'
+                                          : 'text-slate-500'
+                                      }`}
+                                    >
+                                      {subtopic.subtopicId}
+                                    </span>
+                                  )}
+                                  {subtopic.title}
+                                </span>
                                 <span className="font-mono text-[10px] tabular-nums shrink-0">
                                   {subtopic.examples.length}
                                 </span>
@@ -684,20 +755,33 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
             {/* Subtopic Example Selector Tabs */}
             {activeSubtopic && activeSubtopic.examples.length > 1 && (
               <div className="flex flex-wrap items-center gap-2">
-                {activeSubtopic.examples.map((ex) => {
+                {activeSubtopic.examples.map((ex, idx) => {
                   const selected = activeExample?.id === ex.id;
+                  const num = ex.exampleNumber ?? idx + 1;
                   return (
                     <button
                       key={ex.id}
                       type="button"
                       onClick={() => setSelectedExampleId(ex.id)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer inline-flex items-center gap-2 max-w-full ${
                         selected
-                          ? 'bg-violet-500/20 border border-violet-400/45 text-white'
+                          ? 'bg-violet-500/20 border border-violet-400/45 text-white shadow-[0_0_16px_rgba(139,92,246,0.22)]'
                           : 'bg-[#0c0b16] border border-white/[0.08] text-slate-400 hover:text-slate-100'
                       }`}
                     >
-                      {ex.title}
+                      <span className="font-mono text-[10px] text-violet-300 tabular-nums shrink-0">
+                        #{num}
+                      </span>
+                      <span className="truncate">{ex.title}</span>
+                      {ex.difficulty && (
+                        <span
+                          className={`font-mono text-[10px] shrink-0 ${getDifficultyTextClass(
+                            ex.difficulty
+                          )}`}
+                        >
+                          {ex.difficulty}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -707,30 +791,59 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
             {activeExample && (
               <div className="rounded-2xl bg-[#0c0b16] border border-white/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.45)] overflow-hidden">
                 {/* Example Header */}
-                <div className="px-6 py-5 border-b border-white/[0.07] space-y-2">
+                <div className="px-6 py-5 border-b border-white/[0.07] space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400">
-                    <span>{langMeta.label}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{activeTopic?.title}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{activeSubtopic?.title}</span>
-                    <span aria-hidden="true">·</span>
-                    <span
-                      className={`font-semibold ${getDifficultyTextClass(
-                        activeExample.difficulty
-                      )}`}
-                    >
-                      {activeExample.difficulty}
+                    <span className="text-violet-300 font-semibold">
+                      {langMeta.label}
                     </span>
+                    {activeUnit && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {activeUnit.unitLabel
+                            ? `${activeUnit.unitLabel}: ${activeUnit.title}`
+                            : activeUnit.title}
+                        </span>
+                      </>
+                    )}
+                    {activeSubtopic && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {activeSubtopic.subtopicId
+                            ? `${activeSubtopic.subtopicId} ${activeSubtopic.title}`
+                            : activeSubtopic.title}
+                        </span>
+                      </>
+                    )}
+                    {activeExample.difficulty && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span
+                          className={`font-semibold ${getDifficultyTextClass(
+                            activeExample.difficulty
+                          )}`}
+                        >
+                          {activeExample.difficulty}
+                        </span>
+                      </>
+                    )}
                   </div>
 
-                  <h2 className="text-xl font-display font-bold text-white">
-                    {activeExample.title}
+                  <h2 className="text-xl font-display font-bold text-white flex flex-wrap items-baseline gap-2.5">
+                    {activeExample.exampleNumber !== undefined && (
+                      <span className="font-mono text-xs text-violet-300 tabular-nums">
+                        Example {activeExample.exampleNumber}
+                      </span>
+                    )}
+                    <span>{activeExample.title}</span>
                   </h2>
 
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    {activeExample.explanation}
-                  </p>
+                  {activeExample.problemStatement && (
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      {activeExample.problemStatement}
+                    </p>
+                  )}
                 </div>
 
                 {/* Syntax-Highlighted Code Block Toolbar */}
@@ -792,7 +905,7 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
                   ))}
                 </div>
 
-                {/* Expected Output Section */}
+                {/* Expected Output Section (Conditionally Rendered) */}
                 {activeExample.expectedOutput && (
                   <div className="px-5 py-4 bg-[#0a0914] border-t border-white/[0.07] space-y-2">
                     <div className="flex items-center gap-2 text-[11px] font-mono text-violet-300 uppercase tracking-wider">
@@ -802,6 +915,23 @@ export const CodingExamplesView: React.FC<CodingExamplesViewProps> = ({
                     <pre className="rounded-xl bg-[#06050d] border border-white/[0.07] px-3.5 py-2.5 text-xs font-mono text-emerald-300 whitespace-pre-wrap break-words m-0">
                       {activeExample.expectedOutput}
                     </pre>
+                  </div>
+                )}
+
+                {/* Key Takeaway Callout (Conditionally Rendered) */}
+                {activeExample.keyTakeaway && (
+                  <div className="px-5 py-4 bg-[#0c0b16] border-t border-white/[0.07]">
+                    <div className="rounded-xl bg-violet-500/[0.07] border border-violet-400/20 px-4 py-3 flex items-start gap-3">
+                      <Lightbulb className="w-4 h-4 text-violet-300 shrink-0 mt-0.5" />
+                      <div className="space-y-1 min-w-0">
+                        <div className="text-[11px] font-mono font-semibold text-violet-200 uppercase tracking-wider">
+                          Key Takeaway
+                        </div>
+                        <p className="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+                          {activeExample.keyTakeaway}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>

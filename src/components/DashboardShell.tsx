@@ -43,6 +43,7 @@ import {
   CURRICULUM_LANGUAGES,
   type CurriculumLanguageId,
 } from '../data/curriculum';
+import { getCodingExamplesStats } from '../data/codingExamples';
 
 interface DashboardShellProps {
   user: AuthenticatedUser;
@@ -555,9 +556,15 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
                       <FileCode2 className="w-4 h-4 text-violet-400" />
                       <span>Coding Examples</span>
                     </span>
-                    <span className="px-1.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/35 text-[9px] font-mono text-violet-200">
-                      SOON
-                    </span>
+                    {!getCodingExamplesStats().hasAnyExamples ? (
+                      <span className="px-1.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/35 text-[9px] font-mono text-violet-200">
+                        SOON
+                      </span>
+                    ) : (
+                      <span className="font-mono text-[10px] text-slate-400 tabular-nums">
+                        {getCodingExamplesStats().totalExamples.toLocaleString()}
+                      </span>
+                    )}
                   </button>
 
                   <button

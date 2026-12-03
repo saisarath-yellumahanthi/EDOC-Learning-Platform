@@ -1,0 +1,703 @@
+{
+  "repository": "C11 STANDARD CURRICULUM REPOSITORY",
+  "title": "C Programming: Unit-Wise Code Examples",
+  "description": "Complete, runnable Easy, Medium, and Hard programs mapped across Units I–V for interactive learning.",
+  "standard": "C11",
+  "summary": {
+    "total_units": 5,
+    "total_subtopics": 20,
+    "total_examples": 60
+  },
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "Problem Solving and Introduction to C",
+      "subtopics": [
+        {
+          "subtopic_id": "1.1",
+          "title": "Program Structure, Character Set, and Escape Sequences",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Basic Program Structure and Output",
+              "problem_statement": "Display a formatted welcome banner using standard C headers, main entry point, and newline escape sequences.",
+              "code": "#include <stdio.h>\nint main(void) {\n    // printf sends formatted text to standard output\n    printf(\"Welcome to C Programming!\\n\");\n    printf(\"Standard: C11\\n\");\n    return 0; // 0 indicates successful execution\n}",
+              "expected_output": "Welcome to C Programming!\nStandard: C11",
+              "key_takeaway": "Every standalone C program requires #include <stdio.h> for console output and begins execution inside int main(void)."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Tabular Formatting with Escape Sequences",
+              "problem_statement": "Print an aligned course schedule table using horizontal tabs (\\t) and escaped quotation marks (\\\").",
+              "code": "#include <stdio.h>\nint main(void) {\n    printf(\"Code\\t\\tCourse Title\\t\\tCredits\\n\");\n    printf(\"-----------------------------------------------\\n\");\n    printf(\"CS101\\t\\t\\\"Intro to C\\\"\\t\\t4\\n\");\n    printf(\"CS102\\t\\t\\\"Data Structures\\\"\\t4\\n\");\n    return 0;\n}",
+              "expected_output": "Code Course Title Credits\n-----------------------------------------------\nCS101 \"Intro to C\" 4\nCS102 \"Data Structures\" 4",
+              "key_takeaway": "Backslash escape sequences allow embedding non-printable characters like tabs and literal quotes inside string literals."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "ASCII Art Receipt with Special Character Escaping",
+              "problem_statement": "Render a bordered system diagnostic receipt displaying literal backslashes, percentage signs, and multi-line alignment without using loops or variables.",
+              "code": "#include <stdio.h>\nint main(void) {\n    printf(\"+-----------------------------------------+\\n\");\n    printf(\"| SYSTEM PATH: C:\\\\Program Files\\\\GCC\\\\bin   |\\n\");\n    printf(\"| CPU LOAD:    42%% [||||      ]           |\\n\");\n    printf(\"| STATUS:      \\\"OPERATIONAL\\\"              |\\n\");\n    printf(\"+-----------------------------------------+\\n\");\n    return 0;\n}",
+              "expected_output": "+-----------------------------------------+\n| SYSTEM PATH: C:\\Program Files\\GCC\\bin   |\n| CPU LOAD:    42% [||||      ]           |\n| STATUS:      \"OPERATIONAL\"              |\n+-----------------------------------------+",
+              "key_takeaway": "Printing a literal backslash requires \\\\, and printing a literal percent sign inside printf requires %% so it is not parsed as a format specifier."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.2",
+          "title": "Variables, Constants, and Fundamental Data Types",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Declaring and Printing Core Data Types",
+              "problem_statement": "Store an integer count, a floating-point price, and a single character grade, then print each using matching format specifiers.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int itemCount = 12;\n    float unitPrice = 19.50f;\n    char grade = 'A';\n    printf(\"Items: %d | Price: $%.2f | Grade: %c\\n\", itemCount, unitPrice, grade);\n    return 0;\n}",
+              "expected_output": "Items: 12 | Price: $19.50 | Grade: A",
+              "key_takeaway": "C enforces strict static typing where %d, %f, and %c must match int, float, and char arguments respectively."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Read-Only Constants in Circle Geometry",
+              "problem_statement": "Compute the circumference and area of a circle using a const double for pi and user-supplied radius input.",
+              "code": "#include <stdio.h>\nint main(void) {\n    const double PI = 3.1415926535;\n    double radius = 0.0;\n    printf(\"Enter circle radius: \");\n    scanf(\"%lf\", &radius);\n    double area = PI * radius * radius;\n    double circumference = 2.0 * PI * radius;\n    printf(\"Area: %.4lf\\nCircumference: %.4lf\\n\", area, circumference);\n    return 0;\n}",
+              "expected_output": "Enter circle radius: 5.0\nArea: 78.5398\nCircumference: 31.4159",
+              "key_takeaway": "Declaring PI with the const qualifier prevents accidental modification while preserving double-precision accuracy via %lf."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Currency Denomination Breakdown Using Integer Division",
+              "problem_statement": "Decompose a total amount in cents into the minimum number of quarters, dimes, nickels, and pennies using integer arithmetic.",
+              "code": "#include <stdio.h>\nint main(void) {\n    const int QUARTER = 25, DIME = 10, NICKEL = 5;\n    int totalCents = 0;\n    printf(\"Enter total cents: \");\n    scanf(\"%d\", &totalCents);\n    int quarters = totalCents / QUARTER;\n    int rem = totalCents % QUARTER;\n    int dimes = rem / DIME;\n    rem = rem % DIME;\n    int nickels = rem / NICKEL;\n    int pennies = rem % NICKEL;\n    printf(\"Quarters: %d, Dimes: %d, Nickels: %d, Pennies: %d\\n\",\n           quarters, dimes, nickels, pennies);\n    return 0;\n}",
+              "expected_output": "Enter total cents: 93\nQuarters: 3, Dimes: 1, Nickels: 1, Pennies: 3",
+              "key_takeaway": "Integer division (/) truncates fractional remainders while the modulo operator (%) captures the leftover units for subsequent stages."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.3",
+          "title": "Type Modifiers, sizeof, and Type Casting",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Inspecting Storage Sizes with sizeof",
+              "problem_statement": "Print the memory footprint in bytes of short, int, long long, and double on the target architecture.",
+              "code": "#include <stdio.h>\nint main(void) {\n    printf(\"short: %zu bytes\\n\", sizeof(short));\n    printf(\"int: %zu bytes\\n\", sizeof(int));\n    printf(\"long long: %zu bytes\\n\", sizeof(long long));\n    printf(\"double: %zu bytes\\n\", sizeof(double));\n    return 0;\n}",
+              "expected_output": "short: 2 bytes\nint: 4 bytes\nlong long: 8 bytes\ndouble: 8 bytes",
+              "key_takeaway": "The compile-time sizeof operator returns a size_t value formatted with %zu, revealing platform-specific type widths."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Explicit Type Casting to Prevent Integer Truncation",
+              "problem_statement": "Calculate an accurate floating-point exam percentage from two integer scores by explicitly casting before division.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int marksObtained = 43, totalMarks = 50;\n    // Without cast, 43 / 50 evaluates to integer 0\n    double percentage = ((double)marksObtained / totalMarks) * 100.0;\n    printf(\"Score: %d/%d (%.2f%%)\\n\", marksObtained, totalMarks, percentage);\n    return 0;\n}",
+              "expected_output": "Score: 43/50 (86.00%)",
+              "key_takeaway": "Casting one operand to double promotes the entire division expression to floating-point arithmetic, avoiding silent truncation."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Unsigned Integer Wrap-Around and Safe Range Handling",
+              "problem_statement": "Demonstrate unsigned overflow behavior using unsigned short and safely compute large values by widening to unsigned long long.",
+              "code": "#include <stdio.h>\n#include <limits.h>\nint main(void) {\n    unsigned short maxSmall = USHRT_MAX; // 65535 on 16-bit short\n    unsigned short wrapped = maxSmall + 1;\n    unsigned long long safeSum = (unsigned long long)maxSmall + 1ULL;\n    printf(\"USHRT_MAX: %u\\n\", maxSmall);\n    printf(\"Wrapped unsigned short (+1): %u\\n\", wrapped);\n    printf(\"Widened unsigned long long (+1): %llu\\n\", safeSum);\n    return 0;\n}",
+              "expected_output": "USHRT_MAX: 65535\nWrapped unsigned short (+1): 0\nWidened unsigned long long (+1): 65536",
+              "key_takeaway": "Unsigned integers wrap modulo 2N upon overflow, whereas casting to wider modifiers like unsigned long long prevents data loss."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.4",
+          "title": "Expressions and Operator Precedence",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Parentheses and Arithmetic Precedence",
+              "problem_statement": "Compare the evaluation of an arithmetic expression with and without explicit grouping parentheses.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int a = 10, b = 4, c = 2;\n    int defaultEval = a + b * c;     // Multiplication binds tighter than addition\n    int groupedEval = (a + b) * c;   // Parentheses override default precedence\n    printf(\"10 + 4 * 2   = %d\\n\", defaultEval);\n    printf(\"(10 + 4) * 2 = %d\\n\", groupedEval);\n    return 0;\n}",
+              "expected_output": "10 + 4 * 2   = 18\n(10 + 4) * 2 = 28",
+              "key_takeaway": "Multiplication and division have higher precedence than addition and subtraction unless overridden by parentheses."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Temperature Conversion Formula Evaluation",
+              "problem_statement": "Convert a Fahrenheit reading into Celsius and Kelvin in a single expression chain without losing fractional precision.",
+              "code": "#include <stdio.h>\nint main(void) {\n    double fahrenheit = 98.6;\n    double celsius = (fahrenheit - 32.0) * 5.0 / 9.0;\n    double kelvin = celsius + 273.15;\n    printf(\"%.2f F = %.2f C = %.2f K\\n\", fahrenheit, celsius, kelvin);\n    return 0;\n}",
+              "expected_output": "98.60 F = 37.00 C = 310.15 K",
+              "key_takeaway": "Writing floating-point literals (5.0 / 9.0 instead of 5 / 9) ensures the sub-expression does not collapse to zero."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Compound Interest Calculation via Polynomial Expansion",
+              "problem_statement": "Compute 3-year compounded growth using pure arithmetic expressions without importing <math.h>.",
+              "code": "#include <stdio.h>\nint main(void) {\n    double principal = 10000.0;\n    double annualRate = 0.065; // 6.5%\n    double factor = 1.0 + annualRate;\n    // Compounded over 3 periods: P * (1 + r)^3\n    double finalAmount = principal * (factor * factor * factor);\n    double interestEarned = finalAmount - principal;\n    printf(\"Principal: $%.2f | Final (3 yrs): $%.2f | Interest: $%.2f\\n\",\n           principal, finalAmount, interestEarned);\n    return 0;\n}",
+              "expected_output": "Principal: $10000.00 | Final (3 yrs): $12079.50 | Interest: $2079.50",
+              "key_takeaway": "Factoring repeated sub-expressions into an intermediate variable improves both readability and floating-point efficiency."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Operators, Input/Output, Decision Making, and Loops",
+      "subtopics": [
+        {
+          "subtopic_id": "2.1",
+          "title": "Formatted I/O, Unary, Logical, and Conditional Operators",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Prefix vs. Postfix Increment Operators",
+              "problem_statement": "Illustrate the difference between pre-increment (++x) and post-increment (x++) inside assignment statements.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int a = 5, b = 5;\n    int preResult = ++a;   // a becomes 6, then assigned to preResult\n    int postResult = b++;  // b (5) is assigned to postResult, then b becomes 6\n    printf(\"Pre-increment:  preResult=%d, a=%d\\n\", preResult, a);\n    printf(\"Post-increment: postResult=%d, b=%d\\n\", postResult, b);\n    return 0;\n}",
+              "expected_output": "Pre-increment:  preResult=6, a=6\nPost-increment: postResult=5, b=6",
+              "key_takeaway": "Prefix operators mutate the variable before yielding its value, whereas postfix operators yield the original value before incrementing."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Field-Width Alignment and Ternary Operator",
+              "problem_statement": "Read two integers and print right-aligned columns using width specifiers alongside the maximum value found via the ternary operator (?:).",
+              "code": "#include <stdio.h>\nint main(void) {\n    int x = 0, y = 0;\n    printf(\"Enter two integers: \");\n    scanf(\"%d %d\", &x, &y);\n    int maxVal = (x > y) ? x : y;\n    printf(\"First : %6d\\n\", x);\n    printf(\"Second: %6d\\n\", y);\n    printf(\"Max   : %6d\\n\", maxVal);\n    return 0;\n}",
+              "expected_output": "Enter two integers: 42 128\nFirst :     42\nSecond:    128\nMax   :    128",
+              "key_takeaway": "Format width specifiers like %6d pad numeric columns cleanly, while ?: condenses simple binary selections into an expression."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Short-Circuit Logical Evaluation and Leap Year Check",
+              "problem_statement": "Determine whether a given year is a Gregorian leap year using a single compound logical expression with &&, ||, and !.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int year = 0;\n    printf(\"Enter year: \");\n    scanf(\"%d\", &year);\n    int isLeap = ((year % 4 == 0) && (year % 100 != 0)) || (year % 400 == 0);\n    printf(\"Year %d is %s\\n\", year, isLeap ? \"a Leap Year\" : \"NOT a Leap Year\");\n    return 0;\n}",
+              "expected_output": "Enter year: 2024\nYear 2024 is a Leap Year",
+              "key_takeaway": "Logical operators return 1 (true) or 0 (false) in C and stop evaluating right-hand operands as soon as the truth value is determined."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.2",
+          "title": "Conditional Branching (if-else, nested if-else, switch)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Even or Odd Classification with if-else",
+              "problem_statement": "Read an integer from the user and report whether it is even or odd.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int num = 0;\n    printf(\"Enter an integer: \");\n    scanf(\"%d\", &num);\n    if (num % 2 == 0) {\n        printf(\"%d is Even.\\n\", num);\n    } else {\n        printf(\"%d is Odd.\\n\", num);\n    }\n    return 0;\n}",
+              "expected_output": "Enter an integer: 17\n17 is Odd.",
+              "key_takeaway": "An if-else statement executes exactly one of two mutually exclusive branches based on a non-zero condition."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Menu-Driven Arithmetic Calculator Using switch",
+              "problem_statement": "Implement a four-function calculator using switch-case that guards against division by zero.",
+              "code": "#include <stdio.h>\nint main(void) {\n    char op = '+';\n    double a = 0.0, b = 0.0;\n    printf(\"Enter expression (e.g. 12.5 * 4): \");\n    scanf(\"%lf %c %lf\", &a, &op, &b);\n    switch (op) {\n        case '+': printf(\"Result: %.2f\\n\", a + b); break;\n        case '-': printf(\"Result: %.2f\\n\", a - b); break;\n        case '*': printf(\"Result: %.2f\\n\", a * b); break;\n        case '/':\n            if (b != 0.0) printf(\"Result: %.2f\\n\", a / b);\n            else printf(\"Error: Division by zero.\\n\");\n            break;\n        default:  printf(\"Error: Unsupported operator '%c'.\\n\", op);\n    }\n    return 0;\n}",
+              "expected_output": "Enter expression (e.g. 12.5 * 4): 12.5 * 4\nResult: 50.00",
+              "key_takeaway": "Always terminate switch cases with break to prevent unintended fall-through into subsequent case labels."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Progressive Electricity Tariff Billing",
+              "problem_statement": "Compute a tiered utility bill where the first 100 units cost $0.50/unit, the next 150 units cost $0.75/unit, and units above 250 cost $1.20/unit plus a 10% surcharge.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int units = 0;\n    double bill = 0.0;\n    printf(\"Enter units consumed: \");\n    if (scanf(\"%d\", &units) != 1 || units < 0) {\n        printf(\"Invalid unit reading.\\n\");\n        return 1;\n    }\n    if (units <= 100) {\n        bill = units * 0.50;\n    } else if (units <= 250) {\n        bill = (100 * 0.50) + ((units - 100) * 0.75);\n    } else {\n        bill = (100 * 0.50) + (150 * 0.75) + ((units - 250) * 1.20);\n        bill *= 1.10; // 10% high-usage surcharge\n    }\n    printf(\"Total Payable: $%.2f\\n\", bill);\n    return 0;\n}",
+              "expected_output": "Enter units consumed: 300\nTotal Payable: $244.75",
+              "key_takeaway": "Chained else-if ladders model progressive slab calculations cleanly while validating scanf return counts up front."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.3",
+          "title": "Iterative Loops (while, do-while, for)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Multiplication Table Using a for Loop",
+              "problem_statement": "Print the multiplication table from 1 to 10 for a user-selected integer.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int n = 7;\n    for (int i = 1; i <= 10; i++) {\n        printf(\"%d x %2d = %2d\\n\", n, i, n * i);\n    }\n    return 0;\n}",
+              "expected_output": "7 x  1 =  7\n7 x  2 = 14\n7 x  3 = 21\n7 x  4 = 28\n7 x  5 = 35\n7 x  6 = 42\n7 x  7 = 49\n7 x  8 = 56\n7 x  9 = 63\n7 x 10 = 70",
+              "key_takeaway": "A for loop consolidates initialization, condition testing, and counter updates in one header for deterministic iterations."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Digit Reversal and Palindrome Check Using while",
+              "problem_statement": "Reverse the digits of a positive integer using a while loop and check whether the number is a palindrome.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int original = 0, reversed = 0;\n    printf(\"Enter a positive integer: \");\n    scanf(\"%d\", &original);\n    int temp = original;\n    while (temp > 0) {\n        int digit = temp % 10;\n        reversed = (reversed * 10) + digit;\n        temp /= 10;\n    }\n    printf(\"Reversed: %d (%s)\\n\", reversed,\n           (original == reversed) ? \"Palindrome\" : \"Not a Palindrome\");\n    return 0;\n}",
+              "expected_output": "Enter a positive integer: 12321\nReversed: 12321 (Palindrome)",
+              "key_takeaway": "Preserving original in a separate variable allows comparing the final reconstructed number after temp is reduced to zero."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Floyd's Triangle Pattern with Nested for Loops",
+              "problem_statement": "Generate Floyd's right-angled number triangle for N rows using nested loops and a persistent counter.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int rows = 5, counter = 1;\n    for (int r = 1; r <= rows; r++) {\n        for (int c = 1; c <= r; c++) {\n            printf(\"%-3d\", counter++);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}",
+              "expected_output": "1\n2  3\n4  5  6\n7  8  9  10\n11 12 13 14 15",
+              "key_takeaway": "Bounding the inner loop by the outer loop variable (c <= r) produces triangular row lengths while counter++ increments across rows."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.4",
+          "title": "Loop Control (break, continue, goto)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Skipping Multiples with continue",
+              "problem_statement": "Print all numbers from 1 to 15 except multiples of 3 using the continue statement.",
+              "code": "#include <stdio.h>\nint main(void) {\n    for (int i = 1; i <= 15; i++) {\n        if (i % 3 == 0) {\n            continue; // Skip the rest of this iteration\n        }\n        printf(\"%d \", i);\n    }\n    printf(\"\\n\");\n    return 0;\n}",
+              "expected_output": "1 2 4 5 7 8 10 11 13 14",
+              "key_takeaway": "continue immediately jumps to the next iteration step of the enclosing loop without terminating the loop itself."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Primality Test with Early Exit Using break",
+              "problem_statement": "Determine whether an integer is prime by testing divisors up to √n and exiting immediately via break when a factor is found.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int n = 29, isPrime = 1;\n    if (n <= 1) {\n        isPrime = 0;\n    } else {\n        for (int d = 2; d * d <= n; d++) {\n            if (n % d == 0) {\n                isPrime = 0;\n                break; // No need to test larger divisors\n            }\n        }\n    }\n    printf(\"%d is %s\\n\", n, isPrime ? \"Prime\" : \"Composite\");\n    return 0;\n}",
+              "expected_output": "29 is Prime",
+              "key_takeaway": "Combining d * d <= n with an early break reduces divisor checks from O(n) down to O(√n)."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Nested Search Exit Using goto",
+              "problem_statement": "Search a 2D coordinate grid for the first pair satisfying x * x + y * y == 50 and jump cleanly out of both nested loops using a targeted goto label.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int foundX = -1, foundY = -1;\n    for (int x = 1; x <= 10; x++) {\n        for (int y = 1; y <= 10; y++) {\n            if (x * x + y * y == 50) {\n                foundX = x;\n                foundY = y;\n                goto search_done; // Exits both loops simultaneously\n            }\n        }\n    }\nsearch_done:\n    if (foundX != -1) {\n        printf(\"First match: (%d, %d)\\n\", foundX, foundY);\n    } else {\n        printf(\"No match found.\\n\");\n    }\n    return 0;\n}",
+              "expected_output": "First match: (1, 7)",
+              "key_takeaway": "While general spaghetti jumps are discouraged, forward-only goto is idiomatic in C for escaping deeply nested loops cleanly."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "Arrays, Strings, Pointers, and Structures",
+      "subtopics": [
+        {
+          "subtopic_id": "3.1",
+          "title": "One-Dimensional and Multi-Dimensional Arrays",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Array Traversal and Sum",
+              "problem_statement": "Initialize a 5-element integer array, compute the sum of all elements, and print the average.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int scores[5] = {88, 92, 79, 95, 86};\n    int sum = 0;\n    for (int i = 0; i < 5; i++) {\n        sum += scores[i];\n    }\n    printf(\"Total: %d | Average: %.2f\\n\", sum, sum / 5.0);\n    return 0;\n}",
+              "expected_output": "Total: 440 | Average: 88.00",
+              "key_takeaway": "C arrays are zero-indexed contiguous memory blocks whose elements are accessed in O(1) time via bracket notation."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "In-Place Array Reversal",
+              "problem_statement": "Reverse the elements of an integer array in place using two converging index pointers without allocating a second array.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int arr[] = {10, 20, 30, 40, 50, 60};\n    int n = (int)(sizeof(arr) / sizeof(arr[0]));\n    for (int left = 0, right = n - 1; left < right; left++, right--) {\n        int temp = arr[left];\n        arr[left] = arr[right];\n        arr[right] = temp;\n    }\n    printf(\"Reversed array: \");\n    for (int i = 0; i < n; i++) {\n        printf(\"%d \", arr[i]);\n    }\n    printf(\"\\n\");\n    return 0;\n}",
+              "expected_output": "Reversed array: 60 50 40 30 20 10",
+              "key_takeaway": "Computing sizeof(arr) / sizeof(arr[0]) dynamically determines the element count of a stack-allocated array."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Matrix Multiplication of 2D Arrays",
+              "problem_statement": "Multiply a 2×3 matrix by a 3×2 matrix and display the resulting 2×2 product matrix.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int A[2][3] = {{1, 2, 3}, {4, 5, 6}};\n    int B[3][2] = {{7, 8}, {9, 10}, {11, 12}};\n    int C[2][2] = {0};\n    for (int i = 0; i < 2; i++) {\n        for (int j = 0; j < 2; j++) {\n            for (int k = 0; k < 3; k++) {\n                C[i][j] += A[i][k] * B[k][j];\n            }\n        }\n    }\n    printf(\"Product Matrix C:\\n\");\n    for (int i = 0; i < 2; i++) {\n        for (int j = 0; j < 2; j++) {\n            printf(\"%4d\", C[i][j]);\n        }\n        printf(\"\\n\");\n    }\n    return 0;\n}",
+              "expected_output": "Product Matrix C:\n  58  64\n 139 154",
+              "key_takeaway": "Zero-initializing C[2][2] = {0} ensures clean dot-product accumulation across the inner k loop."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.2",
+          "title": "C-Style Strings and <string.h>",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "String Length and Safe Copy",
+              "problem_statement": "Measure the length of a string literal using strlen and copy it into a destination buffer safely with strncpy.",
+              "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    const char source[] = \"C11 Standard\";\n    char dest[20];\n    strncpy(dest, source, sizeof(dest) - 1);\n    dest[sizeof(dest) - 1] = '\\0'; // Guarantee null termination\n    printf(\"Copied: \\\"%s\\\" (Length: %zu)\\n\", dest, strlen(dest));\n    return 0;\n}",
+              "expected_output": "Copied: \"C11 Standard\" (Length: 12)",
+              "key_takeaway": "C strings are null-terminated char arrays; always reserve 1 byte for '\\0' when using bounded copy functions."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Vowel and Consonant Counter",
+              "problem_statement": "Scan a string using <ctype.h> character classifiers to count vowels, consonants, and digits.",
+              "code": "#include <stdio.h>\n#include <ctype.h>\nint main(void) {\n    char text[] = \"Embedded C 2026!\";\n    int vowels = 0, consonants = 0, digits = 0;\n    for (int i = 0; text[i] != '\\0'; i++) {\n        unsigned char ch = (unsigned char)text[i];\n        if (isalpha(ch)) {\n            char lower = (char)tolower(ch);\n            if (lower == 'a' || lower == 'e' || lower == 'i' ||\n                lower == 'o' || lower == 'u') {\n                vowels++;\n            } else {\n                consonants++;\n            }\n        } else if (isdigit(ch)) {\n            digits++;\n        }\n    }\n    printf(\"Vowels: %d | Consonants: %d | Digits: %d\\n\", vowels, consonants,\ndigits);\n    return 0;\n}",
+              "expected_output": "Vowels: 3 | Consonants: 7 | Digits: 4",
+              "key_takeaway": "Casting characters to unsigned char before calling <ctype.h> functions prevents undefined behavior on signed negative char values."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Lexicographical Sorting of String Array",
+              "problem_statement": "Sort an array of 5 programming language names alphabetically using strcmp and pointer swapping.",
+              "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    const char *langs[5] = {\"Rust\", \"C\", \"Python\", \"Ada\", \"Go\"};\n    int n = 5;\n    for (int i = 0; i < n - 1; i++) {\n        for (int j = i + 1; j < n; j++) {\n            if (strcmp(langs[i], langs[j]) > 0) {\n                const char *temp = langs[i];\n                langs[i] = langs[j];\n                langs[j] = temp;\n            }\n        }\n    }\n    printf(\"Sorted languages: \");\n    for (int i = 0; i < n; i++) {\n        printf(\"%s \", langs[i]);\n    }\n    printf(\"\\n\");\n    return 0;\n}",
+              "expected_output": "Sorted languages: Ada C Go Python Rust",
+              "key_takeaway": "Swapping const char * pointers reorders string arrays in O(1) per swap without copying underlying character buffers."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.3",
+          "title": "Pointers, Pointer Arithmetic, and Dynamic Memory",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Address-of and Dereference Operators",
+              "problem_statement": "Declare a pointer to an integer variable, inspect its memory address, and modify the target value via dereferencing.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int value = 42;\n    int *ptr = &value;\n    printf(\"Original value: %d\\n\", *ptr);\n    *ptr = 99; // Mutate value indirectly through ptr\n    printf(\"Updated value : %d\\n\", value);\n    return 0;\n}",
+              "expected_output": "Original value: 42\nUpdated value : 99",
+              "key_takeaway": "The unary & operator extracts a variable's memory address, while * dereferences that address to read or write the stored data."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Traversing an Array via Pointer Arithmetic",
+              "problem_statement": "Find the maximum element in an array using pointer increments (p++) instead of array subscript indexing.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int data[] = {14, 67, 23, 89, 45};\n    int *start = data;\n    int *end = data + 5;\n    int maxVal = *start;\n    for (int *p = start + 1; p < end; p++) {\n        if (*p > maxVal) {\n            maxVal = *p;\n        }\n    }\n    printf(\"Maximum element: %d\\n\", maxVal);\n    return 0;\n}",
+              "expected_output": "Maximum element: 89",
+              "key_takeaway": "Adding 1 to an int * advances the memory address by sizeof(int) bytes, pointing directly to the next array element."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Dynamic Array Allocation and Reallocation",
+              "problem_statement": "Allocate a dynamic integer buffer on the heap with malloc, expand it with realloc, compute the sum, and release memory with free.",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *arr = malloc(3 * sizeof(int));\n    if (arr == NULL) return 1;\n    arr[0] = 10; arr[1] = 20; arr[2] = 30;\n    int *resized = realloc(arr, 5 * sizeof(int));\n    if (resized == NULL) {\n        free(arr);\n        return 1;\n    }\n    arr = resized;\n    arr[3] = 40; arr[4] = 50;\n    int sum = 0;\n    for (int i = 0; i < 5; i++) sum += arr[i];\n    printf(\"Dynamic buffer sum: %d\\n\", sum);\n    free(arr);\n    arr = NULL; // Prevent dangling pointer\n    return 0;\n}",
+              "expected_output": "Dynamic buffer sum: 150",
+              "key_takeaway": "Always assign realloc to a temporary pointer first so the original block is not leaked if allocation fails."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.4",
+          "title": "Structures and Typedef Records",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Defining and Initializing a Structure",
+              "problem_statement": "Define a Book structure using typedef, initialize a record with designated initializers, and print its fields.",
+              "code": "#include <stdio.h>\ntypedef struct {\n    int id;\n    char title[40];\n    double price;\n} Book;\nint main(void) {\n    Book b1 = {.id = 101, .title = \"The C Programming Language\", .price = 45.50};\n    printf(\"[%d] %s - $%.2f\\n\", b1.id, b1.title, b1.price);\n    return 0;\n}",
+              "expected_output": "[101] The C Programming Language - $45.50",
+              "key_takeaway": "Designated initializers (.field = value) make structure initialization self-documenting and resilient to field reordering."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Structure Pointers and Arrow Operator",
+              "problem_statement": "Access and update a Student structure through a pointer using the arrow (->) member-access operator.",
+              "code": "#include <stdio.h>\ntypedef struct {\n    char name[30];\n    double gpa;\n} Student;\nint main(void) {\n    Student s = {\"Ananya\", 3.65};\n    Student *ptr = &s;\n    // Update GPA via arrow operator\n    ptr->gpa += 0.20;\n    printf(\"Student: %s | Updated GPA: %.2f\\n\", ptr->name, ptr->gpa);\n    return 0;\n}",
+              "expected_output": "Student: Ananya | Updated GPA: 3.85",
+              "key_takeaway": "The arrow operator ptr->member is concise shorthand for dereferencing and field selection (*ptr).member."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Array of Nested Structures for Employee Payroll",
+              "problem_statement": "Store an array of employees with nested Date structures and identify the highest- paid employee.",
+              "code": "#include <stdio.h>\ntypedef struct {\n    int day, month, year;\n} Date;\ntypedef struct {\n    char name[30];\n    double salary;\n    Date joined;\n} Employee;\nint main(void) {\n    Employee staff[3] = {\n        {\"Ravi\",  72000.0, {15, 3, 2022}},\n        {\"Meera\", 88500.0, {10, 7, 2020}},\n        {\"Kiran\", 81000.0, {22, 1, 2021}}\n    };\n    int topIdx = 0;\n    for (int i = 1; i < 3; i++) {\n        if (staff[i].salary > staff[topIdx].salary) {\n            topIdx = i;\n        }\n    }\n    printf(\"Top Earner: %s ($%.2f), Joined: %02d/%02d/%d\\n\",\n           staff[topIdx].name, staff[topIdx].salary,\n           staff[topIdx].joined.day, staff[topIdx].joined.month,\nstaff[topIdx].joined.year);\n    return 0;\n}",
+              "expected_output": "Top Earner: Meera ($88500.00), Joined: 10/07/2020",
+              "key_takeaway": "Nesting structures composes complex domain entities cleanly while keeping related fields contiguous in memory."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Functions, Storage Classes, and Recursion",
+      "subtopics": [
+        {
+          "subtopic_id": "4.1",
+          "title": "Function Prototypes, Definitions, and Return Values",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Function Prototype and Simple Return",
+              "problem_statement": "Declare a function prototype above main that computes the cube of an integer and define it below main.",
+              "code": "#include <stdio.h>\nint cube(int x); // Function prototype\nint main(void) {\n    int n = 4;\n    printf(\"Cube of %d is %d\\n\", n, cube(n));\n    return 0;\n}\nint cube(int x) {\n    return x * x * x;\n}",
+              "expected_output": "Cube of 4 is 64",
+              "key_takeaway": "Function prototypes inform the compiler of parameter and return types prior to the function's full definition."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Modular Prime Range Counter",
+              "problem_statement": "Encapsulate primality checking inside a helper function is_prime and call it from main to count primes between 10 and 30.",
+              "code": "#include <stdio.h>\nint is_prime(int n) {\n    if (n <= 1) return 0;\n    for (int d = 2; d * d <= n; d++) {\n        if (n % d == 0) return 0;\n    }\n    return 1;\n}\nint main(void) {\n    int count = 0;\n    for (int i = 10; i <= 30; i++) {\n        if (is_prime(i)) count++;\n    }\n    printf(\"Primes between 10 and 30: %d\\n\", count);\n    return 0;\n}",
+              "expected_output": "Primes between 10 and 30: 6",
+              "key_takeaway": "Decomposing boolean checks into dedicated helper functions eliminates nested loop clutter in main."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Euclidean GCD and LCM Utility Functions",
+              "problem_statement": "Implement modular gcd and lcm functions using the iterative Euclidean algorithm while guarding against integer overflow.",
+              "code": "#include <stdio.h>\nlong long gcd(long long a, long long b) {\n    while (b != 0) {\n        long long rem = a % b;\n        a = b;\n        b = rem;\n    }\n    return a;\n}\nlong long lcm(long long a, long long b) {\n    if (a == 0 || b == 0) return 0;\n    return (a / gcd(a, b)) * b; // Divide before multiply to prevent overflow\n}\nint main(void) {\n    long long x = 48, y = 180;\n    printf(\"GCD(%lld, %lld) = %lld\\n\", x, y, gcd(x, y));\n    printf(\"LCM(%lld, %lld) = %lld\\n\", x, y, lcm(x, y));\n    return 0;\n}",
+              "expected_output": "GCD(48, 180) = 12\nLCM(48, 180) = 720",
+              "key_takeaway": "Dividing by gcd(a, b) before multiplying by b computes the least common multiple without intermediate overflow."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.2",
+          "title": "Parameter Passing (Pass by Value vs. Pass by Pointer)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Demonstrating Pass by Value Isolation",
+              "problem_statement": "Show that modifying a parameter passed by value inside a function does not alter the caller's original variable.",
+              "code": "#include <stdio.h>\nvoid try_double(int x) {\n    x = x * 2;\n    printf(\"Inside function: x = %d\\n\", x);\n}\nint main(void) {\n    int num = 15;\n    try_double(num);\n    printf(\"In main after call: num = %d\\n\", num);\n    return 0;\n}",
+              "expected_output": "Inside function: x = 30\nIn main after call: num = 15",
+              "key_takeaway": "C passes all arguments by value by default, meaning functions receive local copies of scalar arguments."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Swapping Two Variables via Pointers",
+              "problem_statement": "Write a swap function that accepts two int * pointers to exchange the values of two variables in main.",
+              "code": "#include <stdio.h>\nvoid swap(int *a, int *b) {\n    int temp = *a;\n    *a = *b;\n    *b = temp;\n}\nint main(void) {\n    int first = 100, second = 250;\n    swap(&first, &second);\n    printf(\"After swap: first=%d, second=%d\\n\", first, second);\n    return 0;\n}",
+              "expected_output": "After swap: first=250, second=100",
+              "key_takeaway": "Passing variable addresses allows a function to mutate caller-owned state through pointer dereferencing."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Returning Multiple Results via Out-Parameters and const Pointers",
+              "problem_statement": "Compute the minimum, maximum, and average of a read-only array in a single pass using const int * for input and out-pointers for outputs.",
+              "code": "#include <stdio.h>\nvoid analyze_array(const int *arr, int len, int *minOut, int *maxOut, double\n*avgOut) {\n    int minVal = arr[0], maxVal = arr[0];\n    long long sum = arr[0];\n    for (int i = 1; i < len; i++) {\n        if (arr[i] < minVal) minVal = arr[i];\n        if (arr[i] > maxVal) maxVal = arr[i];\n        sum += arr[i];\n    }\n    *minOut = minVal;\n    *maxOut = maxVal;\n    *avgOut = (double)sum / len;\n}\nint main(void) {\n    int samples[] = {12, 45, 7, 89, 34};\n    int minV = 0, maxV = 0;\n    double avgV = 0.0;\n    analyze_array(samples, 5, &minV, &maxV, &avgV);\n    printf(\"Min: %d | Max: %d | Avg: %.2f\\n\", minV, maxV, avgV);\n    return 0;\n}",
+              "expected_output": "Min: 7 | Max: 89 | Avg: 37.40",
+              "key_takeaway": "Pointer out-parameters overcome C's single-return-value limit while const protects input buffers from accidental writes."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.3",
+          "title": "Recursion",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Recursive Factorial Calculation",
+              "problem_statement": "Compute n! recursively with an explicit base case for n <= 1.",
+              "code": "#include <stdio.h>\nunsigned long long factorial(int n) {\n    if (n <= 1) return 1ULL; // Base case\n    return (unsigned long long)n * factorial(n - 1);\n}\nint main(void) {\n    printf(\"6! = %llu\\n\", factorial(6));\n    return 0;\n}",
+              "expected_output": "6! = 720",
+              "key_takeaway": "Every recursive function requires a reachable base case to terminate the call stack cleanly."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Recursive Binary Search on a Sorted Array",
+              "problem_statement": "Locate a target value in a sorted integer array in O(log n) time using recursive divide-and-conquer.",
+              "code": "#include <stdio.h>\nint binary_search(const int arr[], int low, int high, int target) {\n    if (low > high) return -1;\n    int mid = low + (high - low) / 2;\n    if (arr[mid] == target) return mid;\n    if (arr[mid] > target)  return binary_search(arr, low, mid - 1, target);\n    return binary_search(arr, mid + 1, high, target);\n}\nint main(void) {\n    int sorted[] = {5, 12, 23, 38, 49, 64, 81};\n    int idx = binary_search(sorted, 0, 6, 49);\n    printf(\"Target 49 found at index: %d\\n\", idx);\n    return 0;\n}",
+              "expected_output": "Target 49 found at index: 4",
+              "key_takeaway": "Computing low + (high - low) / 2 avoids potential signed integer overflow compared to (low + high) / 2."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Tower of Hanoi Move Solver",
+              "problem_statement": "Print the step-by-step disk transfers needed to move 3 disks from peg A to peg C using auxiliary peg B.",
+              "code": "#include <stdio.h>\nvoid hanoi(int disks, char from, char to, char aux) {\n    if (disks == 1) {\n        printf(\"Move disk 1 from %c to %c\\n\", from, to);\n        return;\n    }\n    hanoi(disks - 1, from, aux, to);\n    printf(\"Move disk %d from %c to %c\\n\", disks, from, to);\n    hanoi(disks - 1, aux, to, from);\n}\nint main(void) {\n    hanoi(3, 'A', 'C', 'B');\n    return 0;\n}",
+              "expected_output": "Move disk 1 from A to C\nMove disk 2 from A to B\nMove disk 1 from C to B\nMove disk 3 from A to C\nMove disk 1 from B to A\nMove disk 2 from B to C\nMove disk 1 from A to C",
+              "key_takeaway": "Tree recursion naturally models problems that decompose into two smaller symmetric subproblems around a central action."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.4",
+          "title": "Storage Classes (auto, static, extern, register)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Local Automatic vs. Static Function Variables",
+              "problem_statement": "Contrast an automatic local counter (reset on every call) with a static local counter (retained across calls).",
+              "code": "#include <stdio.h>\nvoid track_calls(void) {\n    int autoCount = 0;         // Re-initialized each call\n    static int staticCount = 0; // Initialized once in static storage\n    autoCount++;\n    staticCount++;\n    printf(\"auto=%d, static=%d\\n\", autoCount, staticCount);\n}\nint main(void) {\n    track_calls();\n    track_calls();\n    track_calls();\n    return 0;\n}",
+              "expected_output": "auto=1, static=1\nauto=1, static=2\nauto=1, static=3",
+              "key_takeaway": "A static local variable preserves its state for the entire program lifetime while remaining scoped strictly to its enclosing function."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "External Linkage Declaration with extern",
+              "problem_statement": "Reference a global configuration variable defined later in the translation unit using an extern declaration inside a helper function.",
+              "code": "#include <stdio.h>\nvoid print_limit(void) {\n    extern int maxConnections; // Refers to global defined below\n    printf(\"Max allowed connections: %d\\n\", maxConnections);\n}\nint maxConnections = 128;\nint main(void) {\n    print_limit();\n    return 0;\n}",
+              "expected_output": "Max allowed connections: 128",
+              "key_takeaway": "The extern keyword declares a variable's type without allocating storage, resolving to an external definition at link time."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Encapsulated Sequence ID Generator",
+              "problem_statement": "Build a ticket ID generator using a static internal state variable that supports both sequential generation and controlled resets.",
+              "code": "#include <stdio.h>\nint next_ticket_id(int reset) {\n    static int currentId = 1000;\n    if (reset) {\n        currentId = 1000;\n        return currentId;\n    }\n    return ++currentId;\n}\nint main(void) {\n    printf(\"Issued: #%d\\n\", next_ticket_id(0));\n    printf(\"Issued: #%d\\n\", next_ticket_id(0));\n    next_ticket_id(1); // Reset sequence\n    printf(\"After reset: #%d\\n\", next_ticket_id(0));\n    return 0;\n}",
+              "expected_output": "Issued: #1001\nIssued: #1002\nAfter reset: #1001",
+              "key_takeaway": "Combining static storage with a function interface achieves information hiding without exposing mutable global variables."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "File Handling, Preprocessor, and Bitwise Operations",
+      "subtopics": [
+        {
+          "subtopic_id": "5.1",
+          "title": "Text and Binary File Handling (FILE *)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Writing and Reading a Text File",
+              "problem_statement": "Write two lines of text to notes.txt with fprintf, close the stream, and read them back with fgets.",
+              "code": "#include <stdio.h>\nint main(void) {\n    FILE *fp = fopen(\"notes.txt\", \"w\");\n    if (fp == NULL) return 1;\n    fprintf(fp, \"Line 1: C File I/O\\nLine 2: Complete\\n\");\n    fclose(fp);\n    fp = fopen(\"notes.txt\", \"r\");\n    if (fp == NULL) return 1;\n    char line[64];\n    while (fgets(line, sizeof(line), fp) != NULL) {\n        printf(\"%s\", line);\n    }\n    fclose(fp);\n    return 0;\n}",
+              "expected_output": "Line 1: C File I/O\nLine 2: Complete",
+              "key_takeaway": "Always verify that fopen returns a non-NULL pointer and pair every opened stream with fclose to flush buffers."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Counting Lines and Words in a File",
+              "problem_statement": "Write a sample paragraph to disk and scan it character-by-character with fgetc to count total lines and words.",
+              "code": "#include <stdio.h>\n#include <ctype.h>\nint main(void) {\n    FILE *fp = fopen(\"sample.txt\", \"w\");\n    if (!fp) return 1;\n    fprintf(fp, \"C is fast.\\nC is portable.\\n\");\n    fclose(fp);\n    fp = fopen(\"sample.txt\", \"r\");\n    if (!fp) return 1;\n    int ch, lines = 0, words = 0, inWord = 0;\n    while ((ch = fgetc(fp)) != EOF) {\n        if (ch == '\\n') lines++;\n        if (isspace((unsigned char)ch)) {\n            inWord = 0;\n        } else if (!inWord) {\n            inWord = 1;\n            words++;\n        }\n    }\n    fclose(fp);\n    printf(\"Lines: %d | Words: %d\\n\", lines, words);\n    return 0;\n}",
+              "expected_output": "Lines: 2 | Words: 6",
+              "key_takeaway": "Store the result of fgetc in an int (not char) so the negative EOF sentinel is distinguished from valid byte values."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Binary Serialization of Structure Arrays",
+              "problem_statement": "Persist an array of 2 sensor records directly in binary format using fwrite and deserialize them back with fread.",
+              "code": "#include <stdio.h>\ntypedef struct {\n    int sensorId;\n    double reading;\n} SensorLog;\nint main(void) {\n    SensorLog outLogs[2] = {{1, 24.75}, {2, 26.10}};\n    FILE *fp = fopen(\"sensors.bin\", \"wb\");\n    if (!fp) return 1;\n    fwrite(outLogs, sizeof(SensorLog), 2, fp);\n    fclose(fp);\n    SensorLog inLogs[2] = {0};\n    fp = fopen(\"sensors.bin\", \"rb\");\n    if (!fp) return 1;\n    size_t count = fread(inLogs, sizeof(SensorLog), 2, fp);\n    fclose(fp);\n    for (size_t i = 0; i < count; i++) {\n        printf(\"Sensor #%d -> %.2f C\\n\", inLogs[i].sensorId, inLogs[i].reading);\n    }\n    return 0;\n}",
+              "expected_output": "Sensor #1 -> 24.75 C\nSensor #2 -> 26.10 C",
+              "key_takeaway": "Opening files with \"wb\" and \"rb\" prevents newline translation and stores raw structure bytes compactly."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.2",
+          "title": "Random File Access (fseek, ftell, rewind)",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Measuring File Byte Size with fseek and ftell",
+              "problem_statement": "Seek to the end of a file using SEEK_END and query ftell to report its exact byte size.",
+              "code": "#include <stdio.h>\nint main(void) {\n    FILE *fp = fopen(\"data.txt\", \"wb\");\n    if (!fp) return 1;\n    fprintf(fp, \"ABCDEFGHIJ\"); // 10 bytes\n    fclose(fp);\n    fp = fopen(\"data.txt\", \"rb\");\n    if (!fp) return 1;\n    fseek(fp, 0L, SEEK_END);\n    long size = ftell(fp);\n    fclose(fp);\n    printf(\"File size: %ld bytes\\n\", size);\n    return 0;\n}",
+              "expected_output": "File size: 10 bytes",
+              "key_takeaway": "Positioning the stream indicator at SEEK_END and calling ftell yields the byte offset from the start of the file."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Reading a Specific Byte Offset with SEEK_SET",
+              "problem_statement": "Jump directly to the 5th character (index 4) of a file and overwrite/read selectively without scanning preceding bytes.",
+              "code": "#include <stdio.h>\nint main(void) {\n    FILE *fp = fopen(\"alpha.txt\", \"wb+\");\n    if (!fp) return 1;\n    fprintf(fp, \"0123456789\");\n    fseek(fp, 4L, SEEK_SET); // Jump to index 4 ('4')\n    int ch = fgetc(fp);\n    printf(\"Character at offset 4: %c\\n\", ch);\n    rewind(fp); // Reset stream to byte 0\n    printf(\"Character at offset 0: %c\\n\", fgetc(fp));\n    fclose(fp);\n    return 0;\n}",
+              "expected_output": "Character at offset 4: 4\nCharacter at offset 0: 0",
+              "key_takeaway": "fseek with SEEK_SET enables O(1) random access into fixed-layout files, while rewind returns to offset zero."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "In-Place Record Update in a Binary File",
+              "problem_statement": "Store 3 integer records in a binary file, seek directly to the 2nd record (index 1), update its value in place, and verify all records.",
+              "code": "#include <stdio.h>\nint main(void) {\n    int nums[3] = {100, 200, 300};\n    FILE *fp = fopen(\"records.bin\", \"wb+\");\n    if (!fp) return 1;\n    fwrite(nums, sizeof(int), 3, fp);\n    // Seek to 2nd integer (index 1) and overwrite with 999\n    int updated = 999;\n    fseek(fp, 1L * (long)sizeof(int), SEEK_SET);\n    fwrite(&updated, sizeof(int), 1, fp);\n    rewind(fp);\n    int result[3] = {0};\n    fread(result, sizeof(int), 3, fp);\n    fclose(fp);\n    printf(\"Records: %d, %d, %d\\n\", result[0], result[1], result[2]);\n    return 0;\n}",
+              "expected_output": "Records: 100, 999, 300",
+              "key_takeaway": "Fixed-size binary records can be updated in place without rewriting the entire file by seeking to index * sizeof(Record)."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.3",
+          "title": "Bitwise Operations and Enumerations",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Enumerations for State Representation",
+              "problem_statement": "Define an enum for traffic light states and display the active instruction using a switch statement.",
+              "code": "#include <stdio.h>\nenum TrafficLight { RED, YELLOW, GREEN };\nint main(void) {\n    enum TrafficLight signal = GREEN;\n    switch (signal) {\n        case RED:    printf(\"Action: STOP\\n\"); break;\n        case YELLOW: printf(\"Action: CAUTION\\n\"); break;\n        case GREEN:  printf(\"Action: GO\\n\"); break;\n    }\n    return 0;\n}",
+              "expected_output": "Action: GO",
+              "key_takeaway": "Enumerations replace magic integer constants with readable, compiler-checked symbolic names."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Bitwise Flag Manipulation (Set, Clear, Check)",
+              "problem_statement": "Manage file permission flags (READ, WRITE, EXECUTE) inside a single unsigned int bitmask using |, &, and ~.",
+              "code": "#include <stdio.h>\nenum Permissions {\n    PERM_READ  = 1 << 0, // 001 (1)\n    PERM_WRITE = 1 << 1, // 010 (2)\n    PERM_EXEC  = 1 << 2  // 100 (4)\n};\nint main(void) {\n    unsigned int flags = 0;\n    flags |= (PERM_READ | PERM_WRITE); // Set READ and WRITE\n    flags &= ~PERM_WRITE;              // Clear WRITE\n    printf(\"Has READ : %s\\n\", (flags & PERM_READ)  ? \"Yes\" : \"No\");\n    printf(\"Has WRITE: %s\\n\", (flags & PERM_WRITE) ? \"Yes\" : \"No\");\n    return 0;\n}",
+              "expected_output": "Has READ : Yes\nHas WRITE: No",
+              "key_takeaway": "Bitwise OR (|=) sets flags, AND with bitwise NOT (&= ~) clears flags, and bitwise AND (&) tests flag presence."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Counting Set Bits (Brian Kernighan's Algorithm)",
+              "problem_statement": "Count the number of 1-bits (Hamming weight) in an unsigned integer in iterations proportional only to the set bits using n &= (n - 1).",
+              "code": "#include <stdio.h>\nint count_set_bits(unsigned int n) {\n    int count = 0;\n    while (n > 0) {\n        n &= (n - 1); // Clears the lowest set bit\n        count++;\n    }\n    return count;\n}\nint main(void) {\n    unsigned int val = 29; // Binary: 11101 (4 set bits)\n    printf(\"Set bits in %u: %d\\n\", val, count_set_bits(val));\n    return 0;\n}",
+              "expected_output": "Set bits in 29: 4",
+              "key_takeaway": "Subtracting 1 flips all trailing zeros up to the lowest set bit, so n & (n - 1) strips one set bit per loop iteration."
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.4",
+          "title": "Macros, Preprocessor Directives, and CLI Arguments",
+          "examples": [
+            {
+              "example_number": 1,
+              "difficulty": "Easy",
+              "title": "Object-Like and Function-Like Macros",
+              "problem_statement": "Define a safe parenthesized macro MAX(a, b) and demonstrate compile-time expansion.",
+              "code": "#include <stdio.h>\n#define MAX(a, b) (((a) > (b)) ? (a) : (b))\nint main(void) {\n    int x = 14, y = 27;\n    printf(\"Max of %d and %d is %d\\n\", x, y, MAX(x, y));\n    return 0;\n}",
+              "expected_output": "Max of 14 and 27 is 27",
+              "key_takeaway": "Wrapping every macro parameter and the entire expansion in parentheses prevents operator- precedence bugs during text substitution."
+            },
+            {
+              "example_number": 2,
+              "difficulty": "Medium",
+              "title": "Conditional Compilation with #ifdef and Predefined Macros",
+              "problem_statement": "Toggle diagnostic logging at compile time using #ifdef DEBUG and print standard predefined macros (__FILE__, __LINE__).",
+              "code": "#include <stdio.h>\n#define DEBUG 1\nint main(void) {\n#ifdef DEBUG\n    printf(\"[DEBUG] Compiled on %s at line %d\\n\", __DATE__, __LINE__);\n#endif\n    printf(\"Application running normally.\\n\");\n    return 0;\n}",
+              "expected_output": "[DEBUG] Compiled on Dec  2 2026 at line 7\nApplication running normally.",
+              "key_takeaway": "Conditional preprocessor directives strip debug code completely from release binaries with zero runtime overhead."
+            },
+            {
+              "example_number": 3,
+              "difficulty": "Hard",
+              "title": "Command-Line Argument Sum Calculator",
+              "problem_statement": "Parse numeric command-line arguments passed via argc and argv using strtol and print their total sum.",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\nint main(int argc, char *argv[]) {\n    if (argc < 2) {\n        printf(\"Usage: %s <num1> <num2> ...\\n\", argv[0]);\n        return 1;\n    }\n    long total = 0;\n    for (int i = 1; i < argc; i++) {\n        char *endptr = NULL;\n        long val = strtol(argv[i], &endptr, 10);\n        if (*endptr != '\\0') {\n            printf(\"Invalid integer: %s\\n\", argv[i]);\n            return 1;\n        }\n        total += val;\n    }\n    printf(\"Command-line sum: %ld\\n\", total);\n    return 0;\n}",
+              "expected_output": "// Executed as: ./app 15 25 60\nCommand-line sum: 100",
+              "key_takeaway": "Using strtol instead of atoi allows validating endptr to detect malformed non-numeric command-line inputs."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
