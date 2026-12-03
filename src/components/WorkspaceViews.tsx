@@ -3654,18 +3654,76 @@ const DSA_LANGUAGES: {
   { id: 'sql', label: 'SQL', monacoLang: 'sql' },
 ];
 
+const DSA_LAST_ATTEMPTED_STORAGE_KEY = 'edoc_dsa_last_problem_id';
+
+function readLastAttemptedDsaProblemId(): number | null {
+  try {
+    if (typeof window === 'undefined') return null;
+    const raw = window.localStorage.getItem(DSA_LAST_ATTEMPTED_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = Number(raw);
+    if (
+      Number.isInteger(parsed) &&
+      DSA_300_PROBLEMS.some((p) => p.id === parsed)
+    ) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLastAttemptedDsaProblemId(problemId: number): void {
+  try {
+    if (typeof window === 'undefined') return;
+    window.localStorage.setItem(
+      DSA_LAST_ATTEMPTED_STORAGE_KEY,
+      String(problemId)
+    );
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
+function getDsaDifficultyAccent(difficulty: DsaCatalogProblem['difficulty']): {
+  dotClass: string;
+  textClass: string;
+  badgeClass: string;
+} {
+  if (difficulty === 'Easy') {
+    return {
+      dotClass: 'bg-emerald-400',
+      textClass: 'text-emerald-300',
+      badgeClass: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+    };
+  }
+  if (difficulty === 'Medium') {
+    return {
+      dotClass: 'bg-violet-400',
+      textClass: 'text-violet-300',
+      badgeClass: 'bg-violet-500/15 text-violet-300 border border-violet-400/35',
+    };
+  }
+  return {
+    dotClass: 'bg-rose-400',
+    textClass: 'text-rose-300',
+    badgeClass: 'bg-rose-500/15 text-rose-300 border border-rose-500/30',
+  };
+}
+
 export const DsaProblemsView: React.FC<{
   solvedDsaIds: number[];
   onSolveProblem: (problemId: number, xpReward: number, title: string) => void;
   onOpenInTerminal?: (payload: TerminalCodePayload) => void;
   onOpenApiKeyModal?: () => void;
 }> = ({ solvedDsaIds, onSolveProblem, onOpenInTerminal, onOpenApiKeyModal }) => {
-  // View state: 'table' shows the searchable, filterable 300-problem catalog;
+  // View state: 'table' shows the Obsidian master-detail DSA Practice view;
   // 'concepts' shows the Trees & Binary Search concept guides;
-  // 'split' opens the LeetCode-style split screen for the clicked problem.
+  // 'split' opens the LeetCode-style split screen IDE for the chosen problem.
   const [viewMode, setViewMode] = useState<'table' | 'concepts' | 'split'>('table');
 
-  // Search & Filter states for the 300 problems table
+  // Search & Filter states for the 300 problems catalog
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [difficultyFilter, setDifficultyFilter] = useState<
     'All' | 'Easy' | 'Medium' | 'Hard'
@@ -3676,15 +3734,21 @@ export const DsaProblemsView: React.FC<{
   >('All');
   const [showAllRows, setShowAllRows] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const PAGE_SIZE = 50;
+  const PAGE_SIZE = 30;
 
   // Solved problem IDs come directly from the authenticated user's live profile
   const solvedIds = solvedDsaIds;
 
+  // Last attempted problem (persisted locally for "Continue where you left off")
+  const [lastAttemptedProblemId, setLastAttemptedProblemId] = useState<
+    number | null
+  >(() => readLastAttemptedDsaProblemId());
+
   // Active Problem & Split-Screen IDE states
-  const [selectedProblemId, setSelectedProblemId] = useState<number>(
-    DSA_300_PROBLEMS[0].id
-  );
+  const [selectedProblemId, setSelectedProblemId] = useState<number>(() => {
+    const saved = readLastAttemptedDsaProblemId();
+    return saved ?? DSA_300_PROBLEMS[0].id;
+  });
   const [dsaLang, setDsaLang] = useState<DsaLanguageKey>('python');
 
   const problem: DsaCatalogProblem =
@@ -3692,10 +3756,10 @@ export const DsaProblemsView: React.FC<{
     DSA_300_PROBLEMS[0];
 
   const [codeBuffer, setCodeBuffer] = useState<string>(() =>
-    getRunnableProblemTemplate(DSA_300_PROBLEMS[0], 'python')
+    getRunnableProblemTemplate(problem, 'python')
   );
   const [customTestInput, setCustomTestInput] = useState<string>(
-    DSA_300_PROBLEMS[0].sampleTestCase.input
+    problem.sampleTestCase.input
   );
   const [testResult, setTestResult] = useState<DsaSubmissionResult | null>(
     null
@@ -3734,8 +3798,33 @@ export const DsaProblemsView: React.FC<{
         safePage * PAGE_SIZE
       );
 
+  // Selected problem shown in the right-hand preview panel (stays in sync with active filters)
+  const previewProblem: DsaCatalogProblem =
+    filteredProblems.find((p) => p.id === selectedProblemId) ??
+    filteredProblems[0] ??
+    problem;
+
+  const isPreviewSolved = solvedIds.includes(previewProblem.id);
+  const isContinueTarget =
+    lastAttemptedProblemId !== null
+      ? previewProblem.id === lastAttemptedProblemId
+      : previewProblem.id === DSA_300_PROBLEMS[0].id;
+
+  const solvedProgressPercent =
+    DSA_300_PROBLEMS.length > 0
+      ? Math.min(100, (solvedIds.length / DSA_300_PROBLEMS.length) * 100)
+      : 0;
+  const displayedProgressPercent =
+    solvedIds.length > 0 ? Math.max(4, solvedProgressPercent) : 0;
+
+  const handleSelectPreviewProblem = (targetProblem: DsaCatalogProblem) => {
+    setSelectedProblemId(targetProblem.id);
+  };
+
   const handleOpenProblem = (targetProblem: DsaCatalogProblem) => {
     setSelectedProblemId(targetProblem.id);
+    setLastAttemptedProblemId(targetProblem.id);
+    writeLastAttemptedDsaProblemId(targetProblem.id);
     setCodeBuffer(getRunnableProblemTemplate(targetProblem, dsaLang));
     setCustomTestInput(targetProblem.sampleTestCase.input);
     setTestResult(null);
@@ -3884,399 +3973,504 @@ export const DsaProblemsView: React.FC<{
   const isCurrentProblemSolved = solvedIds.includes(problem.id);
   const currentLangMeta =
     DSA_LANGUAGES.find((l) => l.id === dsaLang) || DSA_LANGUAGES[0];
+  const previewDiffAccent = getDsaDifficultyAccent(previewProblem.difficulty);
 
   return (
     <div className="space-y-6">
-      {/* Top Module Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
-        <div>
-          <p className="text-xs font-mono text-cyan-400 tracking-wide">
-            MODULE 06 · 300 CURATED DSA PROBLEMS &amp; LEETCODE SPLIT IDE
-          </p>
-          <h2 className="text-2xl font-display font-bold text-white mt-1">
-            DSA Problems &amp; Automated Real Code Judge
-          </h2>
-          <p className="text-sm text-slate-400 mt-1">
-            Search and filter 300 algorithmic challenges across 18 categories. Click any problem to open the split-screen Monaco IDE with Gemini Hints.
-          </p>
-        </div>
-
-        {/* Summary Badges & View Toggle */}
-        <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono shrink-0">
-          <div className="px-3.5 py-2 rounded-xl bg-[#0b101d] border border-slate-800 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span className="text-white font-semibold tabular-nums">
-              {solvedIds.length} / {DSA_300_PROBLEMS.length}
-            </span>
-            <span className="text-slate-400">Solved</span>
-          </div>
-
-          <div
-            role="tablist"
-            aria-label="DSA Section Mode"
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0b101d] border border-slate-800"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'table' || viewMode === 'split'}
-              onClick={() => setViewMode('table')}
-              className={`px-3 py-1.5 rounded-lg font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                viewMode === 'table' || viewMode === 'split'
-                  ? 'bg-cyan-400 text-slate-950'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Cpu className="w-3.5 h-3.5" />
-              <span>300 Problems</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'concepts'}
-              onClick={() => setViewMode('concepts')}
-              className={`px-3 py-1.5 rounded-lg font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                viewMode === 'concepts'
-                  ? 'bg-amber-400 text-slate-950'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Concept Guides</span>
-            </button>
-          </div>
-
-          {viewMode === 'split' && (
-            <button
-              type="button"
-              onClick={() => setViewMode('table')}
-              className="px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to 300 Problems</span>
-            </button>
-          )}
-        </div>
-      </div>
-
       {viewMode === 'concepts' ? (
-        <DsaConceptGuides
-          onOpenInTerminal={onOpenInTerminal}
-          onPracticeCategory={(cat) => {
-            const matched =
-              DSA_CATEGORIES.find((c) =>
-                c.toLowerCase().includes(cat.toLowerCase())
-              ) || 'All';
-            setCategoryFilter(matched);
-            setSearchQuery('');
-            setDifficultyFilter('All');
-            setStatusFilter('All');
-            setCurrentPage(1);
-            setViewMode('table');
-          }}
-        />
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className="px-3.5 py-2 rounded-xl bg-[#0c0b16] hover:bg-white/[0.06] border border-white/[0.08] text-xs font-mono text-slate-200 inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-violet-400" />
+              <span>Back to DSA Practice</span>
+            </button>
+            <span className="text-xs font-mono text-slate-400 tabular-nums">
+              {solvedIds.length} of {DSA_300_PROBLEMS.length} solved
+            </span>
+          </div>
+
+          <DsaConceptGuides
+            onOpenInTerminal={onOpenInTerminal}
+            onPracticeCategory={(cat) => {
+              const matched =
+                DSA_CATEGORIES.find((c) =>
+                  c.toLowerCase().includes(cat.toLowerCase())
+                ) || 'All';
+              setCategoryFilter(matched);
+              setSearchQuery('');
+              setDifficultyFilter('All');
+              setStatusFilter('All');
+              setCurrentPage(1);
+              setViewMode('table');
+            }}
+          />
+        </div>
       ) : viewMode === 'table' ? (
         /* ====================================================================
-           VIEW 1: SEARCHABLE, FILTERABLE TABLE OF THE 300 PROBLEMS
+           VIEW 1: OBSIDIAN DARK + VIOLET MASTER-DETAIL DSA PRACTICE WORKSPACE
            ==================================================================== */
-        <div className="space-y-5">
-          {/* Filter & Search Bar */}
-          <div className="rounded-2xl bg-[#0b101d] border border-slate-800/90 p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-            {/* Search Input */}
-            <div className="md:col-span-4 space-y-1.5">
-              <label
-                htmlFor="dsa-problem-search"
-                className="block text-[11px] font-mono uppercase tracking-wider text-slate-400"
-              >
-                Search 300 Problems
-              </label>
-              <div className="relative">
-                <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  id="dsa-problem-search"
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  placeholder="Search by #, title, or category (e.g. Two Sum)..."
-                  className="w-full rounded-xl bg-[#060911] border border-slate-800 focus:border-cyan-400 pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none"
-                />
+        <div className="relative max-w-[1160px] mx-auto w-full">
+          {/* Soft ambient violet glow above the centered obsidian container */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-[78%] h-40 rounded-full bg-violet-600/20 blur-3xl -z-10"
+          />
+
+          <section
+            aria-label="DSA Practice Problem Selector"
+            className="relative rounded-[26px] bg-[#0c0b14]/95 border border-white/[0.09] shadow-[0_24px_70px_rgba(0,0,0,0.65)] overflow-hidden"
+          >
+            {/* Subtle luminous top rim highlight */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/55 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(ellipse_65%_100%_at_50%_0%,rgba(139,92,246,0.14)_0%,transparent_75%)]"
+            />
+
+            {/* Header Row: Title/Subtitle on Left · Search + Difficulty Pills on Right */}
+            <header className="relative px-6 sm:px-8 pt-7 pb-6 border-b border-white/[0.07] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div className="space-y-1 min-w-0">
+                <h1 className="text-2xl sm:text-[30px] font-display font-bold tracking-tight text-white leading-tight text-balance">
+                  DSA Practice
+                </h1>
+                <p className="text-sm text-slate-400">
+                  Pick a challenge that matches your pace today.
+                </p>
               </div>
-            </div>
 
-            {/* Difficulty Filter */}
-            <div className="md:col-span-3 space-y-1.5">
-              <label
-                htmlFor="dsa-difficulty-filter"
-                className="block text-[11px] font-mono uppercase tracking-wider text-slate-400"
-              >
-                Difficulty
-              </label>
-              <select
-                id="dsa-difficulty-filter"
-                aria-label="Filter by Difficulty"
-                value={difficultyFilter}
-                onChange={(e) => {
-                  setDifficultyFilter(
-                    e.target.value as 'All' | 'Easy' | 'Medium' | 'Hard'
-                  );
-                  setCurrentPage(1);
-                }}
-                className="w-full rounded-xl bg-[#060911] border border-slate-800 focus:border-cyan-400 px-3.5 py-2.5 text-xs sm:text-sm text-white font-medium outline-none cursor-pointer"
-              >
-                <option value="All">All Difficulties (300)</option>
-                <option value="Easy">Easy (120)</option>
-                <option value="Medium">Medium (120)</option>
-                <option value="Hard">Hard (60)</option>
-              </select>
-            </div>
-
-            {/* Category Filter */}
-            <div className="md:col-span-3 space-y-1.5">
-              <label
-                htmlFor="dsa-category-filter"
-                className="block text-[11px] font-mono uppercase tracking-wider text-slate-400"
-              >
-                Category
-              </label>
-              <select
-                id="dsa-category-filter"
-                aria-label="Filter by Category"
-                value={categoryFilter}
-                onChange={(e) => {
-                  setCategoryFilter(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="w-full rounded-xl bg-[#060911] border border-slate-800 focus:border-cyan-400 px-3.5 py-2.5 text-xs sm:text-sm text-white font-medium outline-none cursor-pointer"
-              >
-                <option value="All">
-                  All Categories ({DSA_CATEGORIES.length})
-                </option>
-                {DSA_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Solved Status Filter */}
-            <div className="md:col-span-2 space-y-1.5">
-              <label
-                htmlFor="dsa-status-filter"
-                className="block text-[11px] font-mono uppercase tracking-wider text-slate-400"
-              >
-                Solved Status
-              </label>
-              <select
-                id="dsa-status-filter"
-                aria-label="Filter by Solved Status"
-                value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(
-                    e.target.value as 'All' | 'Solved' | 'Unsolved'
-                  );
-                  setCurrentPage(1);
-                }}
-                className="w-full rounded-xl bg-[#060911] border border-slate-800 focus:border-cyan-400 px-3.5 py-2.5 text-xs sm:text-sm text-white font-medium outline-none cursor-pointer"
-              >
-                <option value="All">All Status</option>
-                <option value="Solved">Solved ({solvedIds.length})</option>
-                <option value="Unsolved">
-                  Unsolved ({DSA_300_PROBLEMS.length - solvedIds.length})
-                </option>
-              </select>
-            </div>
-          </div>
-
-          {/* Table Meta & Pagination Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-slate-400 px-1">
-            <div>
-              Showing{' '}
-              <span className="text-white font-semibold tabular-nums">
-                {visibleProblems.length}
-              </span>{' '}
-              of{' '}
-              <span className="text-cyan-400 font-semibold tabular-nums">
-                {filteredProblems.length}
-              </span>{' '}
-              matching problems (Catalog: 300 Problems)
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowAllRows((prev) => !prev)}
-                className="px-3 py-1.5 rounded-lg bg-[#0b101d] hover:bg-slate-800 border border-slate-800 text-cyan-300 cursor-pointer"
-              >
-                {showAllRows ? 'Paginate (50 / page)' : 'Show All 300'}
-              </button>
-
-              {!showAllRows && totalPages > 1 && (
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={safePage <= 1}
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#0b101d] border border-slate-800 text-slate-300 disabled:opacity-40 cursor-pointer"
-                  >
-                    Prev
-                  </button>
-                  <span className="px-2 text-slate-300 tabular-nums">
-                    Page {safePage} / {totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={safePage >= totalPages}
-                    onClick={() =>
-                      setCurrentPage((p) => Math.min(totalPages, p + 1))
-                    }
-                    className="px-2.5 py-1.5 rounded-lg bg-[#0b101d] border border-slate-800 text-slate-300 disabled:opacity-40 cursor-pointer"
-                  >
-                    Next
-                  </button>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
+                {/* Search Input */}
+                <div className="relative w-full sm:w-60">
+                  <Search
+                    aria-hidden="true"
+                    className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  />
+                  <input
+                    id="dsa-problem-search"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    placeholder="Search problems..."
+                    aria-label="Search DSA problems"
+                    className="w-full rounded-xl bg-[#07060d] border border-white/[0.09] focus:border-violet-400/60 pl-10 pr-3.5 py-2 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none transition-colors"
+                  />
                 </div>
-              )}
-            </div>
-          </div>
 
-          {/* 300 Problems Table */}
-          <div className="rounded-2xl bg-[#0b101d] border border-slate-800/90 overflow-hidden">
-            <div className="overflow-x-auto max-h-[620px]">
-              <table
-                aria-label="300 DSA Problems Table"
-                className="w-full text-left border-collapse text-xs sm:text-sm"
-              >
-                <thead className="sticky top-0 z-10 bg-[#070a12] border-b border-slate-800 font-mono text-xs text-slate-400">
-                  <tr>
-                    <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 px-4">#</th>
-                    <th className="py-3.5 px-4">Problem Title</th>
-                    <th className="py-3.5 px-4">Category</th>
-                    <th className="py-3.5 px-4">Difficulty</th>
-                    <th className="py-3.5 px-4 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60 tabular-nums">
-                  {visibleProblems.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={6}
-                        className="py-8 px-4 text-center font-mono text-slate-400"
+                {/* Difficulty Segmented Pill Group */}
+                <div
+                  role="tablist"
+                  aria-label="Filter DSA problems by difficulty"
+                  className="inline-flex items-center gap-1 p-1 rounded-full bg-[#07060d] border border-white/[0.09] self-start sm:self-auto"
+                >
+                  {(['All', 'Easy', 'Medium', 'Hard'] as const).map((diff) => {
+                    const active = difficultyFilter === diff;
+                    return (
+                      <button
+                        key={diff}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => {
+                          setDifficultyFilter(diff);
+                          setCurrentPage(1);
+                        }}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70 ${
+                          active
+                            ? 'bg-gradient-to-r from-[#a855f7] via-[#b46bff] to-[#c084fc] text-[#0b0616] font-semibold shadow-[0_0_20px_rgba(168,85,247,0.55)]'
+                            : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
+                        }`}
                       >
-                        No problems match your current filters. Try clearing the search or status filter.
-                      </td>
-                    </tr>
+                        {diff}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </header>
+
+            {/* Two-Column Master-Detail Body (~55% Problem List / ~45% Selected Preview) */}
+            <div className="relative grid grid-cols-1 lg:grid-cols-[minmax(0,55%)_minmax(0,45%)] items-stretch">
+              {/* LEFT COLUMN: Problem List (~55%) */}
+              <div className="lg:border-r lg:border-white/[0.07] flex flex-col min-w-0">
+                <div
+                  role="listbox"
+                  aria-label="DSA Problems List"
+                  className="flex-1 max-h-[540px] overflow-y-auto px-4 sm:px-5 py-3 divide-y divide-white/[0.05]"
+                >
+                  {visibleProblems.length === 0 ? (
+                    <div className="py-16 px-4 text-center space-y-3">
+                      <p className="text-sm text-slate-400">
+                        No challenges match your current search or filters.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery('');
+                          setDifficultyFilter('All');
+                          setCategoryFilter('All');
+                          setStatusFilter('All');
+                          setCurrentPage(1);
+                        }}
+                        className="px-4 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-xs font-medium text-violet-200 transition-colors cursor-pointer"
+                      >
+                        Reset Filters
+                      </button>
+                    </div>
                   ) : (
                     visibleProblems.map((item) => {
+                      const isSelected = previewProblem.id === item.id;
                       const isSolved = solvedIds.includes(item.id);
+                      const diffAccent = getDsaDifficultyAccent(item.difficulty);
+                      const paddedId = String(item.id).padStart(2, '0');
+
                       return (
-                        <tr
-                          key={item.id}
-                          onClick={() => handleOpenProblem(item)}
-                          className="hover:bg-slate-800/40 transition-colors cursor-pointer group"
-                        >
-                          <td className="py-3 px-4 font-mono text-xs whitespace-nowrap">
-                            {isSolved ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                <span>Solved</span>
+                        <div key={item.id} className="py-1 first:pt-0 last:pb-0">
+                          <button
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            onClick={() => handleSelectPreviewProblem(item)}
+                            onDoubleClick={() => handleOpenProblem(item)}
+                            className={`w-full text-left px-4 py-3.5 rounded-xl flex items-center justify-between gap-4 transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70 ${
+                              isSelected
+                                ? 'bg-white/[0.06] border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'
+                                : 'bg-transparent border border-transparent hover:bg-white/[0.03]'
+                            }`}
+                          >
+                            {/* Left: Index + Title + One-Line Truncated Description */}
+                            <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                              <span
+                                className={`font-mono text-xs tabular-nums pt-0.5 shrink-0 ${
+                                  isSelected
+                                    ? 'text-slate-300 font-semibold'
+                                    : 'text-slate-500 group-hover:text-slate-400'
+                                }`}
+                              >
+                                {paddedId}
                               </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-slate-400">
-                                <span>Unsolved</span>
+
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span
+                                    className={`text-sm font-display font-semibold truncate transition-colors ${
+                                      isSelected
+                                        ? 'text-white'
+                                        : 'text-slate-100 group-hover:text-white'
+                                    }`}
+                                  >
+                                    {item.title}
+                                  </span>
+                                  {isSolved && (
+                                    <CheckCircle2
+                                      aria-label="Solved"
+                                      className="w-3.5 h-3.5 text-emerald-400 shrink-0"
+                                    />
+                                  )}
+                                </div>
+                                <p className="text-xs text-slate-400 truncate mt-0.5">
+                                  {item.description}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* Right: Difficulty Dot + Label · XP · Arrow */}
+                            <div className="flex items-center gap-3.5 shrink-0">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap">
+                                <span
+                                  aria-hidden="true"
+                                  className={`w-1.5 h-1.5 rounded-full ${diffAccent.dotClass}`}
+                                />
+                                <span className={diffAccent.textClass}>
+                                  {item.difficulty}
+                                </span>
                               </span>
-                            )}
-                          </td>
-                          <td className="py-3 px-4 font-mono text-xs text-slate-400">
-                            #{item.id}
-                          </td>
-                          <td className="py-3 px-4 font-display font-semibold text-white group-hover:text-cyan-300 transition-colors">
-                            {item.title}
-                          </td>
-                          <td className="py-3 px-4 text-xs font-mono text-slate-300">
-                            {item.category}
-                          </td>
-                          <td className="py-3 px-4 font-mono text-xs whitespace-nowrap">
-                            <span
-                              className={`px-2.5 py-0.5 rounded-md font-semibold ${
-                                item.difficulty === 'Easy'
-                                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                                  : item.difficulty === 'Medium'
-                                  ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                                  : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
-                              }`}
-                            >
-                              {item.difficulty}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-right whitespace-nowrap">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleOpenProblem(item);
-                              }}
-                              className="px-3 py-1.5 rounded-lg bg-cyan-500/15 group-hover:bg-cyan-400 text-cyan-300 group-hover:text-slate-950 font-mono font-semibold text-xs inline-flex items-center gap-1 transition-all cursor-pointer"
-                            >
-                              <span>Solve</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </button>
-                          </td>
-                        </tr>
+
+                              <span className="hidden sm:inline-block font-mono text-[11px] text-slate-500 tabular-nums w-12 text-right">
+                                +{item.xpReward} XP
+                              </span>
+
+                              <ArrowRight
+                                aria-hidden="true"
+                                className={`w-4 h-4 transition-transform shrink-0 ${
+                                  isSelected
+                                    ? 'text-violet-300 translate-x-0.5'
+                                    : 'text-slate-500 group-hover:text-slate-200 group-hover:translate-x-0.5'
+                                }`}
+                              />
+                            </div>
+                          </button>
+                        </div>
                       );
                     })
                   )}
-                </tbody>
-              </table>
+                </div>
+
+                {/* Quiet List Footer: Secondary Filters, Concept Guides & Pagination */}
+                <div className="px-5 py-3 border-t border-white/[0.06] bg-[#080710]/70 flex flex-wrap items-center justify-between gap-2.5 text-xs text-slate-400">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      id="dsa-category-filter"
+                      aria-label="Filter by Category"
+                      value={categoryFilter}
+                      onChange={(e) => {
+                        setCategoryFilter(e.target.value);
+                        setCurrentPage(1);
+                      }}
+                      className="rounded-lg bg-[#0d0c18] border border-white/[0.08] px-2.5 py-1 text-[11px] text-slate-300 outline-none cursor-pointer focus:border-violet-400/50"
+                    >
+                      <option value="All">
+                        All Topics ({DSA_CATEGORIES.length})
+                      </option>
+                      {DSA_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      id="dsa-status-filter"
+                      aria-label="Filter by Solved Status"
+                      value={statusFilter}
+                      onChange={(e) => {
+                        setStatusFilter(
+                          e.target.value as 'All' | 'Solved' | 'Unsolved'
+                        );
+                        setCurrentPage(1);
+                      }}
+                      className="rounded-lg bg-[#0d0c18] border border-white/[0.08] px-2.5 py-1 text-[11px] text-slate-300 outline-none cursor-pointer focus:border-violet-400/50"
+                    >
+                      <option value="All">All ({DSA_300_PROBLEMS.length})</option>
+                      <option value="Solved">Solved ({solvedIds.length})</option>
+                      <option value="Unsolved">
+                        Unsolved ({DSA_300_PROBLEMS.length - solvedIds.length})
+                      </option>
+                    </select>
+
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('concepts')}
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-violet-300 hover:text-violet-200 hover:bg-violet-500/10 inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <BookOpen className="w-3 h-3" />
+                      <span>Concept Guides</span>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2 font-mono text-[11px] tabular-nums">
+                    <span className="text-slate-500">
+                      {filteredProblems.length} shown
+                    </span>
+                    {!showAllRows && totalPages > 1 && (
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={safePage <= 1}
+                          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                          className="px-2 py-1 rounded-md bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 disabled:opacity-35 cursor-pointer"
+                        >
+                          Prev
+                        </button>
+                        <span className="px-1.5 text-slate-400">
+                          {safePage}/{totalPages}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={safePage >= totalPages}
+                          onClick={() =>
+                            setCurrentPage((p) => Math.min(totalPages, p + 1))
+                          }
+                          className="px-2 py-1 rounded-md bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 disabled:opacity-35 cursor-pointer"
+                        >
+                          Next
+                        </button>
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowAllRows((prev) => !prev)}
+                      className="text-violet-300/90 hover:text-violet-200 underline underline-offset-2 cursor-pointer whitespace-nowrap"
+                    >
+                      {showAllRows ? 'Paginate' : 'All'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* RIGHT COLUMN: Selected Problem Preview Panel (~45%) */}
+              <aside
+                aria-label="Selected Problem Preview"
+                className="p-6 sm:p-8 flex flex-col justify-between gap-7 bg-[#090811]/70 min-w-0"
+              >
+                <div className="space-y-5">
+                  {/* Top Status Bar */}
+                  <div className="flex items-center justify-between gap-3 text-xs">
+                    <div className="inline-flex items-center gap-2 text-slate-300 font-medium">
+                      <Sparkles
+                        aria-hidden="true"
+                        className="w-4 h-4 text-violet-400 shrink-0"
+                      />
+                      <span>
+                        {isContinueTarget
+                          ? 'Continue where you left off'
+                          : 'Selected Challenge'}
+                      </span>
+                    </div>
+
+                    <div className="inline-flex items-center gap-2 shrink-0">
+                      {isPreviewSolved && (
+                        <span className="inline-flex items-center gap-1 text-emerald-300 font-medium">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Solved</span>
+                        </span>
+                      )}
+                      <span
+                        className={`font-medium ${previewDiffAccent.textClass}`}
+                      >
+                        {previewProblem.difficulty}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Problem Heading & Description */}
+                  <div className="space-y-2.5">
+                    <h2 className="text-xl sm:text-[23px] font-display font-bold text-white tracking-tight leading-snug text-balance">
+                      <span className="tabular-nums">
+                        {String(previewProblem.id).padStart(2, '0')}
+                      </span>{' '}
+                      <span className="text-slate-500" aria-hidden="true">
+                        ·
+                      </span>{' '}
+                      {previewProblem.title}
+                    </h2>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                      <span>{previewProblem.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums text-violet-300/90">
+                        +{previewProblem.xpReward} XP
+                      </span>
+                    </div>
+
+                    <p className="text-sm text-slate-300 leading-relaxed pt-1">
+                      {previewProblem.description}
+                    </p>
+                  </div>
+
+                  {/* Dark Inset EXAMPLE Box */}
+                  <div className="rounded-2xl bg-[#05050a] border border-white/[0.07] p-4 sm:p-5 space-y-2.5">
+                    <div className="text-[11px] font-mono font-semibold tracking-wider text-slate-400 uppercase">
+                      EXAMPLE
+                    </div>
+                    <div className="font-mono text-xs sm:text-[13px] leading-relaxed space-y-1.5 break-words">
+                      <div>
+                        <span className="text-slate-400">Input: </span>
+                        <span className="text-slate-100">
+                          {previewProblem.sampleTestCase.input}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400">Output: </span>
+                        <span className="text-slate-100">
+                          {previewProblem.sampleTestCase.expectedOutput}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live Pace Progress & Full-Width Glowing Violet CTA */}
+                <div className="space-y-4 pt-2">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                      <span className="text-slate-400">Your pace today</span>
+                      <span className="text-slate-200 font-medium tabular-nums">
+                        {solvedIds.length} of {DSA_300_PROBLEMS.length} solved
+                      </span>
+                    </div>
+
+                    <div
+                      role="progressbar"
+                      aria-label="Solved DSA challenges progress"
+                      aria-valuenow={solvedIds.length}
+                      aria-valuemin={0}
+                      aria-valuemax={DSA_300_PROBLEMS.length}
+                      className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden"
+                    >
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#8b5cf6] via-[#b46bff] to-[#d8b4fe] shadow-[0_0_14px_rgba(168,85,247,0.75)] transition-all duration-300"
+                        style={{ width: `${displayedProgressPercent}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenProblem(previewProblem)}
+                    className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#a855f7] via-[#b87aff] to-[#c084fc] hover:from-[#b46bff] hover:via-[#c48dff] hover:to-[#d8b4fe] text-[#090514] font-display font-bold text-sm tracking-wide inline-flex items-center justify-center gap-2 shadow-[0_0_32px_rgba(168,85,247,0.52)] hover:shadow-[0_0_40px_rgba(192,132,252,0.68)] transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+                  >
+                    <span>Start Solving</span>
+                    <Play className="w-4 h-4 stroke-[2.2]" aria-hidden="true" />
+                  </button>
+                </div>
+              </aside>
             </div>
-          </div>
+          </section>
         </div>
       ) : (
         /* ====================================================================
-           VIEW 2: LEETCODE-STYLE SPLIT SCREEN
+           VIEW 2: LEETCODE-STYLE SPLIT SCREEN IDE
            Left: Problem Description + Get Gemini Hint
-           Right: Monaco Editor (vs-dark) + Piston API Test Runner + Submit
+           Right: Monaco Editor (vs-dark) + Real Compiler Test Runner + Submit
            ==================================================================== */
         <div className="space-y-5">
           {/* Split-Screen Top Navigation Bar */}
-          <div className="rounded-xl bg-[#0b101d] border border-slate-800/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-2xl bg-[#0c0b16] border border-white/[0.08] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className="px-3 py-1.5 rounded-lg bg-[#060911] hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-[#07060d] hover:bg-white/[0.06] border border-white/[0.09] text-xs font-mono text-slate-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <ArrowLeft className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Problem List (300)</span>
+                <ArrowLeft className="w-3.5 h-3.5 text-violet-400" />
+                <span>DSA Practice</span>
               </button>
 
-              <span className="text-slate-600">|</span>
+              <span className="text-slate-600" aria-hidden="true">
+                ·
+              </span>
 
               <span className="font-display font-bold text-white text-sm sm:text-base">
-                #{problem.id}. {problem.title}
+                <span className="tabular-nums">
+                  {String(problem.id).padStart(2, '0')}
+                </span>{' '}
+                · {problem.title}
               </span>
 
               <span
                 className={`px-2.5 py-0.5 rounded-md font-mono text-xs font-semibold ${
-                  problem.difficulty === 'Easy'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                    : problem.difficulty === 'Medium'
-                    ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                    : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                  getDsaDifficultyAccent(problem.difficulty).badgeClass
                 }`}
               >
                 {problem.difficulty}
               </span>
 
-              <span className="px-2.5 py-0.5 rounded-md bg-slate-900 border border-slate-800 font-mono text-xs text-cyan-300">
+              <span className="text-xs font-mono text-slate-400">
                 {problem.category}
               </span>
 
               {isCurrentProblemSolved && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 font-mono text-xs text-emerald-300 font-semibold">
+                <span className="inline-flex items-center gap-1 font-mono text-xs text-emerald-300 font-semibold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Solved</span>
                 </span>
@@ -4294,7 +4488,7 @@ export const DsaProblemsView: React.FC<{
                   );
                   if (prevProb) handleOpenProblem(prevProb);
                 }}
-                className="px-3 py-1.5 rounded-lg bg-[#060911] hover:bg-slate-800 border border-slate-800 text-slate-300 disabled:opacity-40 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#07060d] hover:bg-white/[0.06] border border-white/[0.08] text-slate-300 disabled:opacity-40 cursor-pointer whitespace-nowrap"
               >
                 Prev Problem
               </button>
@@ -4307,7 +4501,7 @@ export const DsaProblemsView: React.FC<{
                   );
                   if (nextProb) handleOpenProblem(nextProb);
                 }}
-                className="px-3 py-1.5 rounded-lg bg-[#060911] hover:bg-slate-800 border border-slate-800 text-slate-300 disabled:opacity-40 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#07060d] hover:bg-white/[0.06] border border-white/[0.08] text-slate-300 disabled:opacity-40 cursor-pointer whitespace-nowrap"
               >
                 Next Problem
               </button>
