@@ -126,50 +126,71 @@ test('theoryData defines 4 Programming Language tracks (C, C++, Java, Python), 3
 
 import {
   QUIZ_BANK_TRACKS,
+  filterQuizQuestionsByDifficulty,
+  getUniqueTopicsForQuestions,
   getQuizQuestionsForTopic,
   calculateQuizScoreBreakdown,
 } from './quizBank';
+import { XP_REWARDS } from './xpRewards';
 
-test('quizBank loads all 8 uploaded question bank tracks with 6 MCQ questions per topic and calculates score breakdown', () => {
+test('quizBank loads all 8 src/data/quizzes JSON tracks with case-insensitive difficulty filtering, dynamic topics, and rebalanced +10 XP scoring', () => {
   assert.equal(QUIZ_BANK_TRACKS.length, 8);
   assert.deepEqual(
     QUIZ_BANK_TRACKS.map((t) => t.id),
-    ['python', 'c', 'cpp', 'java', 'html', 'css', 'javascript', 'sql']
+    ['c', 'cpp', 'java', 'python', 'javascript', 'sql', 'html', 'css']
   );
 
   for (const track of QUIZ_BANK_TRACKS) {
     assert.ok(track.topics.length > 0, `Track ${track.id} should have topics`);
-    const sample = getQuizQuestionsForTopic(track.id, track.topics[0].id);
+    assert.ok(track.allQuestions.length > 0, `Track ${track.id} should have questions`);
+
+    const easyQs = filterQuizQuestionsByDifficulty(track, 'easy');
+    const medQs = filterQuizQuestionsByDifficulty(track, 'MEDIUM');
+    const hardQs = filterQuizQuestionsByDifficulty(track, 'Hard');
     assert.equal(
-      sample.questions.length,
-      6,
-      `Track ${track.id} topic ${sample.topic.title} should load 6 questions`
+      easyQs.length + medQs.length + hardQs.length,
+      track.allQuestions.length,
+      `Track ${track.id} questions should partition cleanly across Easy/Medium/Hard`
+    );
+
+    const uniqueTopics = getUniqueTopicsForQuestions(track.allQuestions);
+    assert.ok(uniqueTopics.length > 0, `Track ${track.id} should produce dynamic topic pills`);
+
+    const sample = getQuizQuestionsForTopic(track.id, track.topics[0].id);
+    assert.ok(
+      sample.questions.length > 0,
+      `Track ${track.id} topic ${sample.topic.title} should load questions`
     );
     for (const q of sample.questions) {
       assert.ok(q.question.length > 0);
       assert.ok(q.options.length >= 2);
-      assert.ok(q.explanation.length > 0);
+      assert.ok(q.correctIndex >= 0 && q.correctIndex < q.options.length);
     }
   }
 
-  const pySample = getQuizQuestionsForTopic('python', QUIZ_BANK_TRACKS[0].topics[0].id);
-  const pySecondSet = getQuizQuestionsForTopic('python', QUIZ_BANK_TRACKS[0].topics[1].id);
+  const pyTrack = QUIZ_BANK_TRACKS.find((t) => t.id === 'python')!;
+  const pySample = getQuizQuestionsForTopic('python', pyTrack.topics[0].id);
+  const pySecondSet = getQuizQuestionsForTopic('python', pyTrack.topics[1].id);
   assert.notEqual(pySample.topic.id, pySecondSet.topic.id);
   assert.notEqual(pySample.questions[0].id, pySecondSet.questions[0].id);
   assert.notEqual(pySample.questions[0].question, pySecondSet.questions[0].question);
 
-  const userAnswers: Record<number, number> = {
-    0: pySample.questions[0].correctIndex,
-    1: pySample.questions[1].correctIndex,
-    2: (pySample.questions[2].correctIndex + 1) % pySample.questions[2].options.length,
+  const userAnswers: Record<string, number> = {
+    [pySample.questions[0].id]: pySample.questions[0].correctIndex,
+    [pySample.questions[1].id]: pySample.questions[1].correctIndex,
+    [pySample.questions[2].id]:
+      (pySample.questions[2].correctIndex + 1) % pySample.questions[2].options.length,
   };
   const breakdown = calculateQuizScoreBreakdown(pySample.questions, userAnswers);
-  assert.equal(breakdown.totalQuestions, 6);
+  assert.equal(breakdown.totalQuestions, pySample.questions.length);
   assert.equal(breakdown.answeredCount, 3);
   assert.equal(breakdown.correctCount, 2);
   assert.equal(breakdown.incorrectCount, 1);
-  assert.equal(breakdown.unansweredCount, 3);
-  assert.equal(breakdown.xpEarned, 100);
+  assert.equal(breakdown.unansweredCount, pySample.questions.length - 3);
+  assert.equal(breakdown.xpEarned, 2 * XP_REWARDS.QUIZ_CORRECT);
+  assert.equal(XP_REWARDS.QUIZ_CORRECT, 10);
+  assert.equal(XP_REWARDS.CURRICULUM_TOPIC_READ, 25);
+  assert.equal(XP_REWARDS.DSA_PROBLEM_SOLVED, 30);
 });
 
 import {
@@ -229,6 +250,10 @@ test('DSA_300_PROBLEMS loads 300 problems from dsa_400_problems.json across Easy
     solvedIds: [1, 2],
   });
   assert.equal(solvedOnly.length, 2);
+  assert.ok(
+    DSA_300_PROBLEMS.every((p) => p.xpReward === XP_REWARDS.DSA_PROBLEM_SOLVED),
+    'All DSA problems should award the rebalanced +30 XP reward'
+  );
 });
 
 test('runDsaProblemTests evaluates real SQL via sql.js and rejects empty or unimplemented stubs', async () => {

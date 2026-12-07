@@ -89,9 +89,12 @@ import {
 import {
   QUIZ_BANK_TRACKS,
   getQuizTrackById,
-  getQuizQuestionsForTopic,
+  filterQuizQuestionsByDifficulty,
+  getUniqueTopicsForQuestions,
   calculateQuizScoreBreakdown,
+  type QuizDifficulty,
 } from '../utils/quizBank';
+import { XP_REWARDS } from '../utils/xpRewards';
 import {
   DSA_300_PROBLEMS,
   DSA_CATEGORIES,
@@ -2490,41 +2493,8 @@ export const TerminalSandboxView: React.FC<{
 // ============================================================================
 // 5. QUIZ & PRACTICE VIEW (Curriculum Tool 5: Quiz Session)
 // ============================================================================
-const QUIZ_TRACK_ORDER = [
-  'c',
-  'cpp',
-  'java',
-  'python',
-  'javascript',
-  'sql',
-  'html',
-  'css',
-] as const;
-
-const QUIZ_TRACK_SHORT_LABEL: Record<string, string> = {
-  c: 'C',
-  cpp: 'C++',
-  java: 'Java',
-  python: 'Python',
-  javascript: 'JavaScript',
-  sql: 'SQL',
-  html: 'HTML5',
-  css: 'CSS3',
-};
-
-const QUIZ_TRACK_COMPACT_LABEL: Record<string, string> = {
-  c: 'C',
-  cpp: 'C++',
-  java: 'Java',
-  python: 'Python',
-  javascript: 'JS',
-  sql: 'SQL',
-  html: 'HTML',
-  css: 'CSS',
-};
-
 const QUIZ_DIFFICULTY_CARDS: {
-  level: 'Easy' | 'Medium' | 'Hard';
+  level: QuizDifficulty;
   description: string;
   dotClass: string;
 }[] = [
@@ -2545,11 +2515,22 @@ const QUIZ_DIFFICULTY_CARDS: {
   },
 ];
 
-function parseQuizQuestionContent(rawQuestion: string): {
+function parseQuizQuestionContent(
+  rawQuestion: string,
+  explicitCodeSnippet?: string
+): {
   promptText: string;
   codeLines: string[];
 } {
   const trimmed = (rawQuestion || '').trim();
+  const explicitCode = (explicitCodeSnippet || '').trim();
+  if (explicitCode.length > 0) {
+    return {
+      promptText: trimmed,
+      codeLines: explicitCode.split('\n'),
+    };
+  }
+
   const fencedMatch = trimmed.match(/```(?:\w+)?\n([\s\S]*?)```/);
   if (fencedMatch) {
     const code = fencedMatch[1].replace(/\n$/, '');
@@ -2598,44 +2579,26 @@ export const QuizPracticeView: React.FC<{
   onCompleteTopic: (topicKey: string) => void;
   onOpenApiKeyModal?: () => void;
 }> = ({ onAwardXp, completedTopics, onCompleteTopic, onOpenApiKeyModal }) => {
-  // Ordered tracks matching the Stitch launcher bar while preserving all 8 real tracks
-  const orderedTracks = [
-    ...QUIZ_TRACK_ORDER.map((id) =>
-      QUIZ_BANK_TRACKS.find((t) => t.id === id)
-    ).filter((t): t is (typeof QUIZ_BANK_TRACKS)[number] => Boolean(t)),
-    ...QUIZ_BANK_TRACKS.filter(
-      (t) => !(QUIZ_TRACK_ORDER as readonly string[]).includes(t.id)
-    ),
-  ];
+  // Dynamically sourced language tracks from src/data/quizzes/*.json
+  const availableTracks = QUIZ_BANK_TRACKS;
 
-  // Two-stage Stitch flow: 'setup' (Quick Quiz challenge launcher) -> 'active' (Question Studio)
+  // Two-stage Stitch flow: 'setup' (Quick Quiz launcher) -> 'active' (Question Studio)
   const [quizStage, setQuizStage] = useState<'setup' | 'active'>('setup');
 
-  // Active track & topic state (synchronized across selectors, catalog cards, and Quiz Navigator)
+  // Selected language, difficulty, and Screen 2 dynamic topic filter ('all' or a topicId)
   const [selectedTrackId, setSelectedTrackId] = useState<string>(
-    orderedTracks[0]?.id || QUIZ_BANK_TRACKS[0].id
+    availableTracks[0]?.id || 'c'
   );
-  const [selectedTopicId, setSelectedTopicId] = useState<string>(
-    orderedTracks[0]?.topics[0]?.id || QUIZ_BANK_TRACKS[0].topics[0].id
-  );
-  const [difficulty, setDifficulty] = useState<'Easy' | 'Medium' | 'Hard'>(
-    'Medium'
-  );
-
-  const [activeTrackId, setActiveTrackId] = useState<string>(
-    orderedTracks[0]?.id || QUIZ_BANK_TRACKS[0].id
-  );
-  const [activeTopicId, setActiveTopicId] = useState<string>(
-    orderedTracks[0]?.topics[0]?.id || QUIZ_BANK_TRACKS[0].topics[0].id
-  );
+  const [difficulty, setDifficulty] = useState<QuizDifficulty>('Medium');
+  const [selectedTopicFilter, setSelectedTopicFilter] = useState<string>('all');
   const [currentIdx, setCurrentIdx] = useState<number>(0);
 
-  // Pending radio choice before clicking "Check Answer" (mirrors Stitch Quiz-2 flow)
+  // Pending radio choice before clicking "Check Answer"
   const [pendingSelection, setPendingSelection] = useState<number | null>(null);
 
-  // Store answers per track+topic set so switching between Q1-Q6 and Q7-Q12 never mixes or locks state
-  const [answersByTopicKey, setAnswersByTopicKey] = useState<
-    Record<string, Record<number, number>>
+  // Answers stored per unique question ID so switching between 'All' and individual topic pills preserves progress
+  const [answersByQuestionId, setAnswersByQuestionId] = useState<
+    Record<string, number>
   >({});
   const [awardedQuestionIds, setAwardedQuestionIds] = useState<string[]>([]);
   const [showScoreBreakdown, setShowScoreBreakdown] = useState<boolean>(false);
@@ -2660,24 +2623,33 @@ export const QuizPracticeView: React.FC<{
   const [secondsLeft, setSecondsLeft] = useState<number>(QUIZ_DURATION_SECONDS);
   const [timerRunning, setTimerRunning] = useState<boolean>(true);
 
-  const dropdownTrack = getQuizTrackById(selectedTrackId);
-  const {
-    track: activeTrack,
-    topic: activeTopic,
-    questions: activeQuestions,
-  } = getQuizQuestionsForTopic(activeTrackId, activeTopicId);
+  const activeTrack = getQuizTrackById(selectedTrackId);
+  const difficultyQuestions = filterQuizQuestionsByDifficulty(
+    activeTrack,
+    difficulty
+  );
+  const uniqueTopicPills = getUniqueTopicsForQuestions(difficultyQuestions);
 
-  const currentTopicKey = `${activeTrack.id}:${activeTopic.id}`;
-  const userAnswers: Record<number, number> =
-    answersByTopicKey[currentTopicKey] || {};
+  // Active filtered questions for Screen 2 ('all' or specific topic pill)
+  const activeQuestions =
+    selectedTopicFilter === 'all'
+      ? difficultyQuestions
+      : difficultyQuestions.filter((q) => q.topicId === selectedTopicFilter);
 
   const safeIdx =
     currentIdx >= 0 && currentIdx < activeQuestions.length ? currentIdx : 0;
-  const currentQuestion = activeQuestions[safeIdx] || activeQuestions[0];
+  const currentQuestion = activeQuestions[safeIdx];
 
-  // Countdown timer effect (runs only while actively inside a quiz session)
+  // Countdown timer effect (runs only while actively inside a non-empty quiz session)
   useEffect(() => {
-    if (quizStage !== 'active' || !timerRunning || showScoreBreakdown) return;
+    if (
+      quizStage !== 'active' ||
+      !timerRunning ||
+      showScoreBreakdown ||
+      activeQuestions.length === 0
+    ) {
+      return;
+    }
     const interval = window.setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -2689,7 +2661,7 @@ export const QuizPracticeView: React.FC<{
       });
     }, 1000);
     return () => window.clearInterval(interval);
-  }, [quizStage, timerRunning, showScoreBreakdown]);
+  }, [quizStage, timerRunning, showScoreBreakdown, activeQuestions.length]);
 
   const formatTimer = (totalSec: number): string => {
     const mins = Math.floor(totalSec / 60);
@@ -2697,122 +2669,94 @@ export const QuizPracticeView: React.FC<{
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
-  // Core helper to load any Track + Topic question set immediately into the active view
-  const loadQuestionSet = (
-    targetTrackId: string,
-    targetTopicId: string,
-    resetAnswersForSet: boolean = false,
-    initialQuestionIdx: number = 0
-  ) => {
-    const resolvedTrack = getQuizTrackById(targetTrackId);
-    const resolvedTopic =
-      resolvedTrack.topics.find((t) => t.id === targetTopicId) ||
-      resolvedTrack.topics[0];
-    const resolvedTopicId = resolvedTopic?.id || '';
-
-    setSelectedTrackId(resolvedTrack.id);
-    setSelectedTopicId(resolvedTopicId);
-    setActiveTrackId(resolvedTrack.id);
-    setActiveTopicId(resolvedTopicId);
-    setCurrentIdx(initialQuestionIdx);
+  // Select track on Screen 1
+  const handleSelectTrack = (newTrackId: string) => {
+    setSelectedTrackId(newTrackId);
+    setSelectedTopicFilter('all');
+    setCurrentIdx(0);
     setPendingSelection(null);
-    if (resetAnswersForSet) {
-      const key = `${resolvedTrack.id}:${resolvedTopicId}`;
-      setAnswersByTopicKey((prev) => ({
-        ...prev,
-        [key]: {},
-      }));
+    setShowScoreBreakdown(false);
+    setShowHint(false);
+    setAiQuizExplanation(null);
+  };
+
+  // Start / Restart Quiz with selected Track & Difficulty
+  const handleStartQuiz = (resetCurrentSetAnswers: boolean = false) => {
+    if (resetCurrentSetAnswers && activeQuestions.length > 0) {
+      const idsToClear = new Set(activeQuestions.map((q) => q.id));
+      setAnswersByQuestionId((prev) => {
+        const next: Record<string, number> = {};
+        for (const [k, v] of Object.entries(prev)) {
+          if (!idsToClear.has(k)) {
+            next[k] = v;
+          }
+        }
+        return next;
+      });
     }
+    if (
+      selectedTopicFilter !== 'all' &&
+      !uniqueTopicPills.some((t) => t.id === selectedTopicFilter)
+    ) {
+      setSelectedTopicFilter('all');
+    }
+    setCurrentIdx(0);
+    setPendingSelection(null);
     setShowScoreBreakdown(false);
     setShowHint(false);
     setAiQuizExplanation(null);
     setSecondsLeft(QUIZ_DURATION_SECONDS);
     setTimerRunning(true);
-  };
-
-  // Handle Track/Language change -> immediately loads the first question set of that track
-  const handleTrackDropdownChange = (newTrackId: string) => {
-    const nextTrack = getQuizTrackById(newTrackId);
-    const firstTopicId = nextTrack.topics[0]?.id || '';
-    loadQuestionSet(newTrackId, firstTopicId, false, 0);
-  };
-
-  // Handle Topic dropdown change -> immediately loads that topic's 6-question set (e.g. Q7-Q12)
-  const handleTopicDropdownChange = (newTopicId: string) => {
-    loadQuestionSet(selectedTrackId, newTopicId, false, 0);
-  };
-
-  // Start / Restart Quiz with selected Track & Topic and open Active Studio
-  const handleStartQuiz = (overrideTrackId?: string, overrideTopicId?: string) => {
-    const targetTrackId = overrideTrackId ?? selectedTrackId;
-    const targetTopicId = overrideTopicId ?? selectedTopicId;
-    loadQuestionSet(targetTrackId, targetTopicId, true, 0);
     setQuizStage('active');
   };
 
-  // Commit answer verification & award XP
+  // Switch Screen 2 dynamic topic pill ('all' or specific topicId)
+  const handleSelectTopicFilter = (topicFilterId: string) => {
+    setSelectedTopicFilter(topicFilterId);
+    setCurrentIdx(0);
+    setPendingSelection(null);
+    setShowScoreBreakdown(false);
+    setShowHint(false);
+    setAiQuizExplanation(null);
+  };
+
+  // Commit answer verification & award +10 XP once per correct question
   const handleSelectOption = (optionIndex: number) => {
     if (!currentQuestion) return;
-    setAnswersByTopicKey((prev) => ({
+    setAnswersByQuestionId((prev) => ({
       ...prev,
-      [currentTopicKey]: {
-        ...(prev[currentTopicKey] || {}),
-        [safeIdx]: optionIndex,
-      },
+      [currentQuestion.id]: optionIndex,
     }));
     setPendingSelection(null);
 
     const isCorrect = optionIndex === currentQuestion.correctIndex;
     if (isCorrect && !awardedQuestionIds.includes(currentQuestion.id)) {
       setAwardedQuestionIds((prev) => [...prev, currentQuestion.id]);
-      onCompleteTopic(`${activeTrack.name}: ${activeTopic.title}`);
+      onCompleteTopic(`${activeTrack.name}: ${currentQuestion.topicTitle}`);
       onAwardXp(
-        50,
-        `Quiz Correct: ${activeTrack.name} · ${activeTopic.title}`
+        XP_REWARDS.QUIZ_CORRECT,
+        `Quiz Correct: ${activeTrack.name} · ${currentQuestion.topicTitle}`
       );
     }
   };
 
   const scoreBreakdown = calculateQuizScoreBreakdown(
     activeQuestions,
-    userAnswers
+    answersByQuestionId
+  );
+  const difficultyBreakdown = calculateQuizScoreBreakdown(
+    difficultyQuestions,
+    answersByQuestionId
   );
   const timeElapsedSeconds = QUIZ_DURATION_SECONDS - secondsLeft;
-  const selectedAnswerForCurrent = userAnswers[safeIdx];
+  const selectedAnswerForCurrent = currentQuestion
+    ? answersByQuestionId[currentQuestion.id]
+    : undefined;
   const isCurrentAnswered = selectedAnswerForCurrent !== undefined;
   const progressPercent =
     activeQuestions.length > 0
       ? Math.round((scoreBreakdown.answeredCount / activeQuestions.length) * 100)
       : 0;
-
-  // Stable 6-topic page window so clicking Set 2 (Q7 - Q12) never shifts or renumbers the cards
-  const activeTopicIndexInTrack = Math.max(
-    0,
-    activeTrack.topics.findIndex((t) => t.id === activeTopic.id)
-  );
-  const catalogPageStartIndex =
-    Math.floor(activeTopicIndexInTrack / 6) * 6;
-  const visibleCatalogTopics = activeTrack.topics.slice(
-    catalogPageStartIndex,
-    catalogPageStartIndex + 6
-  );
-
-  // Global question numbering for the active 6-question set (e.g. Set 1 = Q1-Q6, Set 2 = Q7-Q12)
-  const activeSetNumber = activeTopicIndexInTrack + 1;
-  const activeSetQStart = activeTopicIndexInTrack * 6 + 1;
-  const activeSetQEnd = activeSetQStart + activeQuestions.length - 1;
-  const activeGlobalQuestionNumber = activeSetQStart + safeIdx;
-
-  // Switch to the next 6-question set in the current track
-  const handleSwitchToNextSet = () => {
-    if (activeTrack.topics.length <= 1) return;
-    const nextTopicIdx =
-      (activeTopicIndexInTrack + 1) % activeTrack.topics.length;
-    const nextTopic = activeTrack.topics[nextTopicIdx];
-    if (nextTopic) {
-      loadQuestionSet(activeTrack.id, nextTopic.id, false, 0);
-    }
-  };
 
   const goToQuestionIndex = (idx: number) => {
     setShowScoreBreakdown(false);
@@ -2825,16 +2769,6 @@ export const QuizPracticeView: React.FC<{
   const handleGoPrevious = () => {
     if (safeIdx > 0) {
       goToQuestionIndex(safeIdx - 1);
-    } else if (activeTopicIndexInTrack > 0) {
-      const prevTopic = activeTrack.topics[activeTopicIndexInTrack - 1];
-      if (prevTopic) {
-        loadQuestionSet(
-          activeTrack.id,
-          prevTopic.id,
-          false,
-          prevTopic.questions.length - 1
-        );
-      }
     }
   };
 
@@ -2847,16 +2781,15 @@ export const QuizPracticeView: React.FC<{
   };
 
   const handleSkipQuestion = () => {
-    // Jump to the next unanswered question if one exists, otherwise move forward
     const nextUnansweredAfter = activeQuestions.findIndex(
-      (_, i) => i > safeIdx && userAnswers[i] === undefined
+      (q, i) => i > safeIdx && answersByQuestionId[q.id] === undefined
     );
     if (nextUnansweredAfter !== -1) {
       goToQuestionIndex(nextUnansweredAfter);
       return;
     }
     const nextUnansweredBefore = activeQuestions.findIndex(
-      (_, i) => i < safeIdx && userAnswers[i] === undefined
+      (q, i) => i < safeIdx && answersByQuestionId[q.id] === undefined
     );
     if (nextUnansweredBefore !== -1) {
       goToQuestionIndex(nextUnansweredBefore);
@@ -2877,7 +2810,7 @@ export const QuizPracticeView: React.FC<{
     setQuizAiError(null);
     try {
       const prompt = [
-        `You are a concise computer science tutor helping a student with a ${activeTrack.name} (${activeTopic.title}) multiple-choice question.`,
+        `You are a concise computer science tutor helping a student with a ${activeTrack.name} (${currentQuestion.topicTitle}) multiple-choice question.`,
         `Question: ${currentQuestion.question}`,
         `Options:\n${currentQuestion.options
           .map((opt, idx) => `${String.fromCharCode(65 + idx)}. ${opt}`)
@@ -2911,9 +2844,11 @@ export const QuizPracticeView: React.FC<{
     setQuizMissingKey(false);
     setQuizAiError(null);
     setAiGeneratedChoice(null);
+    const activeTopicName =
+      currentQuestion?.topicTitle || activeTrack.topics[0]?.title || activeTrack.name;
     try {
       const prompt = [
-        `Generate 1 ${difficulty} multiple-choice coding question for ${activeTrack.name} — ${activeTopic.title}.`,
+        `Generate 1 ${difficulty} multiple-choice coding question for ${activeTrack.name} — ${activeTopicName}.`,
         `Return ONLY raw valid JSON with no markdown fences using this exact schema:`,
         `{"question":"string","options":["A","B","C","D"],"correctIndex":0,"explanation":"string"}`,
       ].join('\n');
@@ -2962,7 +2897,9 @@ export const QuizPracticeView: React.FC<{
   // STAGE 1: QUICK QUIZ CHALLENGE LAUNCHER (Matches Stitch Quiz-1)
   // ==========================================================================
   if (quizStage === 'setup') {
-    const hasInProgressSession = scoreBreakdown.answeredCount > 0;
+    const hasInProgressSession = difficultyBreakdown.answeredCount > 0;
+    const isEmptySelection = difficultyQuestions.length === 0;
+
     return (
       <div className="relative max-w-[980px] mx-auto w-full py-2 sm:py-5">
         {/* Soft Violet Ambient Top Glow */}
@@ -2995,30 +2932,28 @@ export const QuizPracticeView: React.FC<{
             </p>
           </div>
 
-          {/* Centered Language / Track Selector Pills */}
+          {/* Centered Language / Track Selector Pills (Dynamically populated from src/data/quizzes/) */}
           <div
             role="tablist"
             aria-label="Select Quiz Language Track"
             className="relative mt-7 flex flex-wrap items-center justify-center gap-2"
           >
-            {orderedTracks.map((track) => {
+            {availableTracks.map((track) => {
               const isSelected = track.id === selectedTrackId;
-              const shortLabel =
-                QUIZ_TRACK_SHORT_LABEL[track.id] || track.name;
               return (
                 <button
                   key={track.id}
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => handleTrackDropdownChange(track.id)}
+                  onClick={() => handleSelectTrack(track.id)}
                   className={`px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70 ${
                     isSelected
                       ? 'bg-[#1f1338] border border-violet-400/80 text-white shadow-[0_0_20px_rgba(168,85,247,0.42)]'
                       : 'bg-[#14131e] border border-white/[0.07] text-slate-400 hover:text-white hover:border-white/[0.16]'
                   }`}
                 >
-                  {shortLabel}
+                  {track.shortLabel}
                 </button>
               );
             })}
@@ -3032,13 +2967,22 @@ export const QuizPracticeView: React.FC<{
           >
             {QUIZ_DIFFICULTY_CARDS.map((card) => {
               const isActive = difficulty === card.level;
+              const levelCount = filterQuizQuestionsByDifficulty(
+                activeTrack,
+                card.level
+              ).length;
               return (
                 <button
                   key={card.level}
                   type="button"
                   role="radio"
                   aria-checked={isActive}
-                  onClick={() => setDifficulty(card.level)}
+                  onClick={() => {
+                    setDifficulty(card.level);
+                    setSelectedTopicFilter('all');
+                    setCurrentIdx(0);
+                    setPendingSelection(null);
+                  }}
                   className={`group min-h-[148px] p-6 rounded-2xl border text-left flex flex-col justify-between transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70 ${
                     isActive
                       ? 'bg-gradient-to-br from-[#2d1a52]/95 via-[#1e1239]/95 to-[#150d28]/95 border-violet-400/70 shadow-[0_0_34px_rgba(139,92,246,0.3)]'
@@ -3054,85 +2998,83 @@ export const QuizPracticeView: React.FC<{
                       className={`w-2.5 h-2.5 rounded-full shrink-0 ${card.dotClass}`}
                     />
                   </div>
-                  <p
-                    className={`text-xs sm:text-[13px] leading-relaxed mt-6 ${
-                      isActive ? 'text-slate-200' : 'text-slate-400'
-                    }`}
-                  >
-                    {card.description}
-                  </p>
+                  <div className="space-y-2 mt-5">
+                    <p
+                      className={`text-xs sm:text-[13px] leading-relaxed ${
+                        isActive ? 'text-slate-200' : 'text-slate-400'
+                      }`}
+                    >
+                      {card.description}
+                    </p>
+                    <p className="text-[11px] font-mono text-slate-500 tabular-nums">
+                      {levelCount}{' '}
+                      {levelCount === 1 ? 'question' : 'questions'}
+                    </p>
+                  </div>
                 </button>
               );
             })}
           </div>
 
-          {/* Centered Luminous Violet Start Quiz CTA */}
-          <div className="relative mt-9 flex flex-col items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => handleStartQuiz()}
-              className="px-10 py-3.5 rounded-full bg-gradient-to-r from-[#b97dff] via-[#9c54f6] to-[#7c3aed] hover:from-[#c691ff] hover:via-[#aa66ff] hover:to-[#8b46f7] text-[#11081f] font-display font-bold text-sm sm:text-[15px] shadow-[0_0_34px_rgba(155,81,245,0.48)] inline-flex items-center justify-center gap-2.5 cursor-pointer transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
-            >
-              <span>Start Quiz</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-
-            {hasInProgressSession && (
+          {/* Empty State if Language + Difficulty has 0 Questions */}
+          {isEmptySelection ? (
+            <div className="relative mt-8 max-w-[620px] mx-auto rounded-2xl bg-[#11101b]/95 border border-white/[0.08] px-6 py-5 text-center space-y-2">
+              <p className="text-sm font-display font-semibold text-white">
+                No {difficulty} questions available for {activeTrack.name} yet
+              </p>
+              <p className="text-xs text-slate-400">
+                Select another challenge level or language above to start practicing right away.
+              </p>
+            </div>
+          ) : (
+            /* Centered Luminous Violet Start Quiz CTA */
+            <div className="relative mt-9 flex flex-col items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={() => setQuizStage('active')}
-                className="text-xs text-violet-300/85 hover:text-violet-200 transition-colors cursor-pointer whitespace-nowrap"
+                onClick={() => handleStartQuiz(false)}
+                className="px-10 py-3.5 rounded-full bg-gradient-to-r from-[#b97dff] via-[#9c54f6] to-[#7c3aed] hover:from-[#c691ff] hover:via-[#aa66ff] hover:to-[#8b46f7] text-[#11081f] font-display font-bold text-sm sm:text-[15px] shadow-[0_0_34px_rgba(155,81,245,0.48)] inline-flex items-center justify-center gap-2.5 cursor-pointer transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
               >
-                Resume in-progress set ({scoreBreakdown.answeredCount}/
-                {activeQuestions.length} answered) →
+                <span>Start Quiz</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
-            )}
-          </div>
 
-          {/* Quiet Topic Module Selector & Unboxed Progress Metadata Footer */}
-          <div className="relative mt-10 pt-5 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-              <label
-                htmlFor="select-quiz-topic"
-                className="text-xs font-mono text-slate-400 whitespace-nowrap shrink-0"
-              >
-                Topic Set:
-              </label>
-              <select
-                id="select-quiz-topic"
-                aria-label="Select Topic"
-                value={selectedTopicId}
-                onChange={(e) => handleTopicDropdownChange(e.target.value)}
-                className="max-w-full sm:max-w-[340px] rounded-xl bg-[#07060d] border border-white/[0.09] focus:border-violet-400/70 px-3 py-1.5 text-xs text-slate-200 font-medium outline-none cursor-pointer truncate"
-              >
-                {dropdownTrack.topics.map((topic, idx) => {
-                  const setQStart = idx * 6 + 1;
-                  const setQEnd = setQStart + 5;
-                  return (
-                    <option
-                      key={topic.id}
-                      value={topic.id}
-                      className="bg-[#0c0b14] text-white"
-                    >
-                      {idx + 1}. {topic.title} (Q{setQStart}–Q{setQEnd})
-                    </option>
-                  );
-                })}
-              </select>
+              {hasInProgressSession && (
+                <button
+                  type="button"
+                  onClick={() => setQuizStage('active')}
+                  className="text-xs text-violet-300/85 hover:text-violet-200 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Resume in-progress set ({difficultyBreakdown.answeredCount}/
+                  {difficultyQuestions.length} answered) →
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Quiet Unboxed Progress Metadata Footer */}
+          <div className="relative mt-10 pt-5 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono text-slate-400 tabular-nums">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-slate-300">{activeTrack.name}</span>
+              <span aria-hidden="true" className="text-slate-600">
+                ·
+              </span>
+              <span>{uniqueTopicPills.length} topics in {difficulty}</span>
+              <span aria-hidden="true" className="text-slate-600">
+                ·
+              </span>
+              <span>{activeTrack.totalQuestions} total questions</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400 tabular-nums shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <span className="text-slate-300">
                 {completedTopics.length} topics completed
               </span>
               <span aria-hidden="true" className="text-slate-600">
                 ·
               </span>
-              <span className="text-violet-300">+50 XP / Q</span>
-              <span aria-hidden="true" className="text-slate-600">
-                ·
+              <span className="text-violet-300">
+                +{XP_REWARDS.QUIZ_CORRECT} XP / Q
               </span>
-              <span>{dropdownTrack.totalQuestions} questions</span>
             </div>
           </div>
         </section>
@@ -3144,8 +3086,13 @@ export const QuizPracticeView: React.FC<{
   // STAGE 2: ACTIVE QUICK QUIZ STUDIO (Matches Stitch Quiz-2)
   // ==========================================================================
   const parsedPrompt = currentQuestion
-    ? parseQuizQuestionContent(currentQuestion.question)
+    ? parseQuizQuestionContent(
+        currentQuestion.question,
+        currentQuestion.codeSnippet
+      )
     : { promptText: '', codeLines: [] };
+
+  const hasHint = Boolean(currentQuestion?.hint);
 
   return (
     <div className="space-y-5 max-w-[1160px] mx-auto w-full">
@@ -3170,9 +3117,9 @@ export const QuizPracticeView: React.FC<{
             className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-[radial-gradient(ellipse_62%_100%_at_50%_0%,rgba(139,92,246,0.16)_0%,transparent_75%)]"
           />
 
-          {/* Top Card Header: Quick Quiz + <- Change Level (Left) | Track Pill Bar (Right) */}
+          {/* Top Card Header: Quick Quiz + <- Change Level (Left) | Dynamic Topic Pills (Right) */}
           <header className="relative px-6 sm:px-9 pt-7 pb-5 border-b border-white/[0.07] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="min-w-0 space-y-1">
+            <div className="min-w-0 space-y-1 shrink-0">
               <div className="flex flex-wrap items-baseline gap-3">
                 <h1 className="text-2xl sm:text-[30px] font-display font-bold tracking-tight text-white leading-tight">
                   Quick Quiz
@@ -3195,50 +3142,81 @@ export const QuizPracticeView: React.FC<{
               </p>
             </div>
 
-            {/* Segmented Track Pill Bar (Matches Stitch Quiz-2 top-right pill bar) */}
-            <div
-              role="tablist"
-              aria-label="Switch Quiz Language Track"
-              className="inline-flex items-center gap-1 p-1 rounded-full bg-[#07060d] border border-white/[0.08] overflow-x-auto max-w-full shrink-0"
-            >
-              {orderedTracks.map((track) => {
-                const isActive = track.id === activeTrack.id;
-                const compactLabel =
-                  QUIZ_TRACK_COMPACT_LABEL[track.id] || track.name;
-                return (
-                  <button
-                    key={track.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => handleTrackDropdownChange(track.id)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70 ${
-                      isActive
-                        ? 'bg-gradient-to-r from-[#b97dff] via-[#a855f7] to-[#9333ea] text-[#11081f] font-semibold shadow-[0_0_20px_rgba(168,85,247,0.55)]'
-                        : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
-                    }`}
-                  >
-                    {compactLabel}
-                  </button>
-                );
-              })}
-            </div>
+            {/* Dynamic Topic Filter Pill Bar ('All' + unique topics for the active set) */}
+            {uniqueTopicPills.length > 0 && (
+              <div
+                role="tablist"
+                aria-label="Filter Quiz Questions by Topic"
+                className="inline-flex items-center gap-1 p-1 rounded-full bg-[#07060d] border border-white/[0.08] overflow-x-auto max-w-full lg:max-w-[62%]"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedTopicFilter === 'all'}
+                  onClick={() => handleSelectTopicFilter('all')}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70 ${
+                    selectedTopicFilter === 'all'
+                      ? 'bg-gradient-to-r from-[#b97dff] via-[#a855f7] to-[#9333ea] text-[#11081f] font-semibold shadow-[0_0_20px_rgba(168,85,247,0.55)]'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                  }`}
+                >
+                  All
+                </button>
+                {uniqueTopicPills.map((topicPill) => {
+                  const isActive = selectedTopicFilter === topicPill.id;
+                  return (
+                    <button
+                      key={topicPill.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      title={topicPill.title}
+                      onClick={() => handleSelectTopicFilter(topicPill.id)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 max-w-[180px] truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70 ${
+                        isActive
+                          ? 'bg-gradient-to-r from-[#b97dff] via-[#a855f7] to-[#9333ea] text-[#11081f] font-semibold shadow-[0_0_20px_rgba(168,85,247,0.55)]'
+                          : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                      }`}
+                    >
+                      {topicPill.title}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </header>
 
           {/* Main Card Body */}
-          {!showScoreBreakdown ? (
+          {activeQuestions.length === 0 || !currentQuestion ? (
+            <div className="relative px-6 sm:px-9 py-16 text-center space-y-4">
+              <h2 className="text-xl font-display font-semibold text-white">
+                No questions found for {activeTrack.name} · {difficulty}
+              </h2>
+              <p className="text-sm text-slate-400 max-w-md mx-auto">
+                This language and difficulty combination currently has 0 questions. Choose another difficulty or language to keep practicing.
+              </p>
+              <button
+                type="button"
+                onClick={() => setQuizStage('setup')}
+                className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#b97dff] via-[#9c54f6] to-[#7c3aed] text-[#11081f] font-display font-bold text-xs sm:text-sm shadow-[0_0_26px_rgba(155,81,245,0.45)] inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Change Level</span>
+              </button>
+            </div>
+          ) : !showScoreBreakdown ? (
             <div className="relative px-6 sm:px-9 py-7 grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
-              {/* LEFT COLUMN (8 cols): Question Eyebrow + Prompt + Code Box + 2x2 Options */}
+              {/* LEFT COLUMN (8 cols): Question Eyebrow + Prompt + Optional Code Box + 2x2 Options */}
               <div className="lg:col-span-8 flex flex-col justify-between gap-6 min-w-0">
                 <div className="space-y-5">
                   {/* Question Eyebrow Metadata */}
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tracking-[0.14em] uppercase text-slate-400 tabular-nums">
                     <span className="truncate">
-                      {String(activeGlobalQuestionNumber).padStart(2, '0')} ·{' '}
-                      {activeTopic.title}
+                      {String(safeIdx + 1).padStart(2, '0')} ·{' '}
+                      {currentQuestion.topicTitle}
                     </span>
-                    <span className="text-slate-500 whitespace-nowrap shrink-0">
-                      Set {activeSetNumber} (Q{activeSetQStart}–Q{activeSetQEnd})
+                    <span className="text-slate-500 whitespace-nowrap shrink-0 truncate max-w-[260px]">
+                      {currentQuestion.unitLabel}
                     </span>
                   </div>
 
@@ -3247,7 +3225,7 @@ export const QuizPracticeView: React.FC<{
                     {renderInlineCodeText(parsedPrompt.promptText)}
                   </h2>
 
-                  {/* Optional Dark Code Block with Line Numbers (Matches Stitch Quiz-2) */}
+                  {/* Numbered Monospace Code Block (Rendered ONLY when question includes a code snippet) */}
                   {parsedPrompt.codeLines.length > 0 && (
                     <div className="rounded-xl bg-[#07060d] border border-white/[0.07] px-5 py-4 overflow-x-auto">
                       <pre className="font-mono text-xs sm:text-[13px] leading-7 text-slate-200">
@@ -3263,7 +3241,7 @@ export const QuizPracticeView: React.FC<{
                     </div>
                   )}
 
-                  {/* 2x2 Answer Option Cards Grid (Matches Stitch Quiz-2) */}
+                  {/* 2x2 Answer Option Cards Grid (A, B, C, D) */}
                   <div
                     role="radiogroup"
                     aria-label="Quiz Answer Options"
@@ -3367,7 +3345,7 @@ export const QuizPracticeView: React.FC<{
                     })}
                   </div>
 
-                  {/* Verified Instant Feedback & Detailed Explanation Box */}
+                  {/* Verified Instant Feedback & Optional Explanation Box */}
                   {isCurrentAnswered && (
                     <div
                       className={`rounded-xl border p-4 text-xs sm:text-sm space-y-2 ${
@@ -3387,76 +3365,51 @@ export const QuizPracticeView: React.FC<{
                           <span>
                             {selectedAnswerForCurrent ===
                             currentQuestion.correctIndex
-                              ? 'Correct Answer! (+50 XP)'
-                              : `Incorrect — Correct Option is ${String.fromCharCode(
-                                  65 + currentQuestion.correctIndex
-                                )}`}
+                              ? `Correct Answer! (+${XP_REWARDS.QUIZ_CORRECT} XP)`
+                              : `Incorrect — Correct Option is ${currentQuestion.correctOptionLetter}: ${currentQuestion.options[currentQuestion.correctIndex]}`}
                           </span>
                         </div>
-                        <span className="text-[11px] font-mono text-slate-400">
-                          Explanation
-                        </span>
+                        {currentQuestion.explanation && (
+                          <span className="text-[11px] font-mono text-slate-400">
+                            Explanation
+                          </span>
+                        )}
                       </div>
-                      <p className="text-slate-300 leading-relaxed pl-6">
-                        {currentQuestion.explanation}
-                      </p>
+                      {currentQuestion.explanation && (
+                        <p className="text-slate-300 leading-relaxed pl-6">
+                          {currentQuestion.explanation}
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>
 
-                {/* Bottom Subtle Topic Selector & Previous Bar */}
+                {/* Bottom Previous & Question Position Strip */}
                 <div className="pt-4 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <button
-                      type="button"
-                      disabled={safeIdx === 0 && activeTopicIndexInTrack === 0}
-                      onClick={handleGoPrevious}
-                      className={`px-3.5 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5 border transition-colors whitespace-nowrap shrink-0 ${
-                        safeIdx === 0 && activeTopicIndexInTrack === 0
-                          ? 'bg-[#0b0a12] border-white/[0.05] text-slate-600 cursor-not-allowed'
-                          : 'bg-[#14131f] border-white/[0.08] hover:border-white/[0.18] text-slate-200 cursor-pointer'
-                      }`}
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                      <span>Previous</span>
-                    </button>
-
-                    <select
-                      id="select-quiz-topic"
-                      aria-label="Select Topic"
-                      value={selectedTopicId}
-                      onChange={(e) => handleTopicDropdownChange(e.target.value)}
-                      className="max-w-[230px] sm:max-w-[300px] rounded-full bg-[#07060d] border border-white/[0.08] focus:border-violet-400/60 px-3.5 py-2 text-xs text-slate-200 outline-none cursor-pointer truncate"
-                    >
-                      {dropdownTrack.topics.map((topic, idx) => {
-                        const setQStart = idx * 6 + 1;
-                        const setQEnd = setQStart + 5;
-                        return (
-                          <option
-                            key={topic.id}
-                            value={topic.id}
-                            className="bg-[#0c0b14] text-white"
-                          >
-                            {idx + 1}. {topic.title} (Q{setQStart}–Q{setQEnd})
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </div>
-
                   <button
                     type="button"
-                    onClick={handleSwitchToNextSet}
-                    className="px-3.5 py-2 rounded-full bg-[#14131f] hover:bg-white/[0.07] border border-white/[0.08] text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    disabled={safeIdx === 0}
+                    onClick={handleGoPrevious}
+                    className={`px-3.5 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5 border transition-colors whitespace-nowrap shrink-0 ${
+                      safeIdx === 0
+                        ? 'bg-[#0b0a12] border-white/[0.05] text-slate-600 cursor-not-allowed'
+                        : 'bg-[#14131f] border-white/[0.08] hover:border-white/[0.18] text-slate-200 cursor-pointer'
+                    }`}
                   >
-                    Switch Set →
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Previous</span>
                   </button>
+
+                  <span className="text-xs font-mono text-slate-500 tabular-nums">
+                    Question {safeIdx + 1} of {activeQuestions.length} · +
+                    {XP_REWARDS.QUIZ_CORRECT} XP per correct answer
+                  </span>
                 </div>
               </div>
 
               {/* RIGHT COLUMN (4 cols): YOUR FLOW TODAY Panel (Matches Stitch Quiz-2) */}
               <aside className="lg:col-span-4 rounded-2xl bg-[#11101b]/95 border border-white/[0.08] p-6 flex flex-col justify-between gap-6 min-w-0">
-                {/* Top: Flow Progress + Segmented Navigator + Gentle Hint + BYOK AI Assist */}
+                {/* Top: Flow Progress + Segmented Navigator + Optional Hint + BYOK AI Assist */}
                 <div className="space-y-5">
                   <div className="space-y-3">
                     <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-slate-400">
@@ -3473,88 +3426,130 @@ export const QuizPracticeView: React.FC<{
                     </div>
 
                     {/* Interactive Segmented Progress Bar + Question Navigator */}
-                    <div
-                      className="grid gap-1.5"
-                      style={{
-                        gridTemplateColumns: `repeat(${Math.max(
-                          1,
-                          activeQuestions.length
-                        )}, minmax(0, 1fr))`,
-                      }}
-                    >
-                      {activeQuestions.map((q, idx) => {
-                        const chosen = userAnswers[idx];
-                        const answered = chosen !== undefined;
-                        const correct = answered && chosen === q.correctIndex;
-                        const isCurrent = idx === safeIdx;
-                        const globalQNum = activeSetQStart + idx;
+                    {activeQuestions.length <= 12 ? (
+                      <div
+                        className="grid gap-1.5"
+                        style={{
+                          gridTemplateColumns: `repeat(${Math.max(
+                            1,
+                            activeQuestions.length
+                          )}, minmax(0, 1fr))`,
+                        }}
+                      >
+                        {activeQuestions.map((q, idx) => {
+                          const chosen = answersByQuestionId[q.id];
+                          const answered = chosen !== undefined;
+                          const correct = answered && chosen === q.correctIndex;
+                          const isCurrent = idx === safeIdx;
 
-                        let segColor = 'bg-white/[0.12] hover:bg-white/[0.25]';
-                        if (isCurrent) {
-                          segColor =
-                            'bg-violet-400 shadow-[0_0_10px_rgba(167,139,250,0.8)]';
-                        } else if (answered && correct) {
-                          segColor = 'bg-emerald-400';
-                        } else if (answered && !correct) {
-                          segColor = 'bg-rose-400';
-                        }
+                          let segColor = 'bg-white/[0.12] hover:bg-white/[0.25]';
+                          if (isCurrent) {
+                            segColor =
+                              'bg-violet-400 shadow-[0_0_10px_rgba(167,139,250,0.8)]';
+                          } else if (answered && correct) {
+                            segColor = 'bg-emerald-400';
+                          } else if (answered && !correct) {
+                            segColor = 'bg-rose-400';
+                          }
 
-                        return (
-                          <button
-                            key={q.id}
-                            type="button"
-                            aria-label={`Question ${globalQNum}`}
-                            title={`Question ${globalQNum}${
-                              answered
-                                ? correct
-                                  ? ' (Correct)'
-                                  : ' (Incorrect)'
-                                : ''
-                            }`}
-                            onClick={() => goToQuestionIndex(idx)}
-                            className="group py-1.5 flex flex-col items-center gap-1.5 cursor-pointer focus-visible:outline-none"
-                          >
-                            <span
-                              className={`h-1.5 w-full rounded-full transition-all ${segColor}`}
-                            />
-                            <span
-                              className={`text-[10px] font-mono tabular-nums transition-colors ${
-                                isCurrent
-                                  ? 'text-violet-300 font-semibold'
-                                  : answered && correct
-                                  ? 'text-emerald-400'
-                                  : answered && !correct
-                                  ? 'text-rose-400'
-                                  : 'text-slate-500 group-hover:text-slate-300'
+                          return (
+                            <button
+                              key={q.id}
+                              type="button"
+                              aria-label={`Question ${idx + 1}`}
+                              title={`Question ${idx + 1}${
+                                answered
+                                  ? correct
+                                    ? ' (Correct)'
+                                    : ' (Incorrect)'
+                                  : ''
                               }`}
+                              onClick={() => goToQuestionIndex(idx)}
+                              className="group py-1.5 flex flex-col items-center gap-1.5 cursor-pointer focus-visible:outline-none"
                             >
-                              {String(globalQNum).padStart(2, '0')}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                              <span
+                                className={`h-1.5 w-full rounded-full transition-all ${segColor}`}
+                              />
+                              <span
+                                className={`text-[10px] font-mono tabular-nums transition-colors ${
+                                  isCurrent
+                                    ? 'text-violet-300 font-semibold'
+                                    : answered && correct
+                                    ? 'text-emerald-400'
+                                    : answered && !correct
+                                    ? 'text-rose-400'
+                                    : 'text-slate-500 group-hover:text-slate-300'
+                                }`}
+                              >
+                                {String(idx + 1).padStart(2, '0')}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-1 w-full">
+                          {activeQuestions.map((q, idx) => {
+                            const chosen = answersByQuestionId[q.id];
+                            const answered = chosen !== undefined;
+                            const correct = answered && chosen === q.correctIndex;
+                            const isCurrent = idx === safeIdx;
 
-                  {/* Gentle Hint Toggle (Matches Stitch Quiz-2) */}
-                  <div className="space-y-2.5 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setShowHint((prev) => !prev)}
-                      className="inline-flex items-center gap-2 text-xs sm:text-[13px] text-violet-300/90 hover:text-violet-200 transition-colors cursor-pointer"
-                    >
-                      <Lightbulb className="w-4 h-4 text-violet-300 shrink-0" />
-                      <span>
-                        {showHint ? 'Hide gentle hint' : 'Need a gentle hint?'}
-                      </span>
-                    </button>
+                            let segColor =
+                              'bg-white/[0.12] hover:bg-white/[0.28]';
+                            if (isCurrent) {
+                              segColor =
+                                'bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.8)]';
+                            } else if (answered && correct) {
+                              segColor = 'bg-emerald-400';
+                            } else if (answered && !correct) {
+                              segColor = 'bg-rose-400';
+                            }
 
-                    {showHint && (
-                      <div className="rounded-xl bg-[#090812] border border-violet-400/25 p-3.5 text-xs text-slate-300 leading-relaxed">
-                        {currentQuestion.explanation}
+                            return (
+                              <button
+                                key={q.id}
+                                type="button"
+                                aria-label={`Question ${idx + 1}`}
+                                title={`Question ${idx + 1}: ${q.topicTitle}`}
+                                onClick={() => goToQuestionIndex(idx)}
+                                className={`flex-1 h-1.5 rounded-full transition-all cursor-pointer focus-visible:outline-none ${segColor}`}
+                              />
+                            );
+                          })}
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 tabular-nums">
+                          <span>
+                            Q{safeIdx + 1} / {activeQuestions.length}
+                          </span>
+                          <span>{scoreBreakdown.correctCount} correct</span>
+                        </div>
                       </div>
                     )}
                   </div>
+
+                  {/* Gentle Hint Toggle (Rendered ONLY when current question has a hint) */}
+                  {hasHint && (
+                    <div className="space-y-2.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setShowHint((prev) => !prev)}
+                        className="inline-flex items-center gap-2 text-xs sm:text-[13px] text-violet-300/90 hover:text-violet-200 transition-colors cursor-pointer"
+                      >
+                        <Lightbulb className="w-4 h-4 text-violet-300 shrink-0" />
+                        <span>
+                          {showHint ? 'Hide gentle hint' : 'Need a gentle hint?'}
+                        </span>
+                      </button>
+
+                      {showHint && currentQuestion.hint && (
+                        <div className="rounded-xl bg-[#090812] border border-violet-400/25 p-3.5 text-xs text-slate-300 leading-relaxed">
+                          {currentQuestion.hint}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Optional BYOK AI Quiz Assist Controls (100% Preserved) */}
                   <div className="pt-3 border-t border-white/[0.07] space-y-2.5">
@@ -3752,7 +3747,7 @@ export const QuizPracticeView: React.FC<{
                   {/* Quiet Footer: Calm note + Interactive Timer + Score Breakdown */}
                   <div className="pt-2 space-y-2 text-center">
                     <p className="text-[11px] text-slate-500">
-                      Take your time. Review explanations as you go.
+                      Take your time. Progress updates live.
                     </p>
                     <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-slate-400 tabular-nums">
                       <button
@@ -3814,8 +3809,14 @@ export const QuizPracticeView: React.FC<{
                     Final Score Breakdown
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-400">
-                    {activeTrack.name} · {activeTopic.title} (
-                    {activeTopic.unitOrModule})
+                    {activeTrack.name} · {difficulty}
+                    {selectedTopicFilter !== 'all'
+                      ? ` · ${
+                          uniqueTopicPills.find(
+                            (t) => t.id === selectedTopicFilter
+                          )?.title || ''
+                        }`
+                      : ' · All Topics'}
                   </p>
                 </div>
 
@@ -3829,7 +3830,7 @@ export const QuizPracticeView: React.FC<{
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleStartQuiz(activeTrack.id, activeTopic.id)}
+                    onClick={() => handleStartQuiz(true)}
                     className="px-5 py-2 rounded-full bg-gradient-to-r from-[#b97dff] via-[#9c54f6] to-[#7c3aed] hover:from-[#c691ff] hover:to-[#8b46f7] text-[#11081f] font-display font-bold text-xs inline-flex items-center gap-1.5 shadow-[0_0_24px_rgba(155,81,245,0.4)] cursor-pointer whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -3873,7 +3874,7 @@ export const QuizPracticeView: React.FC<{
                     +{scoreBreakdown.xpEarned} XP
                   </div>
                   <div className="text-[11px] font-mono text-slate-400 mt-1">
-                    50 XP per correct MCQ
+                    {XP_REWARDS.QUIZ_CORRECT} XP per correct MCQ
                   </div>
                 </div>
 
@@ -3893,10 +3894,10 @@ export const QuizPracticeView: React.FC<{
               {/* Per-Question Detailed Review */}
               <div className="space-y-3">
                 <h3 className="text-xs font-mono uppercase tracking-[0.14em] text-slate-400">
-                  Question-by-Question Review &amp; Explanations
+                  Question-by-Question Review
                 </h3>
                 {activeQuestions.map((q, qIdx) => {
-                  const chosen = userAnswers[qIdx];
+                  const chosen = answersByQuestionId[q.id];
                   const isCorrect = chosen === q.correctIndex;
                   return (
                     <div
@@ -3906,7 +3907,7 @@ export const QuizPracticeView: React.FC<{
                       <div className="flex items-start justify-between gap-3">
                         <div className="text-xs sm:text-sm font-semibold text-white">
                           <span className="font-mono text-violet-300 mr-2 tabular-nums">
-                            Q{activeSetQStart + qIdx}.
+                            Q{qIdx + 1}.
                           </span>
                           {q.question}
                         </div>
@@ -3922,7 +3923,7 @@ export const QuizPracticeView: React.FC<{
                           {isCorrect ? (
                             <>
                               <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Correct (+50 XP)</span>
+                              <span>Correct (+{XP_REWARDS.QUIZ_CORRECT} XP)</span>
                             </>
                           ) : chosen !== undefined ? (
                             <>
@@ -3953,15 +3954,16 @@ export const QuizPracticeView: React.FC<{
                         <span className="text-slate-400">
                           Correct Answer:{' '}
                           <strong className="text-emerald-400">
-                            {String.fromCharCode(65 + q.correctIndex)}.{' '}
-                            {q.options[q.correctIndex]}
+                            {q.correctOptionLetter}. {q.options[q.correctIndex]}
                           </strong>
                         </span>
                       </div>
 
-                      <p className="text-xs text-slate-400 leading-relaxed pt-1.5 border-t border-white/[0.06]">
-                        {q.explanation}
-                      </p>
+                      {q.explanation && (
+                        <p className="text-xs text-slate-400 leading-relaxed pt-1.5 border-t border-white/[0.06]">
+                          {q.explanation}
+                        </p>
+                      )}
                     </div>
                   );
                 })}
@@ -3970,81 +3972,6 @@ export const QuizPracticeView: React.FC<{
           )}
         </section>
       </div>
-
-      {/* ====================================================================
-          COMPACT PRACTICE CATALOG & TOPIC SET SWITCHER (Obsidian Dark + Violet)
-         ==================================================================== */}
-      <section
-        aria-label="Practice Catalog Topic Switcher"
-        className="rounded-[22px] bg-[#0c0b14]/90 border border-white/[0.08] p-5 space-y-4"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-violet-500/15 border border-violet-400/25 flex items-center justify-center text-violet-300 shrink-0">
-              <Layers className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-sm font-display font-semibold text-white">
-                Practice Catalog &amp; Topic Sets
-              </h3>
-              <p className="text-xs text-slate-400 truncate">
-                Switch 6-question sets in{' '}
-                <span className="text-violet-300 font-medium">
-                  {activeTrack.name}
-                </span>{' '}
-                · {activeTrack.totalQuestions} questions available
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleSwitchToNextSet}
-            className="px-3.5 py-1.5 rounded-full bg-[#14131f] hover:bg-white/[0.07] border border-white/[0.08] text-xs font-medium text-slate-200 hover:text-violet-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            Next Set →
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-          {visibleCatalogTopics.map((topicItem, idx) => {
-            const isTopicActive = topicItem.id === activeTopic.id;
-            const globalTopicIdx = catalogPageStartIndex + idx;
-            const qStart = globalTopicIdx * 6 + 1;
-            const qEnd = qStart + 5;
-            return (
-              <button
-                key={topicItem.id}
-                type="button"
-                onClick={() => {
-                  loadQuestionSet(activeTrack.id, topicItem.id, false, 0);
-                }}
-                className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2 ${
-                  isTopicActive
-                    ? 'bg-gradient-to-br from-[#271847]/90 to-[#160f2b]/95 border-violet-400/60 text-white shadow-[0_0_20px_rgba(139,92,246,0.2)]'
-                    : 'bg-[#12111b]/85 border-white/[0.07] text-slate-300 hover:border-white/[0.16] hover:text-white'
-                }`}
-              >
-                <div>
-                  <div className="text-xs font-display font-semibold line-clamp-1">
-                    {topicItem.title}
-                  </div>
-                  <div className="text-[11px] font-mono text-slate-500 mt-1 tabular-nums">
-                    Q{qStart}–Q{qEnd} · 6 MCQs
-                  </div>
-                </div>
-                <div className="text-[10px] font-mono">
-                  {isTopicActive ? (
-                    <span className="text-violet-300 font-semibold">Active</span>
-                  ) : (
-                    <span className="text-slate-500">Load set</span>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
     </div>
   );
 };

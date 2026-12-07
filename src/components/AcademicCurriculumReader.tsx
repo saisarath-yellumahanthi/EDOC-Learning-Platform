@@ -55,6 +55,34 @@ import {
   splitPointLabel,
   tokenizeAcademicCodeLine,
 } from '../utils/curriculumHelpers';
+import { XP_REWARDS } from '../utils/xpRewards';
+
+function loadAwardedCurriculumXpKeys(userId?: string): Set<string> {
+  if (typeof window === 'undefined') return new Set();
+  try {
+    const storageKey = `edoc_curriculum_xp_awarded_v1_${userId || 'guest'}`;
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return new Set(
+      Array.isArray(parsed)
+        ? parsed.filter((item): item is string => typeof item === 'string')
+        : []
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+function saveAwardedCurriculumXpKeys(keys: Set<string>, userId?: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const storageKey = `edoc_curriculum_xp_awarded_v1_${userId || 'guest'}`;
+    window.localStorage.setItem(storageKey, JSON.stringify(Array.from(keys)));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 interface AcademicCurriculumReaderProps {
   languageId: CurriculumLanguageId;
@@ -604,7 +632,7 @@ const AcademicTopicArticle: React.FC<{
           ) : (
             <>
               <Circle className="w-3.5 h-3.5 text-violet-300 shrink-0" />
-              <span>Mark Topic Complete</span>
+              <span>Mark as Read (+{XP_REWARDS.CURRICULUM_TOPIC_READ} XP)</span>
             </>
           )}
         </button>
@@ -931,10 +959,14 @@ export const AcademicCurriculumReader: React.FC<
   const readerTopRef = useRef<HTMLDivElement | null>(null);
   const lessonStageRef = useRef<HTMLDivElement | null>(null);
   const pendingScrollAnchorRef = useRef<string | null>(null);
+  const awardedXpKeysRef = useRef<Set<string>>(
+    loadAwardedCurriculumXpKeys(userId)
+  );
 
-  // Sync completion set when user changes
+  // Sync completion and awarded-XP sets when user changes
   useEffect(() => {
     setCompletedKeys(loadCompletedTopicKeys(userId));
+    awardedXpKeysRef.current = loadAwardedCurriculumXpKeys(userId);
   }, [userId]);
 
   // Lazy-load the selected language JSON on demand (zero Supabase calls)
@@ -1102,21 +1134,26 @@ export const AcademicCurriculumReader: React.FC<
 
   const handleToggleComplete = useCallback(
     (topicKey: string, topicLabel: string) => {
-      setCompletedKeys((prev) => {
-        const next = new Set(prev);
-        const wasCompleted = next.has(topicKey);
-        if (wasCompleted) {
-          next.delete(topicKey);
-        } else {
-          next.add(topicKey);
-          onCompleteTopic?.(topicLabel);
-          onAwardXp?.(15, `Completed ${topicLabel}`);
+      const wasCompleted = completedKeys.has(topicKey);
+      const next = new Set(completedKeys);
+      if (wasCompleted) {
+        next.delete(topicKey);
+      } else {
+        next.add(topicKey);
+        onCompleteTopic?.(topicLabel);
+        if (!awardedXpKeysRef.current.has(topicKey)) {
+          awardedXpKeysRef.current.add(topicKey);
+          saveAwardedCurriculumXpKeys(awardedXpKeysRef.current, userId);
+          onAwardXp?.(
+            XP_REWARDS.CURRICULUM_TOPIC_READ,
+            `Topic Read: ${topicLabel}`
+          );
         }
-        saveCompletedTopicKeys(next, userId);
-        return next;
-      });
+      }
+      setCompletedKeys(next);
+      saveCompletedTopicKeys(next, userId);
     },
-    [onAwardXp, onCompleteTopic, userId]
+    [completedKeys, onAwardXp, onCompleteTopic, userId]
   );
 
   const handleSelectUnit = (unitIndex: number) => {
@@ -1170,10 +1207,9 @@ export const AcademicCurriculumReader: React.FC<
 
   const handleTryInTerminal = useCallback(
     (payload: CurriculumTerminalPayload) => {
-      onAwardXp?.(25, `Opened ${payload.filename} in Terminal`);
       onOpenInTerminal(payload);
     },
-    [onAwardXp, onOpenInTerminal]
+    [onOpenInTerminal]
   );
 
   const handleStartLesson = () => {

@@ -31,6 +31,7 @@ export interface SupabaseProfileRow {
   full_name: string | null;
   role: string | null;
   last_login: string | null;
+  xp: number | null;
 }
 
 export async function fetchUserProfile(
@@ -40,23 +41,81 @@ export async function fetchUserProfile(
   try {
     const { data, error } = await supabase
       .from('profiles')
-      .select('full_name, role, last_login')
+      .select('full_name, role, last_login, xp')
       .eq('id', userId)
       .maybeSingle();
 
     if (error) {
-      console.warn('[EDOC Auth] Could not fetch public.profiles row:', error.message);
-      return null;
+      // Graceful fallback if public.profiles does not yet have an xp column
+      const { data: fallbackData, error: fallbackError } = await supabase
+        .from('profiles')
+        .select('full_name, role, last_login')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (fallbackError) {
+        console.warn(
+          '[EDOC Auth] Could not fetch public.profiles row:',
+          fallbackError.message
+        );
+        return null;
+      }
+
+      return {
+        full_name:
+          typeof fallbackData?.full_name === 'string'
+            ? fallbackData.full_name
+            : null,
+        role:
+          typeof fallbackData?.role === 'string' ? fallbackData.role : null,
+        last_login:
+          typeof fallbackData?.last_login === 'string'
+            ? fallbackData.last_login
+            : null,
+        xp: null,
+      };
     }
+
+    const rawXp = (data as { xp?: unknown } | null)?.xp;
+    const parsedXp =
+      typeof rawXp === 'number' && Number.isFinite(rawXp)
+        ? Math.max(0, Math.floor(rawXp))
+        : typeof rawXp === 'string' && rawXp.trim() !== '' && Number.isFinite(Number(rawXp))
+        ? Math.max(0, Math.floor(Number(rawXp)))
+        : null;
 
     return {
       full_name: typeof data?.full_name === 'string' ? data.full_name : null,
       role: typeof data?.role === 'string' ? data.role : null,
       last_login: typeof data?.last_login === 'string' ? data.last_login : null,
+      xp: parsedXp,
     };
   } catch (err) {
     console.warn('[EDOC Auth] Unexpected error reading public.profiles:', err);
     return null;
+  }
+}
+
+export async function updateUserProfileXp(
+  userId: string,
+  nextXp: number
+): Promise<void> {
+  if (!supabase || !userId) return;
+  const safeXp = Math.max(0, Math.floor(nextXp));
+  try {
+    const { error } = await supabase
+      .from('profiles')
+      .update({ xp: safeXp })
+      .eq('id', userId);
+
+    if (error) {
+      console.warn(
+        '[EDOC XP] Could not update xp in public.profiles:',
+        error.message
+      );
+    }
+  } catch (err) {
+    console.warn('[EDOC XP] Unexpected error updating xp in public.profiles:', err);
   }
 }
 

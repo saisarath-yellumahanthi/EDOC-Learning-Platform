@@ -1,3 +1,5 @@
+import { XP_REWARDS } from './xpRewards';
+
 export type NavSectionId =
   | 'home'
   | 'languages'
@@ -54,7 +56,7 @@ export const SIDEBAR_NAV_ITEMS: SidebarNavItem[] = [
     index: 5,
     label: 'Quiz & Practice',
     shortDesc: 'Core CS assessments & rapid drills',
-    badgeText: '+150 XP',
+    badgeText: `+${XP_REWARDS.QUIZ_CORRECT} XP / Q`,
   },
   {
     id: 'dsa',
@@ -622,76 +624,7 @@ export function executeTerminalCommand(
   }
 }
 
-// --- QUIZ & PRACTICE ENGINE ---
-export interface QuizQuestion {
-  id: string;
-  category: string;
-  question: string;
-  codeSnippet?: string;
-  options: string[];
-  correctIndex: number;
-  explanation: string;
-  xpReward: number;
-}
-
-export const QUIZ_QUESTIONS: QuizQuestion[] = [
-  {
-    id: 'q1',
-    category: 'DSA Problems',
-    question: 'What is the worst-case time complexity of looking up a key in a balanced Binary Search Tree (such as an AVL or Red-Black Tree) with n nodes?',
-    options: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'],
-    correctIndex: 1,
-    explanation: 'Self-balancing binary search trees maintain a height proportional to log2(n), guaranteeing O(log n) worst-case search, insertion, and deletion.',
-    xpReward: 30,
-  },
-  {
-    id: 'q2',
-    category: 'SQL',
-    question: 'Which SQL clause is used to filter grouped rows created by a GROUP BY clause based on an aggregate condition?',
-    codeSnippet: 'SELECT major, COUNT(*) FROM students GROUP BY major _______ COUNT(*) > 1;',
-    options: ['WHERE', 'HAVING', 'QUALIFY', 'FILTER'],
-    correctIndex: 1,
-    explanation: 'WHERE filters individual rows before grouping, whereas HAVING filters groups after GROUP BY aggregation has been performed.',
-    xpReward: 30,
-  },
-  {
-    id: 'q3',
-    category: 'Web Development',
-    question: 'In JavaScript event propagation, which method prevents an event from bubbling up to parent elements in the DOM tree without stopping default browser behavior?',
-    options: [
-      'event.preventDefault()',
-      'event.stopPropagation()',
-      'event.stopImmediateDefault()',
-      'return false',
-    ],
-    correctIndex: 1,
-    explanation: 'event.stopPropagation() stops the event from bubbling up the DOM hierarchy while preserving default actions like link navigation or form submission.',
-    xpReward: 30,
-  },
-  {
-    id: 'q4',
-    category: 'Programming Languages',
-    question: 'In Rust, what happens when a heap-allocated variable (such as a String) is assigned to another variable without calling .clone()?',
-    options: [
-      'Both variables share a reference-counted pointer automatically',
-      'Ownership is moved to the new variable and the previous binding is invalidated',
-      'A deep copy is implicitly performed on the stack',
-      'The garbage collector marks the original variable for sweep',
-    ],
-    correctIndex: 1,
-    explanation: 'Rust enforces single ownership by default: assigning a non-Copy type moves ownership to the new binding, preventing double-free bugs at compile time.',
-    xpReward: 30,
-  },
-  {
-    id: 'q5',
-    category: 'Terminal',
-    question: 'In a POSIX shell, which redirection operator appends standard output (stdout) to the end of an existing file without overwriting its contents?',
-    options: ['>', '>>', '2>&1', '|'],
-    correctIndex: 1,
-    explanation: 'The >> operator appends stdout to the target file, whereas > truncates and overwrites the file.',
-    xpReward: 30,
-  },
-];
+// Quiz questions are dynamically loaded from src/data/quizzes/*.json via src/utils/quizBank.ts.
 
 // --- DSA PROBLEMS & TEST SUITE RUNNER ---
 export interface DsaTestCase {
@@ -725,7 +658,7 @@ export const DSA_PROBLEMS: DsaProblem[] = [
     title: 'Two Sum',
     difficulty: 'Easy',
     category: 'Hash Table / Array',
-    xpReward: 50,
+    xpReward: XP_REWARDS.DSA_PROBLEM_SOLVED,
     description:
       'Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target. You may assume that each input would have exactly one solution, and you may not use the same element twice.',
     constraints: [
@@ -776,7 +709,7 @@ export const DSA_PROBLEMS: DsaProblem[] = [
     title: 'Valid Parentheses',
     difficulty: 'Easy',
     category: 'Stack / String',
-    xpReward: 50,
+    xpReward: XP_REWARDS.DSA_PROBLEM_SOLVED,
     description:
       'Given a string s containing just the characters "(", ")", "{", "}", "[" and "]", determine if the input string is valid. Open brackets must be closed by the same type of brackets in the correct order.',
     constraints: ['1 <= s.length <= 10^4', 's consists of parentheses only "()[]{}"'],
@@ -828,7 +761,7 @@ export const DSA_PROBLEMS: DsaProblem[] = [
     title: 'Merge Intervals',
     difficulty: 'Medium',
     category: 'Sorting / Array',
-    xpReward: 75,
+    xpReward: XP_REWARDS.DSA_PROBLEM_SOLVED,
     description:
       'Given an array of intervals where intervals[i] = [start_i, end_i], merge all overlapping intervals, and return an array of the non-overlapping intervals that cover all the intervals in the input.',
     constraints: ['1 <= intervals.length <= 10^4', 'intervals[i].length == 2'],
@@ -879,7 +812,7 @@ export const DSA_PROBLEMS: DsaProblem[] = [
     title: 'LRU Cache Design',
     difficulty: 'Hard',
     category: 'Hash Map + Doubly Linked List',
-    xpReward: 100,
+    xpReward: XP_REWARDS.DSA_PROBLEM_SOLVED,
     description:
       'Design a data structure that follows the constraints of a Least Recently Used (LRU) cache. Implement get(key) and put(key, value) such that both operations run in O(1) average time complexity.',
     constraints: ['1 <= capacity <= 3000', 'At most 2 * 10^5 calls will be made to get and put'],

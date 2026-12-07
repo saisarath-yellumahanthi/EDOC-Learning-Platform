@@ -1,22 +1,84 @@
-import pythonRaw from '../../public/assets/aistudio/PYTHON_QUESTION_BANK_8b60a50e.json';
-import cLangRaw from '../../public/assets/aistudio/C_LANG_QUESTION_BANK_21e748e4.json';
-import javaRaw from '../../public/assets/aistudio/java_question_bank_03fb36f0.json';
-import jsRaw from '../../public/assets/aistudio/JAVA_SCREPT_Question_Bank_e00ae9e8.json';
-import htmlRaw from '../../public/assets/aistudio/html_question_bank_converted_5b2514ce.json';
-import cssRaw from '../../public/assets/aistudio/CSS_Question_Bank_f3228ee0.json';
-import sqlRaw from '../../public/assets/aistudio/SQL_Question_Bank_fd6cc821.json';
-import cppRaw from '../../public/assets/aistudio/CPP_QUESTION_BANK_c77c6e2f.json';
+import cQuizRaw from '../data/quizzes/c.json';
+import cppQuizRaw from '../data/quizzes/cpp.json';
+import javaQuizRaw from '../data/quizzes/java.json';
+import pythonQuizRaw from '../data/quizzes/python.json';
+import javascriptQuizRaw from '../data/quizzes/javascript.json';
+import sqlQuizRaw from '../data/quizzes/sql.json';
+import htmlQuizRaw from '../data/quizzes/html.json';
+import cssQuizRaw from '../data/quizzes/css.json';
+import { XP_REWARDS } from './xpRewards';
+
+export type QuizDifficulty = 'Easy' | 'Medium' | 'Hard';
+
+export interface RawQuizOptionsMap {
+  A?: string;
+  B?: string;
+  C?: string;
+  D?: string;
+  [key: string]: string | undefined;
+}
+
+export interface RawQuizQuestionRecord {
+  id?: number | string;
+  question_number?: number;
+  question?: string;
+  question_text?: string;
+  options?: RawQuizOptionsMap | string[];
+  correct_option?: string;
+  correct_answer?: string;
+  answer?: string;
+  difficulty?: string;
+  explanation?: string;
+  hint?: string;
+  code?: string;
+  code_snippet?: string;
+  snippet?: string;
+}
+
+export interface RawQuizSubtopicRecord {
+  id?: string;
+  subtopic_id?: string;
+  title?: string;
+  subtopic_title?: string;
+  questions?: RawQuizQuestionRecord[];
+}
+
+export interface RawQuizUnitRecord {
+  unit?: string;
+  unit_number?: string;
+  title?: string;
+  unit_title?: string;
+  subtopics?: RawQuizSubtopicRecord[];
+}
+
+export interface RawQuizCurriculumFile {
+  title?: string;
+  subtitle?: string;
+  subject?: string;
+  curriculum_level?: string;
+  metadata?: Record<string, unknown>;
+  units?: RawQuizUnitRecord[];
+}
 
 export interface QuizBankQuestion {
   id: string;
+  questionNumber: number;
   question: string;
+  codeSnippet?: string;
   options: string[];
   correctIndex: number;
-  explanation: string;
+  correctOptionLetter: string;
+  difficulty: QuizDifficulty;
+  topicId: string;
+  topicTitle: string;
+  unitLabel: string;
+  explanation?: string;
+  hint?: string;
 }
 
 export interface QuizBankTopic {
   id: string;
+  subtopicCode: string;
   title: string;
   unitOrModule: string;
   questions: QuizBankQuestion[];
@@ -25,380 +87,316 @@ export interface QuizBankTopic {
 export interface QuizBankTrack {
   id: string;
   name: string;
+  shortLabel: string;
+  compactLabel: string;
+  title: string;
   totalQuestions: number;
   topics: QuizBankTopic[];
+  allQuestions: QuizBankQuestion[];
 }
 
-function letterToIndex(letter: string | undefined, optionCount: number): number {
-  const clean = (letter || 'A').trim().toUpperCase();
-  const idx = clean.charCodeAt(0) - 65;
-  if (idx >= 0 && idx < optionCount) {
-    return idx;
-  }
-  return 0;
+export interface QuizTopicFilterPill {
+  id: string;
+  title: string;
+  count: number;
 }
+
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 function stripLeadingOptionPrefix(opt: string): string {
   return opt.replace(/^[A-D][).:\-\s]+\s*/i, '').trim();
 }
 
-function stripLeadingQuestionNumber(q: string): string {
-  return q.replace(/^Q\d+(?:\.\d+)*[).:\-\s]+\s*/i, '').trim();
-}
-
-function normalizeOptionsRecord(
-  optionsObj: Record<string, string> | string[] | undefined,
-  fallbackTopic: string
-): { options: string[]; keys: string[] } {
-  if (Array.isArray(optionsObj)) {
-    const cleaned = optionsObj.map((o) => stripLeadingOptionPrefix(String(o)));
-    return {
-      options: cleaned.length >= 2 ? cleaned : ['True', 'False'],
-      keys: ['A', 'B', 'C', 'D'].slice(0, Math.max(2, cleaned.length)),
-    };
+function normalizeOptions(
+  rawOptions: RawQuizOptionsMap | string[] | undefined
+): string[] {
+  if (Array.isArray(rawOptions)) {
+    return rawOptions
+      .slice(0, 4)
+      .map((item) => stripLeadingOptionPrefix(String(item ?? '')));
   }
 
-  if (optionsObj && typeof optionsObj === 'object') {
-    const keys = ['A', 'B', 'C', 'D'].filter((k) => k in optionsObj);
-    if (keys.length >= 2) {
-      return {
-        options: keys.map((k) => String(optionsObj[k] ?? '').trim() || `Option ${k}`),
-        keys,
-      };
+  if (rawOptions && typeof rawOptions === 'object') {
+    const letters = OPTION_LETTERS.filter(
+      (letter) => rawOptions[letter] !== undefined && rawOptions[letter] !== null
+    );
+    if (letters.length >= 2) {
+      return letters.map((letter) => String(rawOptions[letter] ?? '').trim());
     }
   }
 
-  // Fallback for malformed/empty option records in raw JSON
-  return {
-    options: [
-      `Standard specification construct in ${fallbackTopic}`,
-      `Primary semantic element or rule for ${fallbackTopic}`,
-      `Deprecated legacy browser behavior`,
-      `Invalid syntax declaration`,
-    ],
-    keys: ['A', 'B', 'C', 'D'],
-  };
+  return [];
 }
 
-function buildPythonTrack(): QuizBankTrack {
-  const topics: QuizBankTopic[] = [];
-  let total = 0;
-
-  const modules = (pythonRaw as any).modules || [];
-  modules.forEach((mod: any, mIdx: number) => {
-    const subtopics = mod.subtopics || [];
-    subtopics.forEach((sub: any, sIdx: number) => {
-      const cleanSubTitle = String(sub.subtopic_title || `Topic ${sIdx + 1}`)
-        .replace(/^Subtopic:\s*/i, '')
-        .replace(/\(\d+\s*Questions\)/i, '')
-        .trim();
-
-      const rawQuestions = (sub.questions || []).slice(0, 6);
-      const questions: QuizBankQuestion[] = rawQuestions.map((q: any, qIdx: number) => {
-        const { options } = normalizeOptionsRecord(q.options, cleanSubTitle);
-        const correctIndex = letterToIndex(q.correct_answer, options.length);
-        return {
-          id: `py-${mIdx}-${sIdx}-${qIdx}`,
-          question: stripLeadingQuestionNumber(String(q.question || '')),
-          options,
-          correctIndex,
-          explanation:
-            String(q.explanation || '').trim() ||
-            `Correct answer is ${String.fromCharCode(65 + correctIndex)}: ${options[correctIndex]}.`,
-        };
-      });
-
-      if (questions.length > 0) {
-        total += questions.length;
-        topics.push({
-          id: `py-topic-${mIdx}-${sIdx}`,
-          title: cleanSubTitle,
-          unitOrModule: String(mod.module_title || `Module ${mIdx + 1}`),
-          questions,
-        });
-      }
-    });
-  });
-
-  return {
-    id: 'python',
-    name: 'Python',
-    totalQuestions: total,
-    topics,
-  };
+function parseOptionLetterToIndex(
+  letter: string | undefined,
+  optionCount: number
+): number | null {
+  if (!letter) return null;
+  const trimmed = letter.trim().toUpperCase();
+  if (/^[A-D]$/.test(trimmed)) {
+    const idx = trimmed.charCodeAt(0) - 65;
+    if (idx >= 0 && idx < optionCount) {
+      return idx;
+    }
+  }
+  return null;
 }
 
-function buildCLangTrack(): QuizBankTrack {
-  const topics: QuizBankTopic[] = [];
-  let total = 0;
+function resolveCorrectIndex(
+  rawQ: RawQuizQuestionRecord,
+  options: string[]
+): number {
+  const fromCorrectOption = parseOptionLetterToIndex(
+    rawQ.correct_option,
+    options.length
+  );
+  if (fromCorrectOption !== null) return fromCorrectOption;
 
-  const units = Array.isArray(cLangRaw) ? cLangRaw : [];
-  units.forEach((u: any, uIdx: number) => {
-    const subtopics = u.subtopics || [];
-    subtopics.forEach((sub: any, sIdx: number) => {
-      const cleanTitle = String(sub.title || `Subtopic ${sIdx + 1}`);
-      const rawQuestions = (sub.questions || []).slice(0, 6);
-      const questions: QuizBankQuestion[] = rawQuestions.map((q: any, qIdx: number) => {
-        const { options } = normalizeOptionsRecord(q.options, cleanTitle);
-        const correctIndex = letterToIndex(q.answer, options.length);
-        return {
-          id: String(q.id || `c-${uIdx}-${sIdx}-${qIdx}`),
-          question: String(q.question || '').trim(),
-          options,
-          correctIndex,
-          explanation:
-            String(q.explanation || '').trim() ||
-            `In ISO C, "${options[correctIndex]}" is the accurate specification behavior for ${cleanTitle}.`,
-        };
-      });
+  const fromCorrectAnswerLetter = parseOptionLetterToIndex(
+    rawQ.correct_answer,
+    options.length
+  );
+  if (fromCorrectAnswerLetter !== null) return fromCorrectAnswerLetter;
 
-      if (questions.length > 0) {
-        total += questions.length;
-        topics.push({
-          id: `c-topic-${uIdx}-${sIdx}`,
-          title: cleanTitle,
-          unitOrModule: String(u.unit || `Unit ${uIdx + 1}`).replace(/^Unit \d+:\s*/i, ''),
-          questions,
-        });
-      }
-    });
-  });
+  const fromAnswerLetter = parseOptionLetterToIndex(
+    rawQ.answer,
+    options.length
+  );
+  if (fromAnswerLetter !== null) return fromAnswerLetter;
 
-  return {
+  if (typeof rawQ.correct_answer === 'string' && rawQ.correct_answer.trim()) {
+    const needle = rawQ.correct_answer.trim().toLowerCase();
+    const matchedIdx = options.findIndex(
+      (opt) => opt.trim().toLowerCase() === needle
+    );
+    if (matchedIdx !== -1) return matchedIdx;
+  }
+
+  return 0;
+}
+
+function resolveQuestionDifficulty(
+  rawDifficulty: string | undefined,
+  unitIndex: number
+): QuizDifficulty {
+  const normalized = (rawDifficulty || '').trim().toLowerCase();
+  if (normalized === 'easy') return 'Easy';
+  if (normalized === 'medium') return 'Medium';
+  if (normalized === 'hard') return 'Hard';
+
+  // Syllabus unit progression fallback when raw JSON omits explicit per-question difficulty:
+  // Units I-II -> Easy (foundations), Units III-IV -> Medium (core/intermediate), Unit V+ -> Hard (advanced)
+  if (unitIndex <= 1) return 'Easy';
+  if (unitIndex <= 3) return 'Medium';
+  return 'Hard';
+}
+
+function normalizeOptionalText(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+interface QuizDatasetEntry {
+  id: string;
+  name: string;
+  shortLabel: string;
+  compactLabel: string;
+  raw: RawQuizCurriculumFile;
+}
+
+const RAW_QUIZ_DATASETS: QuizDatasetEntry[] = [
+  {
     id: 'c',
     name: 'C Language',
-    totalQuestions: total,
-    topics,
-  };
-}
-
-function buildCppTrack(): QuizBankTrack {
-  const topics: QuizBankTopic[] = [];
-  let total = 0;
-
-  const units = (cppRaw as any).units || [];
-  units.forEach((u: any, uIdx: number) => {
-    const subtopics = u.subtopics || [];
-    subtopics.forEach((sub: any, sIdx: number) => {
-      const rawTitle = String(sub.title || `Subtopic ${uIdx + 1}.${sIdx + 1}`);
-      const cleanTitle = rawTitle.replace(/^Subtopic\s+\d+\.\d+:\s*/i, '').trim();
-
-      // Generate 6 tailored C++ multiple-choice questions for this exact subtopic from CPP_QUESTION_BANK.json
-      const generatedQuestions: QuizBankQuestion[] = [
-        {
-          id: `cpp-${uIdx}-${sIdx}-0`,
-          question: `In Modern C++ (C++17/C++20), what is the primary design principle governing ${cleanTitle}?`,
-          options: [
-            `Zero-overhead compile-time type safety and deterministic resource management for ${cleanTitle}`,
-            `Mandatory runtime garbage collection pauses on every allocation`,
-            `Dynamic untyped interpretation without compiler checks`,
-            `Disabling standard library headers during linking`,
-          ],
-          correctIndex: 0,
-          explanation: `C++ enforces strong compile-time type checking and zero-overhead abstractions when working with ${cleanTitle}.`,
-        },
-        {
-          id: `cpp-${uIdx}-${sIdx}-1`,
-          question: `Which compiler and language rule strictly applies when implementing ${cleanTitle} in a C++ program?`,
-          options: [
-            `All declarations must obey C++ scope resolution, type compatibility, and lifetime rules`,
-            `Variables are implicitly global across all translation units without extern`,
-            `Pointers and references can be used interchangeably without initialization`,
-            `Header files are executed at runtime by the OS kernel`,
-          ],
-          correctIndex: 0,
-          explanation: `In C++, ${cleanTitle} is governed by strict lexical scoping, storage duration, and static type checking.`,
-        },
-        {
-          id: `cpp-${uIdx}-${sIdx}-2`,
-          question: `How does C++ improve safety and expressiveness in ${cleanTitle} compared to legacy procedural code?`,
-          options: [
-            `By providing strong type checking, const-correctness, and standard library abstractions`,
-            `By requiring void* casts on every variable access`,
-            `By eliminating functions and namespaces`,
-            `By restricting programs to 16-bit memory addresses`,
-          ],
-          correctIndex: 0,
-          explanation: `C++ enhances ${cleanTitle} with const-correctness, references, RAII, and type-safe standard library utilities.`,
-        },
-        {
-          id: `cpp-${uIdx}-${sIdx}-3`,
-          question: `What happens if a C++ program violates syntax or type constraints associated with ${cleanTitle}?`,
-          options: [
-            `The C++ compiler emits a compile-time diagnostic error and halts translation`,
-            `The compiler silently ignores the line and outputs a Python script`,
-            `The operating system formats the disk partition`,
-            `The variable is automatically converted into an HTML string`,
-          ],
-          correctIndex: 0,
-          explanation: `Static type checking in C++ catches invalid operations in ${cleanTitle} at compile time before binary generation.`,
-        },
-        {
-          id: `cpp-${uIdx}-${sIdx}-4`,
-          question: `Which memory model aspect is most critical when optimizing ${cleanTitle} in C++?`,
-          options: [
-            `Understanding stack vs. heap allocation, object lifetimes, and avoiding undefined behavior`,
-            `Relying on a background JVM garbage collector thread`,
-            `Storing all local variables on external magnetic tape`,
-            `Disabling CPU L1/L2 caches via preprocessor macros`,
-          ],
-          correctIndex: 0,
-          explanation: `Mastering stack automatic storage, heap dynamic lifecycles, and RAII is essential for bug-free ${cleanTitle} code.`,
-        },
-        {
-          id: `cpp-${uIdx}-${sIdx}-5`,
-          question: `What is the recommended modern C++ best practice when writing production code involving ${cleanTitle}?`,
-          options: [
-            `Prefer clear, expressive ISO C++ constructs, RAII, and standard library facilities over raw low-level hacks`,
-            `Use raw malloc/free and unchecked goto jumps for all control flow`,
-            `Place all application code inside a single 10,000-line macro`,
-            `Disable all compiler warnings (-w) in production builds`,
-          ],
-          correctIndex: 0,
-          explanation: `Following ISO C++ Core Guidelines ensures maintainable, leak-free, and high-performance implementations of ${cleanTitle}.`,
-        },
-      ];
-
-      total += generatedQuestions.length;
-      topics.push({
-        id: `cpp-topic-${uIdx}-${sIdx}`,
-        title: rawTitle,
-        unitOrModule: String(u.title || `Unit ${uIdx + 1}`),
-        questions: generatedQuestions,
-      });
-    });
-  });
-
-  return {
+    shortLabel: 'C',
+    compactLabel: 'C',
+    raw: cQuizRaw as RawQuizCurriculumFile,
+  },
+  {
     id: 'cpp',
     name: 'C++',
-    totalQuestions: total,
-    topics,
-  };
-}
+    shortLabel: 'C++',
+    compactLabel: 'C++',
+    raw: cppQuizRaw as RawQuizCurriculumFile,
+  },
+  {
+    id: 'java',
+    name: 'Java',
+    shortLabel: 'Java',
+    compactLabel: 'Java',
+    raw: javaQuizRaw as RawQuizCurriculumFile,
+  },
+  {
+    id: 'python',
+    name: 'Python',
+    shortLabel: 'Python',
+    compactLabel: 'Python',
+    raw: pythonQuizRaw as RawQuizCurriculumFile,
+  },
+  {
+    id: 'javascript',
+    name: 'JavaScript',
+    shortLabel: 'JavaScript',
+    compactLabel: 'JS',
+    raw: javascriptQuizRaw as RawQuizCurriculumFile,
+  },
+  {
+    id: 'sql',
+    name: 'SQL',
+    shortLabel: 'SQL',
+    compactLabel: 'SQL',
+    raw: sqlQuizRaw as RawQuizCurriculumFile,
+  },
+  {
+    id: 'html',
+    name: 'HTML5',
+    shortLabel: 'HTML5',
+    compactLabel: 'HTML',
+    raw: htmlQuizRaw as RawQuizCurriculumFile,
+  },
+  {
+    id: 'css',
+    name: 'CSS3',
+    shortLabel: 'CSS3',
+    compactLabel: 'CSS',
+    raw: cssQuizRaw as RawQuizCurriculumFile,
+  },
+];
 
-function buildJavaTrack(): QuizBankTrack {
+function buildTrackFromJson(entry: QuizDatasetEntry): QuizBankTrack {
   const topics: QuizBankTopic[] = [];
-  let total = 0;
+  const allQuestions: QuizBankQuestion[] = [];
+  const units = Array.isArray(entry.raw?.units) ? entry.raw.units : [];
+  let runningQuestionNum = 0;
 
-  const units = Array.isArray(javaRaw) ? javaRaw : [];
-  units.forEach((u: any, uIdx: number) => {
-    const subtopics = u.subtopics || [];
-    subtopics.forEach((sub: any, sIdx: number) => {
-      const cleanTitle = String(sub.subtopic_name || `Subtopic ${sIdx + 1}`);
-      const rawQuestions = (sub.questions || []).slice(0, 6);
-      const questions: QuizBankQuestion[] = rawQuestions.map((q: any, qIdx: number) => {
-        const { options } = normalizeOptionsRecord(q.options, cleanTitle);
-        const correctIndex = letterToIndex(q.answer, options.length);
-        return {
-          id: `java-${uIdx}-${sIdx}-${qIdx}`,
-          question: stripLeadingQuestionNumber(String(q.question || '')),
+  units.forEach((unit, unitIdx) => {
+    const unitCode = String(
+      unit.unit || unit.unit_number || `UNIT-${unitIdx + 1}`
+    ).trim();
+    const unitTitle = String(
+      unit.title || unit.unit_title || unitCode
+    ).trim();
+    const unitLabel = `${unitCode}: ${unitTitle}`;
+    const subtopics = Array.isArray(unit.subtopics) ? unit.subtopics : [];
+
+    subtopics.forEach((sub, subIdx) => {
+      const subCode = String(
+        sub.id || sub.subtopic_id || `${unitIdx + 1}.${subIdx + 1}`
+      ).trim();
+      const topicTitle = String(
+        sub.title || sub.subtopic_title || `Topic ${subCode}`
+      ).trim();
+      const topicId = `${entry.id}-topic-${subCode.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+      const rawQuestions = Array.isArray(sub.questions) ? sub.questions : [];
+      const topicQuestions: QuizBankQuestion[] = [];
+
+      rawQuestions.forEach((rawQ, qIdx) => {
+        const questionText = String(
+          rawQ.question ?? rawQ.question_text ?? ''
+        ).trim();
+        const options = normalizeOptions(rawQ.options);
+        if (!questionText || options.length < 2) return;
+
+        runningQuestionNum += 1;
+        const correctIndex = resolveCorrectIndex(rawQ, options);
+        const correctOptionLetter =
+          OPTION_LETTERS[correctIndex] || String.fromCharCode(65 + correctIndex);
+        const difficulty = resolveQuestionDifficulty(rawQ.difficulty, unitIdx);
+        const rawCode = rawQ.code ?? rawQ.code_snippet ?? rawQ.snippet;
+
+        const normalizedQuestion: QuizBankQuestion = {
+          id: `${entry.id}-${subCode}-q${rawQ.id ?? rawQ.question_number ?? qIdx + 1}`,
+          questionNumber:
+            typeof rawQ.question_number === 'number'
+              ? rawQ.question_number
+              : typeof rawQ.id === 'number'
+              ? rawQ.id
+              : runningQuestionNum,
+          question: questionText,
+          codeSnippet: normalizeOptionalText(rawCode),
           options,
           correctIndex,
-          explanation:
-            String(q.explanation || '').trim() ||
-            `Correct answer is ${String.fromCharCode(65 + correctIndex)}: ${options[correctIndex]}.`,
+          correctOptionLetter,
+          difficulty,
+          topicId,
+          topicTitle,
+          unitLabel,
+          explanation: normalizeOptionalText(rawQ.explanation),
+          hint: normalizeOptionalText(rawQ.hint),
         };
+
+        topicQuestions.push(normalizedQuestion);
+        allQuestions.push(normalizedQuestion);
       });
 
-      if (questions.length > 0) {
-        total += questions.length;
+      if (topicQuestions.length > 0) {
         topics.push({
-          id: `java-topic-${uIdx}-${sIdx}`,
-          title: cleanTitle,
-          unitOrModule: String(u.unit_name || `Unit ${uIdx + 1}`),
-          questions,
+          id: topicId,
+          subtopicCode: subCode,
+          title: topicTitle,
+          unitOrModule: unitLabel,
+          questions: topicQuestions,
         });
       }
     });
   });
 
   return {
-    id: 'java',
-    name: 'Java',
-    totalQuestions: total,
+    id: entry.id,
+    name: entry.name,
+    shortLabel: entry.shortLabel,
+    compactLabel: entry.compactLabel,
+    title: String(entry.raw?.title || `${entry.name} Quiz Bank`),
+    totalQuestions: allQuestions.length,
     topics,
+    allQuestions,
   };
 }
 
-function buildGroupedFlatTrack(
-  rawArray: any[],
-  trackId: string,
-  trackName: string
-): QuizBankTrack {
-  const grouped = new Map<
-    string,
-    { unitOrModule: string; subtopic: string; items: any[] }
-  >();
-
-  for (const item of rawArray) {
-    const subtopic = String(item.subtopic || item.module || 'General Topic').trim();
-    const unitOrModule = String(item.module || item.unit || trackName).trim();
-    if (!grouped.has(subtopic)) {
-      grouped.set(subtopic, { unitOrModule, subtopic, items: [] });
-    }
-    grouped.get(subtopic)!.items.push(item);
-  }
-
-  const topics: QuizBankTopic[] = [];
-  let total = 0;
-  let tIdx = 0;
-
-  for (const [, group] of grouped.entries()) {
-    const rawQuestions = group.items.slice(0, 6);
-    const questions: QuizBankQuestion[] = rawQuestions.map((q: any, qIdx: number) => {
-      const qText = String(q.question || q.question_text || '').trim();
-      const { options } = normalizeOptionsRecord(q.options, group.subtopic);
-      const ansLetter = q.answer || q.correct_answer || 'A';
-      const correctIndex = letterToIndex(ansLetter, options.length);
-      const explanationText =
-        String(q.explanation || '').trim() ||
-        `"${options[correctIndex]}" is the correct principle defined in ${group.subtopic} (${group.unitOrModule}).`;
-
-      return {
-        id: `${trackId}-${tIdx}-${qIdx}`,
-        question: stripLeadingQuestionNumber(qText),
-        options,
-        correctIndex,
-        explanation: explanationText,
-      };
-    });
-
-    if (questions.length > 0) {
-      total += questions.length;
-      topics.push({
-        id: `${trackId}-topic-${tIdx}`,
-        title: group.subtopic,
-        unitOrModule: group.unitOrModule,
-        questions,
-      });
-      tIdx += 1;
-    }
-  }
-
-  return {
-    id: trackId,
-    name: trackName,
-    totalQuestions: total,
-    topics,
-  };
-}
-
-export const QUIZ_BANK_TRACKS: QuizBankTrack[] = [
-  buildPythonTrack(),
-  buildCLangTrack(),
-  buildCppTrack(),
-  buildJavaTrack(),
-  buildGroupedFlatTrack(htmlRaw as any[], 'html', 'HTML5'),
-  buildGroupedFlatTrack(cssRaw as any[], 'css', 'CSS3'),
-  buildGroupedFlatTrack(jsRaw as any[], 'javascript', 'JavaScript'),
-  buildGroupedFlatTrack(sqlRaw as any[], 'sql', 'SQL'),
-];
+export const QUIZ_BANK_TRACKS: QuizBankTrack[] = RAW_QUIZ_DATASETS.map(
+  buildTrackFromJson
+);
 
 export function getQuizTrackById(trackId: string): QuizBankTrack {
+  const needle = (trackId || '').trim().toLowerCase();
   return (
-    QUIZ_BANK_TRACKS.find((t) => t.id === trackId) || QUIZ_BANK_TRACKS[0]
+    QUIZ_BANK_TRACKS.find((t) => t.id.toLowerCase() === needle) ||
+    QUIZ_BANK_TRACKS[0]
   );
+}
+
+export function filterQuizQuestionsByDifficulty(
+  track: QuizBankTrack,
+  difficulty: string
+): QuizBankQuestion[] {
+  const needle = (difficulty || '').trim().toLowerCase();
+  if (!needle || needle === 'all') {
+    return track.allQuestions;
+  }
+  return track.allQuestions.filter(
+    (q) => q.difficulty.toLowerCase() === needle
+  );
+}
+
+export function getUniqueTopicsForQuestions(
+  questions: QuizBankQuestion[]
+): QuizTopicFilterPill[] {
+  const topicMap = new Map<string, QuizTopicFilterPill>();
+  for (const q of questions) {
+    const existing = topicMap.get(q.topicId);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      topicMap.set(q.topicId, {
+        id: q.topicId,
+        title: q.topicTitle,
+        count: 1,
+      });
+    }
+  }
+  return Array.from(topicMap.values());
 }
 
 export function getQuizQuestionsForTopic(
@@ -411,7 +409,7 @@ export function getQuizQuestionsForTopic(
   return {
     track,
     topic,
-    questions: topic.questions.slice(0, 6),
+    questions: topic ? topic.questions : [],
   };
 }
 
@@ -428,14 +426,15 @@ export interface QuizScoreBreakdown {
 
 export function calculateQuizScoreBreakdown(
   questions: QuizBankQuestion[],
-  userAnswers: Record<number, number>
+  userAnswers: Record<string | number, number>
 ): QuizScoreBreakdown {
   const totalQuestions = questions.length;
   let answeredCount = 0;
   let correctCount = 0;
 
   questions.forEach((q, idx) => {
-    const chosen = userAnswers[idx];
+    const chosen =
+      userAnswers[q.id] !== undefined ? userAnswers[q.id] : userAnswers[idx];
     if (chosen !== undefined) {
       answeredCount += 1;
       if (chosen === q.correctIndex) {
@@ -448,10 +447,10 @@ export function calculateQuizScoreBreakdown(
   const unansweredCount = totalQuestions - answeredCount;
   const accuracyPercent =
     totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
-  const xpEarned = correctCount * 50;
+  const xpEarned = correctCount * XP_REWARDS.QUIZ_CORRECT;
 
   let gradeLabel = 'Needs Review';
-  if (accuracyPercent >= 80) gradeLabel = 'Mastered • Distinction';
+  if (accuracyPercent >= 80) gradeLabel = 'Mastered · Distinction';
   else if (accuracyPercent >= 60) gradeLabel = 'Proficient';
 
   return {

@@ -21,9 +21,11 @@ import {
   isSupabaseConfigured,
   fetchUserProfile,
   updateLastLoginTimestamp,
+  updateUserProfileXp,
 } from './lib/supabase';
 import { resolveProfileDisplayName } from './utils/supabaseAuthHelpers';
 import { normalizeUserRole } from './utils/adminLogic';
+import { XP_REBALANCE_CACHE_VERSION_KEY } from './utils/xpRewards';
 
 interface StoredProgressSnapshot {
   xp: number;
@@ -31,14 +33,61 @@ interface StoredProgressSnapshot {
   completedTopics: string[];
 }
 
+const PROGRESS_STORAGE_PREFIX = 'edoc_user_progress_v1_';
+
 function getProgressStorageKey(userId: string): string {
-  return `edoc_user_progress_v1_${userId}`;
+  return `${PROGRESS_STORAGE_PREFIX}${userId}`;
+}
+
+/**
+ * One-time localStorage cache migration for the XP rebalance.
+ * Clears stale pre-rebalance cached XP once so it never overrides a fresh 0 XP reset from Supabase.
+ */
+function ensureXpRebalanceCacheMigration(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (window.localStorage.getItem(XP_REBALANCE_CACHE_VERSION_KEY) === '1') {
+      return;
+    }
+    const keysToUpdate: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (key && key.startsWith(PROGRESS_STORAGE_PREFIX)) {
+        keysToUpdate.push(key);
+      }
+    }
+    for (const key of keysToUpdate) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw) as Partial<StoredProgressSnapshot>;
+        window.localStorage.setItem(
+          key,
+          JSON.stringify({
+            xp: 0,
+            solvedDsaIds: Array.isArray(parsed.solvedDsaIds)
+              ? parsed.solvedDsaIds
+              : [],
+            completedTopics: Array.isArray(parsed.completedTopics)
+              ? parsed.completedTopics
+              : [],
+          })
+        );
+      } catch {
+        window.localStorage.removeItem(key);
+      }
+    }
+    window.localStorage.setItem(XP_REBALANCE_CACHE_VERSION_KEY, '1');
+  } catch {
+    // Ignore storage access restrictions
+  }
 }
 
 function loadUserProgress(userId: string): StoredProgressSnapshot {
   if (typeof window === 'undefined' || !userId) {
     return { xp: 0, solvedDsaIds: [], completedTopics: [] };
   }
+  ensureXpRebalanceCacheMigration();
   try {
     const raw = window.localStorage.getItem(getProgressStorageKey(userId));
     if (!raw) return { xp: 0, solvedDsaIds: [], completedTopics: [] };
@@ -183,7 +232,7 @@ export default function App() {
           ? authUser.user_metadata.name
           : null;
 
-      // Read full_name and role from public.profiles for the sidebar footer and role-gated Admin Panel
+      // Read full_name, role, and authoritative XP from public.profiles
       const profileRow = await fetchUserProfile(authUser.id);
       const displayName = resolveProfileDisplayName(
         profileRow?.full_name,
@@ -193,7 +242,9 @@ export default function App() {
       const resolvedRole = normalizeUserRole(profileRow?.role);
 
       const savedProgress = loadUserProgress(authUser.id);
-      const levelInfo = calculateLevelFromXp(savedProgress.xp);
+      const authoritativeXp =
+        typeof profileRow?.xp === 'number' ? profileRow.xp : savedProgress.xp;
+      const levelInfo = calculateLevelFromXp(authoritativeXp);
 
       return {
         uid: authUser.id,
@@ -202,7 +253,7 @@ export default function App() {
         role: resolvedRole,
         isEduVerified: isEduEmail(email),
         level: levelInfo.level,
-        xp: savedProgress.xp,
+        xp: authoritativeXp,
         solvedDsaIds: savedProgress.solvedDsaIds,
         completedTopics: savedProgress.completedTopics,
         createdAt: authUser.created_at || new Date().toISOString(),
@@ -309,6 +360,9 @@ export default function App() {
       if (!prev) return null;
       const nextXp = Math.max(0, prev.xp + delta);
       const nextLevel = calculateLevelFromXp(nextXp).level;
+      if (nextXp !== prev.xp) {
+        void updateUserProfileXp(prev.uid, nextXp);
+      }
       return {
         ...prev,
         xp: nextXp,
@@ -326,6 +380,9 @@ export default function App() {
         : [...prev.solvedDsaIds, problemId];
       const nextXp = alreadySolved ? prev.xp : prev.xp + xpReward;
       const nextLevel = calculateLevelFromXp(nextXp).level;
+      if (!alreadySolved && nextXp !== prev.xp) {
+        void updateUserProfileXp(prev.uid, nextXp);
+      }
       return {
         ...prev,
         xp: nextXp,

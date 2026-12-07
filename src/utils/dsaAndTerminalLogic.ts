@@ -1,4 +1,5 @@
 import { executeRealCodeNonInteractive } from '../lib/codeRunner';
+import { XP_REWARDS } from './xpRewards';
 
 export type DsaLanguageKey =
   | 'python'
@@ -257,12 +258,7 @@ function build300ProblemsCatalog(items: RawDsaProblemItem[]): DsaCatalogProblem[
 
   return combined.slice(0, 300).map((item, idx) => {
     const displayId = idx + 1;
-    const xpReward =
-      item.difficulty === 'Easy'
-        ? 50
-        : item.difficulty === 'Medium'
-        ? 100
-        : 150;
+    const xpReward = XP_REWARDS.DSA_PROBLEM_SOLVED;
 
     return {
       ...item,
