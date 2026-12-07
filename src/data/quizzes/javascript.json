@@ -1,1 +1,750 @@
-[]
+{
+  "title": "JavaScript Programming Syllabus — MCQ Bank",
+  "subject": "JavaScript Programming",
+  "metadata": {
+    "total_units": 5,
+    "total_subtopics": 9,
+    "total_questions": 54,
+    "questions_per_subtopic": 6,
+    "answer_distribution": {
+      "A": 14,
+      "B": 13,
+      "C": 14,
+      "D": 13
+    }
+  },
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "Core JavaScript Fundamentals and Control Flow",
+      "subtopics": [
+        {
+          "id": "1.1",
+          "title": "Fundamentals, Types, Operators, Control Flow, and Debugging",
+          "questions": [
+            {
+              "id": 1,
+              "question": "What key difference separates script tags using defer from those using async?",
+              "options": {
+                "A": "defer executes in order after HTML parsing",
+                "B": "async executes in order after HTML parsing",
+                "C": "defer blocks HTML parsing during download",
+                "D": "async waits until DOMContentLoaded fires"
+              },
+              "correct_option": "A",
+              "correct_answer": "defer executes in order after HTML parsing"
+            },
+            {
+              "id": 2,
+              "question": "How does the V8 engine run JavaScript differently in Node.js versus a browser?",
+              "options": {
+                "A": "Node.js exposes DOM tree APIs natively",
+                "B": "Browsers omit the global window object",
+                "C": "Node.js provides filesystem and OS APIs",
+                "D": "Browsers compile code ahead of time"
+              },
+              "correct_option": "C",
+              "correct_answer": "Node.js provides filesystem and OS APIs"
+            },
+            {
+              "id": 3,
+              "question": "Which combination of scope and reassignment rules applies to const variables?",
+              "options": {
+                "A": "Function-scoped and freely reassignable",
+                "B": "Block-scoped and cannot be reassigned",
+                "C": "Global-scoped and hoisted with undefined",
+                "D": "Block-scoped and freely reassignable"
+              },
+              "correct_option": "B",
+              "correct_answer": "Block-scoped and cannot be reassigned"
+            },
+            {
+              "id": 4,
+              "question": "What is the key difference between the nullish coalescing (??) and logical OR (||) operators?",
+              "options": {
+                "A": "?? falls back on any falsy value",
+                "B": "|| falls back only on null values",
+                "C": "?? rejects undefined and accepts null",
+                "D": "?? falls back only on null or undefined"
+              },
+              "correct_option": "D",
+              "correct_answer": "?? falls back only on null or undefined"
+            },
+            {
+              "id": 5,
+              "question": "Which result is produced by strict equality (===) versus loose equality (==) for 5 and '5'?",
+              "options": {
+                "A": "=== returns false; == returns true",
+                "B": "=== returns true; == returns false",
+                "C": "Both operators return true",
+                "D": "Both operators throw a TypeError"
+              },
+              "correct_option": "A",
+              "correct_answer": "=== returns false; == returns true"
+            },
+            {
+              "id": 6,
+              "question": "How does a for...of loop differ from a for...in loop in JavaScript?",
+              "options": {
+                "A": "for...of iterates enumerable property keys",
+                "B": "for...in iterates iterable element values",
+                "C": "for...of iterates iterable values directly",
+                "D": "for...in skips inherited prototype keys"
+              },
+              "correct_option": "C",
+              "correct_answer": "for...of iterates iterable values directly"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Functions, Scope, Data Structures, and ES6+ Features",
+      "subtopics": [
+        {
+          "id": "2.1",
+          "title": "Functions, Scope, Hoisting, Closures, and Callbacks",
+          "questions": [
+            {
+              "id": 7,
+              "question": "How does an arrow function handle its this binding compared to a regular function?",
+              "options": {
+                "A": "It binds this dynamically at call time",
+                "B": "It inherits this from enclosing lexical scope",
+                "C": "It always sets this to the global object",
+                "D": "It creates a new prototype chain per call"
+              },
+              "correct_option": "B",
+              "correct_answer": "It inherits this from enclosing lexical scope"
+            },
+            {
+              "id": 8,
+              "question": "What happens when code accesses a let or const variable inside its Temporal Dead Zone (TDZ)?",
+              "options": {
+                "A": "It returns undefined without an error",
+                "B": "It returns null until assigned a value",
+                "C": "It coerces the identifier into a string",
+                "D": "It throws a ReferenceError immediately"
+              },
+              "correct_option": "D",
+              "correct_answer": "It throws a ReferenceError immediately"
+            },
+            {
+              "id": 9,
+              "question": "What enables a JavaScript closure to retain access to outer function variables?",
+              "options": {
+                "A": "Retaining a reference to its lexical environment",
+                "B": "Copying outer variables into global scope",
+                "C": "Converting local variables into static fields",
+                "D": "Hoisting inner functions above the script"
+              },
+              "correct_option": "A",
+              "correct_answer": "Retaining a reference to its lexical environment"
+            },
+            {
+              "id": 10,
+              "question": "How do rest parameters (...args) differ from spread syntax (...arr) in function usage?",
+              "options": {
+                "A": "Rest expands an array; spread gathers arguments",
+                "B": "Both syntaxes only work inside arrow functions",
+                "C": "Rest gathers arguments; spread expands iterables",
+                "D": "Spread creates a closure; rest destroys scope"
+              },
+              "correct_option": "C",
+              "correct_answer": "Rest gathers arguments; spread expands iterables"
+            },
+            {
+              "id": 11,
+              "question": "Why were Immediately Invoked Function Expressions (IIFEs) historically used before ES6 modules?",
+              "options": {
+                "A": "To pause execution until a timer expires",
+                "B": "To isolate variables and avoid global pollution",
+                "C": "To convert callbacks into async promises",
+                "D": "To enable tail-call optimization in browsers"
+              },
+              "correct_option": "B",
+              "correct_answer": "To isolate variables and avoid global pollution"
+            },
+            {
+              "id": 12,
+              "question": "What defines a higher-order function in JavaScript?",
+              "options": {
+                "A": "A function declared inside a block scope",
+                "B": "A function that uses only default parameters",
+                "C": "A function invoked without any arguments",
+                "D": "A function taking or returning another function"
+              },
+              "correct_option": "D",
+              "correct_answer": "A function taking or returning another function"
+            }
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "Core Data Structures, Copying, and Regular Expressions",
+          "questions": [
+            {
+              "id": 13,
+              "question": "Which array method mutates the original array in place rather than returning a new copy?",
+              "options": {
+                "A": "Array.prototype.splice()",
+                "B": "Array.prototype.slice()",
+                "C": "Array.prototype.filter()",
+                "D": "Array.prototype.map()"
+              },
+              "correct_option": "A",
+              "correct_answer": "Array.prototype.splice()"
+            },
+            {
+              "id": 14,
+              "question": "What distinguishes Array.prototype.some() from Array.prototype.every()?",
+              "options": {
+                "A": "some() mutates items; every() clones them",
+                "B": "some() returns an array; every() returns a number",
+                "C": "some() checks if one passes; every() checks all",
+                "D": "every() stops on the first truthy match"
+              },
+              "correct_option": "C",
+              "correct_answer": "some() checks if one passes; every() checks all"
+            },
+            {
+              "id": 15,
+              "question": "How do WeakMap and WeakSet differ from standard Map and Set collections?",
+              "options": {
+                "A": "They allow primitive strings as keys",
+                "B": "They hold weak object references allowing GC",
+                "C": "They support full iteration with for...of",
+                "D": "They serialize directly with JSON.stringify"
+              },
+              "correct_option": "B",
+              "correct_answer": "They hold weak object references allowing GC"
+            },
+            {
+              "id": 16,
+              "question": "What advantage does structuredClone() provide over object spread ({ ...obj })?",
+              "options": {
+                "A": "It creates a deep clone of nested structures",
+                "B": "It converts functions into arrow expressions",
+                "C": "It shares nested references to save memory",
+                "D": "It mutates the source object in place"
+              },
+              "correct_option": "A",
+              "correct_answer": "It creates a deep clone of nested structures"
+            },
+            {
+              "id": 17,
+              "question": "Which static method returns an array of an object's own enumerable [key, value] pairs?",
+              "options": {
+                "A": "Object.keys()",
+                "B": "Object.values()",
+                "C": "Object.assign()",
+                "D": "Object.entries()"
+              },
+              "correct_option": "D",
+              "correct_answer": "Object.entries()"
+            },
+            {
+              "id": 18,
+              "question": "In JavaScript, what happens when you assign an object variable objB = objA and modify objB.name?",
+              "options": {
+                "A": "Only objB reflects the updated property",
+                "B": "objA is automatically deep-cloned first",
+                "C": "Both variables see the change via shared reference",
+                "D": "A TypeError is thrown on property assignment"
+              },
+              "correct_option": "C",
+              "correct_answer": "Both variables see the change via shared reference"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "DOM Manipulation, Events, and Browser APIs",
+      "subtopics": [
+        {
+          "id": "3.1",
+          "title": "DOM Tree, Selection, Content Updates, and Node Traversal",
+          "questions": [
+            {
+              "id": 19,
+              "question": "What type of collection does document.querySelectorAll() return?",
+              "options": {
+                "A": "A single matching Element or null",
+                "B": "A static NodeList of matching elements",
+                "C": "A live HTMLCollection of child nodes",
+                "D": "A plain JavaScript array of tag names"
+              },
+              "correct_option": "B",
+              "correct_answer": "A static NodeList of matching elements"
+            },
+            {
+              "id": 20,
+              "question": "Why is textContent generally safer than innerHTML when inserting untrusted user text?",
+              "options": {
+                "A": "It parses text as plain characters, not HTML",
+                "B": "It automatically strips all whitespace characters",
+                "C": "It executes inline scripts in a sandbox",
+                "D": "It converts HTML tags into CSS classes"
+              },
+              "correct_option": "A",
+              "correct_answer": "It parses text as plain characters, not HTML"
+            },
+            {
+              "id": 21,
+              "question": "How does element.innerText differ from element.textContent?",
+              "options": {
+                "A": "innerText includes hidden CSS elements",
+                "B": "textContent triggers a full page reflow",
+                "C": "innerText parses embedded HTML markup",
+                "D": "innerText respects CSS visibility and styling"
+              },
+              "correct_option": "D",
+              "correct_answer": "innerText respects CSS visibility and styling"
+            },
+            {
+              "id": 22,
+              "question": "Which classList method adds a CSS class if absent and removes it if present?",
+              "options": {
+                "A": "classList.contains()",
+                "B": "classList.replace()",
+                "C": "classList.toggle()",
+                "D": "classList.item()"
+              },
+              "correct_option": "C",
+              "correct_answer": "classList.toggle()"
+            },
+            {
+              "id": 23,
+              "question": "What happens when you call node.cloneNode(true) on a DOM element?",
+              "options": {
+                "A": "It clones the element and all descendants",
+                "B": "It clones only the outer element attributes",
+                "C": "It moves the original node to document.body",
+                "D": "It removes all event listeners and children"
+              },
+              "correct_option": "A",
+              "correct_answer": "It clones the element and all descendants"
+            },
+            {
+              "id": 24,
+              "question": "Which property returns only element child nodes, excluding text and comment nodes?",
+              "options": {
+                "A": "parentNode",
+                "B": "children",
+                "C": "childNodes",
+                "D": "nextSibling"
+              },
+              "correct_option": "B",
+              "correct_answer": "children"
+            }
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "Events, Event Propagation, BOM, Storage, and JSON",
+          "questions": [
+            {
+              "id": 25,
+              "question": "In which order do standard DOM event propagation phases occur?",
+              "options": {
+                "A": "Bubbling, then Target, then Capturing",
+                "B": "Target, then Capturing, then Bubbling",
+                "C": "Capturing, then Target, then Bubbling",
+                "D": "Capturing, then Bubbling, then Target"
+              },
+              "correct_option": "C",
+              "correct_answer": "Capturing, then Target, then Bubbling"
+            },
+            {
+              "id": 26,
+              "question": "What is the primary benefit of using event delegation on a parent container?",
+              "options": {
+                "A": "It prevents all default browser actions",
+                "B": "It forces events to run synchronously",
+                "C": "It disables event bubbling on child nodes",
+                "D": "One listener handles many dynamic children"
+              },
+              "correct_option": "D",
+              "correct_answer": "One listener handles many dynamic children"
+            },
+            {
+              "id": 27,
+              "question": "How does event.preventDefault() differ from event.stopPropagation()?",
+              "options": {
+                "A": "preventDefault() cancels default browser behavior",
+                "B": "stopPropagation() cancels form submission",
+                "C": "preventDefault() stops parent listeners firing",
+                "D": "Both methods remove the event listener"
+              },
+              "correct_option": "A",
+              "correct_answer": "preventDefault() cancels default browser behavior"
+            },
+            {
+              "id": 28,
+              "question": "How does localStorage differ from sessionStorage in lifetime and scope?",
+              "options": {
+                "A": "sessionStorage persists after closing the browser",
+                "B": "localStorage clears when the tab closes",
+                "C": "localStorage persists across browser restarts",
+                "D": "sessionStorage is shared across all open tabs"
+              },
+              "correct_option": "C",
+              "correct_answer": "localStorage persists across browser restarts"
+            },
+            {
+              "id": 29,
+              "question": "Which Browser Object Model (BOM) object provides methods like pushState() and back()?",
+              "options": {
+                "A": "navigator",
+                "B": "history",
+                "C": "location",
+                "D": "screen"
+              },
+              "correct_option": "B",
+              "correct_answer": "history"
+            },
+            {
+              "id": 30,
+              "question": "Which method converts a JavaScript object into a JSON-formatted string?",
+              "options": {
+                "A": "JSON.parse()",
+                "B": "JSON.decode()",
+                "C": "JSON.serialize()",
+                "D": "JSON.stringify()"
+              },
+              "correct_option": "D",
+              "correct_answer": "JSON.stringify()"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Asynchronous JavaScript, APIs, and Object-Oriented Programming",
+      "subtopics": [
+        {
+          "id": "4.1",
+          "title": "Event Loop, Promises, async/await, and Fetch API",
+          "questions": [
+            {
+              "id": 31,
+              "question": "In the JavaScript Event Loop, how are microtasks prioritized relative to macrotasks?",
+              "options": {
+                "A": "Microtasks drain before the next macrotask",
+                "B": "Macrotasks always execute before microtasks",
+                "C": "They alternate strictly one by one",
+                "D": "Microtasks run only after setTimeout finishes"
+              },
+              "correct_option": "A",
+              "correct_answer": "Microtasks drain before the next macrotask"
+            },
+            {
+              "id": 32,
+              "question": "What distinguishes Promise.allSettled() from Promise.all()?",
+              "options": {
+                "A": "Promise.allSettled() rejects on first failure",
+                "B": "Promise.all() waits for every promise to settle",
+                "C": "Promise.allSettled() reports all outcomes",
+                "D": "Promise.all() returns only the fastest result"
+              },
+              "correct_option": "C",
+              "correct_answer": "Promise.allSettled() reports all outcomes"
+            },
+            {
+              "id": 33,
+              "question": "What does an async function always return regardless of its return statement?",
+              "options": {
+                "A": "A synchronous primitive value",
+                "B": "A Promise object",
+                "C": "A generator iterator",
+                "D": "A callback function"
+              },
+              "correct_option": "B",
+              "correct_answer": "A Promise object"
+            },
+            {
+              "id": 34,
+              "question": "When does fetch() reject its returned Promise by default?",
+              "options": {
+                "A": "On any HTTP 404 or 500 status",
+                "B": "Only when JSON parsing fails",
+                "C": "Whenever CORS headers are present",
+                "D": "Only on network failures or aborted requests"
+              },
+              "correct_option": "D",
+              "correct_answer": "Only on network failures or aborted requests"
+            },
+            {
+              "id": 35,
+              "question": "Which Promise combinator resolves as soon as the first input promise fulfills?",
+              "options": {
+                "A": "Promise.any()",
+                "B": "Promise.all()",
+                "C": "Promise.race()",
+                "D": "Promise.allSettled()"
+              },
+              "correct_option": "A",
+              "correct_answer": "Promise.any()"
+            },
+            {
+              "id": 36,
+              "question": "What mechanism enforces Cross-Origin Resource Sharing (CORS) policies?",
+              "options": {
+                "A": "The database server query planner",
+                "B": "The browser checking server response headers",
+                "C": "The Node.js module loader cache",
+                "D": "The HTML5 doctype declaration"
+              },
+              "correct_option": "B",
+              "correct_answer": "The browser checking server response headers"
+            }
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "Prototypes, this Binding, Classes, and Encapsulation",
+          "questions": [
+            {
+              "id": 37,
+              "question": "How does JavaScript resolve a property access if it is missing on an object instance?",
+              "options": {
+                "A": "It returns true from Object.keys()",
+                "B": "It throws a ReferenceError immediately",
+                "C": "It walks up the prototype chain",
+                "D": "It creates the property on window"
+              },
+              "correct_option": "C",
+              "correct_answer": "It walks up the prototype chain"
+            },
+            {
+              "id": 38,
+              "question": "How does Function.prototype.bind() differ from call() and apply()?",
+              "options": {
+                "A": "bind() invokes the function immediately",
+                "B": "call() takes arguments as a single array",
+                "C": "apply() returns a permanently bound function",
+                "D": "bind() returns a new function without invoking"
+              },
+              "correct_option": "D",
+              "correct_answer": "bind() returns a new function without invoking"
+            },
+            {
+              "id": 39,
+              "question": "In an ES6 subclass constructor using extends, why must super() be called before accessing this?",
+              "options": {
+                "A": "It initializes the parent class's this context",
+                "B": "It converts static methods into instance methods",
+                "C": "It freezes all private class fields",
+                "D": "It detaches the prototype chain completely"
+              },
+              "correct_option": "A",
+              "correct_answer": "It initializes the parent class's this context"
+            },
+            {
+              "id": 40,
+              "question": "How are static methods declared inside an ES6 class accessed?",
+              "options": {
+                "A": "Through every created object instance",
+                "B": "Directly on the class constructor itself",
+                "C": "Only inside getter and setter blocks",
+                "D": "Via the private # prefix outside the class"
+              },
+              "correct_option": "B",
+              "correct_answer": "Directly on the class constructor itself"
+            },
+            {
+              "id": 41,
+              "question": "What happens if external code tries to read a private class field (#balance) directly?",
+              "options": {
+                "A": "It returns undefined silently at runtime",
+                "B": "It reads the value from the prototype",
+                "C": "It coerces the field name to a string",
+                "D": "It causes a SyntaxError at parse time"
+              },
+              "correct_option": "D",
+              "correct_answer": "It causes a SyntaxError at parse time"
+            },
+            {
+              "id": 42,
+              "question": "What role do get and set accessors play inside an ES6 class?",
+              "options": {
+                "A": "They bypass constructor initialization",
+                "B": "They make all methods asynchronous",
+                "C": "They intercept property reads and writes",
+                "D": "They replace the extends keyword"
+              },
+              "correct_option": "C",
+              "correct_answer": "They intercept property reads and writes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "Modern Modules, Architecture, and Mastery",
+      "subtopics": [
+        {
+          "id": "5.1",
+          "title": "ES Modules, Strict Mode, Memory, FP, and Metaprogramming",
+          "questions": [
+            {
+              "id": 43,
+              "question": "How do named exports differ from a default export in an ES Module?",
+              "options": {
+                "A": "A module may have many named exports",
+                "B": "Named exports omit curly braces on import",
+                "C": "A module may have multiple default exports",
+                "D": "Default exports require exact name matching"
+              },
+              "correct_option": "A",
+              "correct_answer": "A module may have many named exports"
+            },
+            {
+              "id": 44,
+              "question": "What does a dynamic import('./chart.js') expression return?",
+              "options": {
+                "A": "A synchronous module namespace object",
+                "B": "A Promise resolving to the module",
+                "C": "A raw JSON string of exports",
+                "D": "A Web Worker background thread"
+              },
+              "correct_option": "B",
+              "correct_answer": "A Promise resolving to the module"
+            },
+            {
+              "id": 45,
+              "question": "Which common JavaScript mistake is prevented when 'use strict' is active?",
+              "options": {
+                "A": "Using const inside block scopes",
+                "B": "Declaring arrow functions without braces",
+                "C": "Creating accidental global variables on assign",
+                "D": "Using template literals with expressions"
+              },
+              "correct_option": "C",
+              "correct_answer": "Creating accidental global variables on assign"
+            },
+            {
+              "id": 46,
+              "question": "How does debouncing differ from throttling for high-frequency events?",
+              "options": {
+                "A": "Throttling waits until events stop firing",
+                "B": "Debouncing runs at fixed regular intervals",
+                "C": "Both techniques cancel all event listeners",
+                "D": "Debouncing delays until activity pauses"
+              },
+              "correct_option": "D",
+              "correct_answer": "Debouncing delays until activity pauses"
+            },
+            {
+              "id": 47,
+              "question": "What is a primary characteristic of a pure function in functional programming?",
+              "options": {
+                "A": "Same inputs always yield same output, no side effects",
+                "B": "It mutates input arrays to save memory",
+                "C": "It reads and updates global state variables",
+                "D": "It always returns a pending Promise"
+              },
+              "correct_option": "A",
+              "correct_answer": "Same inputs always yield same output, no side effects"
+            },
+            {
+              "id": 48,
+              "question": "Which pair of ES6 features enables custom interception of fundamental object operations?",
+              "options": {
+                "A": "Map and Set",
+                "B": "Proxy and Reflect",
+                "C": "WeakMap and Symbol",
+                "D": "Iterator and Generator"
+              },
+              "correct_option": "B",
+              "correct_answer": "Proxy and Reflect"
+            }
+          ]
+        },
+        {
+          "id": "5.2",
+          "title": "Production Engineering: Security, Performance, Tooling, and TypeScript",
+          "questions": [
+            {
+              "id": 49,
+              "question": "Which vulnerability arises when untrusted user input is injected into innerHTML?",
+              "options": {
+                "A": "Cross-Site Request Forgery (CSRF)",
+                "B": "SQL Injection",
+                "C": "Cross-Site Scripting (XSS)",
+                "D": "Prototype Pollution"
+              },
+              "correct_option": "C",
+              "correct_answer": "Cross-Site Scripting (XSS)"
+            },
+            {
+              "id": 50,
+              "question": "What causes layout thrashing in browser rendering performance?",
+              "options": {
+                "A": "Using defer on external script tags",
+                "B": "Splitting bundles into lazy-loaded chunks",
+                "C": "Minifying CSS files during production builds",
+                "D": "Interleaving DOM reads and writes in loops"
+              },
+              "correct_option": "D",
+              "correct_answer": "Interleaving DOM reads and writes in loops"
+            },
+            {
+              "id": 51,
+              "question": "How does code splitting improve initial web application load time?",
+              "options": {
+                "A": "It loads only the code needed upfront",
+                "B": "It disables browser caching for all scripts",
+                "C": "It inlines every dependency into index.html",
+                "D": "It converts JavaScript into XML documents"
+              },
+              "correct_option": "A",
+              "correct_answer": "It loads only the code needed upfront"
+            },
+            {
+              "id": 52,
+              "question": "What is the primary role of a linter like ESLint compared to a formatter like Prettier?",
+              "options": {
+                "A": "Linters bundle modules for production",
+                "B": "Linters catch bugs and enforce code rules",
+                "C": "Formatters execute unit test suites",
+                "D": "Linters compile TypeScript to bytecode"
+              },
+              "correct_option": "B",
+              "correct_answer": "Linters catch bugs and enforce code rules"
+            },
+            {
+              "id": 53,
+              "question": "What is the main purpose of CSRF tokens in web applications?",
+              "options": {
+                "A": "Compressing static assets on a CDN",
+                "B": "Escaping HTML entities in templates",
+                "C": "Verifying requests originate from your site",
+                "D": "Accelerating V8 just-in-time compilation"
+              },
+              "correct_option": "C",
+              "correct_answer": "Verifying requests originate from your site"
+            },
+            {
+              "id": 54,
+              "question": "What primary advantage does transitioning from JavaScript to TypeScript provide?",
+              "options": {
+                "A": "Eliminating the browser Event Loop",
+                "B": "Running code without a JavaScript engine",
+                "C": "Bypassing CORS restrictions in browsers",
+                "D": "Catching type mismatches at compile time"
+              },
+              "correct_option": "D",
+              "correct_answer": "Catching type mismatches at compile time"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
