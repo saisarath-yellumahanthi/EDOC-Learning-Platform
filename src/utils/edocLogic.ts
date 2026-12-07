@@ -70,7 +70,7 @@ export const SIDEBAR_NAV_ITEMS: SidebarNavItem[] = [
     index: 7,
     label: 'Coding Examples',
     shortDesc: 'Curated runnable snippets by language, topic & subtopic',
-    badgeText: 'SOON',
+    badgeText: '8 Tracks',
   },
 ];
 

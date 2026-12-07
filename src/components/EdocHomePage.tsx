@@ -33,7 +33,6 @@ import { QUIZ_BANK_TRACKS } from '../utils/quizBank';
 import { DSA_300_PROBLEMS, DSA_CATEGORIES } from '../utils/dsaAndTerminalLogic';
 import { PUBLIC_LEGAL_ROUTES, navigateToPath } from '../utils/publicRoutes';
 import { isAdminRole } from '../utils/adminLogic';
-import { getCodingExamplesStats } from '../data/codingExamples';
 
 interface EdocHomePageProps {
   user: AuthenticatedUser | null;
@@ -205,8 +204,6 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
     navigateToPath(path);
   };
 
-  const codingExamplesStats = useMemo(() => getCodingExamplesStats(), []);
-
   const moduleCards: {
     index: string;
     id: NavSectionId;
@@ -233,7 +230,7 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
           ].map((lang) => (
             <div
               key={lang.name}
-              className="flex items-center gap-1.5 rounded-md bg-white/[0.03] border border-white/[0.06] px-2 py-1 text-[11px] font-mono text-slate-200"
+              className="flex items-center gap-1 rounded-md bg-white/[0.03] border border-white/[0.06] px-1.5 py-1 text-[10px] font-mono text-slate-200 min-w-0"
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${lang.dot} shrink-0`}
@@ -366,40 +363,6 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
             <span>O(1)</span>
             <span className="text-violet-300/90">O(log n)</span>
             <span>O(n)</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      index: '07',
-      id: 'examples',
-      title: 'Coding Examples',
-      subtitle: 'Organized by language, unit & subtopic',
-      meta: codingExamplesStats.hasAnyExamples
-        ? `${codingExamplesStats.populatedLanguagesCount} ${
-            codingExamplesStats.populatedLanguagesCount === 1
-              ? 'language'
-              : 'languages'
-          } · ${codingExamplesStats.totalExamples.toLocaleString()} ${
-            codingExamplesStats.totalExamples === 1 ? 'example' : 'examples'
-          }`
-        : 'Coming soon',
-      icon: <FileCode2 className="w-4 h-4" aria-hidden="true" />,
-      preview: (
-        <div className="space-y-1.5 font-mono text-[10px]">
-          <div className="flex items-center justify-between rounded-md bg-white/[0.03] border border-white/[0.06] px-2 py-1 text-slate-300">
-            <span className="text-violet-300">UNIT-I</span>
-            <span className="text-slate-400">Subtopics → Run</span>
-          </div>
-          <div className="grid grid-cols-4 gap-1 text-center text-[9.5px] text-slate-400">
-            {['C', 'C++', 'Java', 'Py'].map((track) => (
-              <span
-                key={track}
-                className="rounded bg-white/[0.03] border border-white/[0.06] py-0.5 text-slate-300"
-              >
-                {track}
-              </span>
-            ))}
           </div>
         </div>
       ),
@@ -720,16 +683,9 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
                         {item.index}. {item.label}
                       </span>
                     </span>
-                    {item.id === 'examples' &&
-                    !codingExamplesStats.hasAnyExamples ? (
-                      <span className="px-1.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/35 font-mono text-[9px] font-semibold tracking-wider text-violet-200 uppercase shrink-0">
-                        SOON
-                      </span>
-                    ) : (
-                      <span className="font-mono text-[10px] text-slate-500 tabular-nums shrink-0">
-                        0{item.index}
-                      </span>
-                    )}
+                    <span className="font-mono text-[10px] text-slate-500 tabular-nums shrink-0">
+                      0{item.index}
+                    </span>
                   </button>
                 ))}
               </nav>
@@ -904,15 +860,15 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
           </div>
         </section>
 
-        {/* Seven Numbered Frosted-Glass Module Showcase Cards (01 to 07) */}
+        {/* Six Numbered Frosted-Glass Module Showcase Cards (01 to 06) */}
         <section aria-label="EDOC Workspace Modules">
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
             {moduleCards.map((card) => (
               <button
                 key={card.id}
                 type="button"
                 onClick={() => onSelectModule(card.id)}
-                className="group relative text-left w-full sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)] rounded-2xl bg-[#0d0c18]/74 hover:bg-[#131124]/88 backdrop-blur-xl border border-white/[0.09] hover:border-violet-400/45 shadow-[0_18px_50px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_22px_58px_rgba(124,58,237,0.22),inset_0_1px_0_rgba(196,181,253,0.22)] p-5 flex flex-col justify-between gap-4 transition-all duration-200 cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70"
+                className="group relative text-left w-full min-w-0 rounded-2xl bg-[#0d0c18]/74 hover:bg-[#131124]/88 backdrop-blur-xl border border-white/[0.09] hover:border-violet-400/45 shadow-[0_18px_50px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_22px_58px_rgba(124,58,237,0.22),inset_0_1px_0_rgba(196,181,253,0.22)] p-4 flex flex-col justify-between gap-3.5 transition-all duration-200 cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70"
               >
                 {/* Luminous top-edge rim highlight */}
                 <span
@@ -921,44 +877,38 @@ export const EdocHomePage: React.FC<EdocHomePageProps> = ({
                 />
 
                 {/* Top Header: Icon Badge + Index */}
-                <div className="space-y-3.5">
+                <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.09] group-hover:border-violet-400/40 group-hover:bg-violet-500/10 text-violet-300 group-hover:text-violet-200 flex items-center justify-center transition-colors shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-white/[0.04] border border-white/[0.09] group-hover:border-violet-400/40 group-hover:bg-violet-500/10 text-violet-300 group-hover:text-violet-200 flex items-center justify-center transition-colors shrink-0">
                       {card.icon}
                     </span>
-                    <span className="font-mono text-xs text-slate-500 group-hover:text-violet-300/90 tabular-nums transition-colors">
+                    <span className="font-mono text-[11px] text-slate-500 group-hover:text-violet-300/90 tabular-nums transition-colors">
                       {card.index}
                     </span>
                   </div>
 
                   <div>
-                    <h2 className="font-display font-semibold text-base text-white group-hover:text-violet-100 transition-colors leading-snug">
+                    <h2 className="font-display font-semibold text-[15px] text-white group-hover:text-violet-100 transition-colors leading-snug">
                       {card.title}
                     </h2>
-                    <p className="mt-1 text-xs text-slate-400 leading-relaxed">
+                    <p className="mt-1 text-[11.5px] text-slate-400 leading-relaxed">
                       {card.subtitle}
                     </p>
                   </div>
                 </div>
 
                 {/* Compact Dark Mini-Preview Graphic */}
-                <div className="w-full rounded-xl bg-[#06060d]/92 border border-white/[0.06] group-hover:border-violet-400/20 p-3 h-[88px] flex flex-col justify-center overflow-hidden transition-colors">
+                <div className="w-full rounded-xl bg-[#06060d]/92 border border-white/[0.06] group-hover:border-violet-400/20 p-2.5 h-[84px] flex flex-col justify-center overflow-hidden transition-colors">
                   {card.preview}
                 </div>
 
                 {/* Bottom Metadata Line + Circular Arrow Action Button */}
-                <div className="pt-1 flex items-center justify-between gap-2">
-                  <span
-                    className={`text-[11px] font-mono tabular-nums truncate ${
-                      card.id === 'examples'
-                        ? 'text-violet-300/90'
-                        : 'text-slate-400'
-                    }`}
-                  >
+                <div className="pt-0.5 flex items-center justify-between gap-1.5 min-w-0">
+                  <span className="text-[10.5px] font-mono tabular-nums truncate text-slate-400">
                     {card.meta}
                   </span>
                   <span
-                    className="w-8 h-8 rounded-full bg-white/[0.04] group-hover:bg-violet-500/20 border border-white/[0.1] group-hover:border-violet-400/55 text-slate-300 group-hover:text-violet-100 flex items-center justify-center shrink-0 transition-all group-hover:translate-x-0.5"
+                    className="w-7 h-7 rounded-full bg-white/[0.04] group-hover:bg-violet-500/20 border border-white/[0.1] group-hover:border-violet-400/55 text-slate-300 group-hover:text-violet-100 flex items-center justify-center shrink-0 transition-all group-hover:translate-x-0.5"
                     aria-hidden="true"
                   >
                     <ArrowRight className="w-3.5 h-3.5" />
