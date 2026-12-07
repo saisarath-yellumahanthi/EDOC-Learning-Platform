@@ -1,1 +1,672 @@
-[]
+{
+  "title": "HTML Syllabus — MCQ Question Bank",
+  "subject": "HTML",
+  "metadata": {
+    "total_units": 5,
+    "total_subtopics": 8,
+    "total_questions": 48,
+    "questions_per_subtopic": 6,
+    "answer_distribution": {
+      "A": 12,
+      "B": 12,
+      "C": 12,
+      "D": 12
+    }
+  },
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "Web Fundamentals and Introduction to HTML",
+      "subtopics": [
+        {
+          "id": "1.1",
+          "title": "Web Fundamentals, Document Anatomy, and Text Formatting",
+          "questions": [
+            {
+              "id": 1,
+              "question": "Which protocol translates human-readable domain names into IP addresses before an HTTP request is sent?",
+              "options": {
+                "A": "FTP (File Transfer Protocol)",
+                "B": "SMTP (Simple Mail Transfer Protocol)",
+                "C": "DNS (Domain Name System)",
+                "D": "SSH (Secure Shell)"
+              },
+              "correct_option": "C",
+              "correct_answer": "DNS (Domain Name System)"
+            },
+            {
+              "id": 2,
+              "question": "What key shift distinguishes the HTML5 Living Standard from HTML4?",
+              "options": {
+                "A": "Continuous updates maintained by WHATWG",
+                "B": "Removal of all semantic structural tags",
+                "C": "Strict reliance on browser plugins for media",
+                "D": "Mandatory XML closing tags for every element"
+              },
+              "correct_option": "A",
+              "correct_answer": "Continuous updates maintained by WHATWG"
+            },
+            {
+              "id": 3,
+              "question": "Why is <!DOCTYPE html> placed at the very top of an HTML5 document?",
+              "options": {
+                "A": "To import external CSS stylesheets",
+                "B": "To declare UTF-8 character encoding",
+                "C": "To set the mobile viewport width",
+                "D": "To trigger standards mode in browsers"
+              },
+              "correct_option": "D",
+              "correct_answer": "To trigger standards mode in browsers"
+            },
+            {
+              "id": 4,
+              "question": "Which element contains machine-readable metadata rather than visible page content?",
+              "options": {
+                "A": "<body>",
+                "B": "<head>",
+                "C": "<main>",
+                "D": "<p>"
+              },
+              "correct_option": "B",
+              "correct_answer": "<head>"
+            },
+            {
+              "id": 5,
+              "question": "Which HTML tag inserts a thematic break between two distinct content sections?",
+              "options": {
+                "A": "<hr>",
+                "B": "<br>",
+                "C": "<!-- -->",
+                "D": "<pre>"
+              },
+              "correct_option": "A",
+              "correct_answer": "<hr>"
+            },
+            {
+              "id": 6,
+              "question": "How should a literal less-than symbol (<) be written in HTML content so it is not parsed as a tag?",
+              "options": {
+                "A": "&amp;",
+                "B": "&gt;",
+                "C": "&lt;",
+                "D": "&quot;"
+              },
+              "correct_option": "C",
+              "correct_answer": "&lt;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Links, Lists, Media, and Tables",
+      "subtopics": [
+        {
+          "id": "2.1",
+          "title": "Hyperlinks, Navigation, and List Structures",
+          "questions": [
+            {
+              "id": 7,
+              "question": "When should a relative URL be used instead of an absolute URL in an <a> element?",
+              "options": {
+                "A": "When linking to external third-party domains",
+                "B": "When linking to internal pages on the same site",
+                "C": "When opening a user's email client",
+                "D": "When triggering a browser print dialog"
+              },
+              "correct_option": "B",
+              "correct_answer": "When linking to internal pages on the same site"
+            },
+            {
+              "id": 8,
+              "question": "How does an internal anchor link jump directly to a specific section on the same page?",
+              "options": {
+                "A": "By setting target=\"_self\" on the link",
+                "B": "By placing rel=\"canonical\" in the header",
+                "C": "By matching href=\"#id\" to an element's id",
+                "D": "By wrapping the link inside a <caption>"
+              },
+              "correct_option": "C",
+              "correct_answer": "By matching href=\"#id\" to an element's id"
+            },
+            {
+              "id": 9,
+              "question": "Why is rel=\"noopener noreferrer\" recommended when using target=\"_blank\"?",
+              "options": {
+                "A": "It forces the browser to download the linked file",
+                "B": "It converts relative URLs into absolute paths",
+                "C": "It styles visited links in a distinct color",
+                "D": "It blocks the new tab from accessing window.opener"
+              },
+              "correct_option": "D",
+              "correct_answer": "It blocks the new tab from accessing window.opener"
+            },
+            {
+              "id": 10,
+              "question": "Which HTML list element is specifically designed for term-and-definition pairs?",
+              "options": {
+                "A": "<dl>",
+                "B": "<ol>",
+                "C": "<ul>",
+                "D": "<li>"
+              },
+              "correct_option": "A",
+              "correct_answer": "<dl>"
+            },
+            {
+              "id": 11,
+              "question": "Where must a nested <ul> or <ol> be placed to remain valid HTML5?",
+              "options": {
+                "A": "Directly inside the parent <ul> tag",
+                "B": "Inside a parent <li> element",
+                "C": "Inside a <dt> term element",
+                "D": "Directly inside a <nav> header"
+              },
+              "correct_option": "B",
+              "correct_answer": "Inside a parent <li> element"
+            },
+            {
+              "id": 12,
+              "question": "Which attribute on an <ol> element reverses the displayed numbering order?",
+              "options": {
+                "A": "start",
+                "B": "type",
+                "C": "reversed",
+                "D": "scope"
+              },
+              "correct_option": "C",
+              "correct_answer": "reversed"
+            }
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "Media Elements, Inline Frames, and Data Tables",
+          "questions": [
+            {
+              "id": 13,
+              "question": "What is the primary purpose of the alt attribute on an <img> element?",
+              "options": {
+                "A": "To provide a text alternative for screen readers",
+                "B": "To specify the image width in pixels",
+                "C": "To defer image loading until scroll",
+                "D": "To apply a rounded border style"
+              },
+              "correct_option": "A",
+              "correct_answer": "To provide a text alternative for screen readers"
+            },
+            {
+              "id": 14,
+              "question": "How do srcset and sizes work together on a responsive <img> element?",
+              "options": {
+                "A": "They convert PNG files into inline SVG graphics",
+                "B": "They add synchronized WebVTT captions to images",
+                "C": "They replace the need for an src fallback",
+                "D": "They let the browser pick the best image resolution"
+              },
+              "correct_option": "D",
+              "correct_answer": "They let the browser pick the best image resolution"
+            },
+            {
+              "id": 15,
+              "question": "Which element inside <video> attaches synchronized captions or subtitles?",
+              "options": {
+                "A": "<source>",
+                "B": "<track>",
+                "C": "<caption>",
+                "D": "<figcaption>"
+              },
+              "correct_option": "B",
+              "correct_answer": "<track>"
+            },
+            {
+              "id": 16,
+              "question": "Which element embeds another independent HTML page within the current document?",
+              "options": {
+                "A": "<picture>",
+                "B": "<audio>",
+                "C": "<iframe>",
+                "D": "<canvas>"
+              },
+              "correct_option": "C",
+              "correct_answer": "<iframe>"
+            },
+            {
+              "id": 17,
+              "question": "Which table section groups the column header rows of a structured data table?",
+              "options": {
+                "A": "<thead>",
+                "B": "<tbody>",
+                "C": "<tfoot>",
+                "D": "<caption>"
+              },
+              "correct_option": "A",
+              "correct_answer": "<thead>"
+            },
+            {
+              "id": 18,
+              "question": "What does the scope attribute on a <th> cell clarify for assistive technologies?",
+              "options": {
+                "A": "How many columns the cell spans",
+                "B": "The border thickness around the cell",
+                "C": "The sort order of numeric values",
+                "D": "Whether the header applies to a row or column"
+              },
+              "correct_option": "D",
+              "correct_answer": "Whether the header applies to a row or column"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "Semantic HTML and Modern Page Structure",
+      "subtopics": [
+        {
+          "id": "3.1",
+          "title": "Block vs. Inline Elements, Landmarks, and Interactive Semantics",
+          "questions": [
+            {
+              "id": 19,
+              "question": "How does a generic <div> differ from a <span> element in normal document flow?",
+              "options": {
+                "A": "<div> is inline; <span> is block-level",
+                "B": "<div> is block-level; <span> is inline",
+                "C": "<div> holds images; <span> holds tables",
+                "D": "<div> is semantic; <span> is deprecated"
+              },
+              "correct_option": "B",
+              "correct_answer": "<div> is block-level; <span> is inline"
+            },
+            {
+              "id": 20,
+              "question": "Which landmark element wraps the primary navigation links of a site?",
+              "options": {
+                "A": "<aside>",
+                "B": "<main>",
+                "C": "<nav>",
+                "D": "<article>"
+              },
+              "correct_option": "C",
+              "correct_answer": "<nav>"
+            },
+            {
+              "id": 21,
+              "question": "Which element represents a self-contained composition that can be independently syndicated?",
+              "options": {
+                "A": "<article>",
+                "B": "<section>",
+                "C": "<footer>",
+                "D": "<header>"
+              },
+              "correct_option": "A",
+              "correct_answer": "<article>"
+            },
+            {
+              "id": 22,
+              "question": "Which pair of elements creates a native collapsible disclosure widget without JavaScript?",
+              "options": {
+                "A": "<figure> and <figcaption>",
+                "B": "<fieldset> and <legend>",
+                "C": "<dl> and <dd>",
+                "D": "<details> and <summary>"
+              },
+              "correct_option": "D",
+              "correct_answer": "<details> and <summary>"
+            },
+            {
+              "id": 23,
+              "question": "What is the semantic role of the <time> element with a datetime attribute?",
+              "options": {
+                "A": "Highlighting search terms in yellow",
+                "B": "Encoding machine-readable dates and times",
+                "C": "Displaying a modal popup dialog",
+                "D": "Grouping contact info for an author"
+              },
+              "correct_option": "B",
+              "correct_answer": "Encoding machine-readable dates and times"
+            },
+            {
+              "id": 24,
+              "question": "Why is maintaining a logical heading hierarchy (h1 through h6) important?",
+              "options": {
+                "A": "It automatically styles text with CSS Grid",
+                "B": "It prevents browsers from entering Quirks Mode",
+                "C": "It lets screen-reader users navigate page sections",
+                "D": "It reduces the number of HTTP requests"
+              },
+              "correct_option": "C",
+              "correct_answer": "It lets screen-reader users navigate page sections"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Forms, Input Validation, and User Interaction",
+      "subtopics": [
+        {
+          "id": "4.1",
+          "title": "Form Architecture, Input Controls, and Accessible Grouping",
+          "questions": [
+            {
+              "id": 25,
+              "question": "When should method=\"POST\" be used instead of method=\"GET\" on a <form>?",
+              "options": {
+                "A": "When sending sensitive data or modifying server state",
+                "B": "When bookmarking search filter parameters",
+                "C": "When linking to an internal page anchor",
+                "D": "When rendering a read-only data table"
+              },
+              "correct_option": "A",
+              "correct_answer": "When sending sensitive data or modifying server state"
+            },
+            {
+              "id": 26,
+              "question": "Which enctype value is required on a <form> that uploads files via <input type=\"file\">?",
+              "options": {
+                "A": "text/plain",
+                "B": "application/json",
+                "C": "application/x-www-form-urlencoded",
+                "D": "multipart/form-data"
+              },
+              "correct_option": "D",
+              "correct_answer": "multipart/form-data"
+            },
+            {
+              "id": 27,
+              "question": "Which <input> type renders a slider control for selecting a value within a numeric bounds?",
+              "options": {
+                "A": "number",
+                "B": "range",
+                "C": "tel",
+                "D": "color"
+              },
+              "correct_option": "B",
+              "correct_answer": "range"
+            },
+            {
+              "id": 28,
+              "question": "How does <datalist> differ from <select> in HTML5 forms?",
+              "options": {
+                "A": "<datalist> forbids any keyboard typing",
+                "B": "<datalist> supports only boolean checkboxes",
+                "C": "<datalist> offers suggestions while allowing free text",
+                "D": "<datalist> replaces the <form> action attribute"
+              },
+              "correct_option": "C",
+              "correct_answer": "<datalist> offers suggestions while allowing free text"
+            },
+            {
+              "id": 29,
+              "question": "Which element provides a caption for a group of related controls inside a <fieldset>?",
+              "options": {
+                "A": "<legend>",
+                "B": "<label>",
+                "C": "<caption>",
+                "D": "<summary>"
+              },
+              "correct_option": "A",
+              "correct_answer": "<legend>"
+            },
+            {
+              "id": 30,
+              "question": "How is a <label> explicitly associated with a separate <input> element?",
+              "options": {
+                "A": "By matching the label's name to the input's type",
+                "B": "By matching the label's title to the input's value",
+                "C": "By matching the label's class to the input's list",
+                "D": "By matching the label's for attribute to the input's id"
+              },
+              "correct_option": "D",
+              "correct_answer": "By matching the label's for attribute to the input's id"
+            }
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "Client-Side Validation, Autocomplete, and Error Messaging",
+          "questions": [
+            {
+              "id": 31,
+              "question": "Which attribute prevents a form from being submitted if a field is left empty?",
+              "options": {
+                "A": "pattern",
+                "B": "required",
+                "C": "step",
+                "D": "novalidate"
+              },
+              "correct_option": "B",
+              "correct_answer": "required"
+            },
+            {
+              "id": 32,
+              "question": "What do the minlength and maxlength attributes constrain on a text input?",
+              "options": {
+                "A": "The numeric range of integer values",
+                "B": "The file size of uploaded attachments",
+                "C": "The allowed character count of the input",
+                "D": "The number of options in a dropdown"
+              },
+              "correct_option": "C",
+              "correct_answer": "The allowed character count of the input"
+            },
+            {
+              "id": 33,
+              "question": "Which attribute specifies a regular expression that an input value must match?",
+              "options": {
+                "A": "pattern",
+                "B": "autocomplete",
+                "C": "step",
+                "D": "min"
+              },
+              "correct_option": "A",
+              "correct_answer": "pattern"
+            },
+            {
+              "id": 34,
+              "question": "What is the effect of adding the novalidate attribute to a <form> element?",
+              "options": {
+                "A": "It clears all input values on submit",
+                "B": "It disables all JavaScript event listeners",
+                "C": "It hides required fields from screen readers",
+                "D": "It bypasses native browser constraint validation"
+              },
+              "correct_option": "D",
+              "correct_answer": "It bypasses native browser constraint validation"
+            },
+            {
+              "id": 35,
+              "question": "Why are standard autocomplete tokens (e.g., email, street-address) added to form inputs?",
+              "options": {
+                "A": "To enforce strict regex validation rules",
+                "B": "To help browsers autofill user details accurately",
+                "C": "To encrypt form payloads before transmission",
+                "D": "To convert GET requests into POST requests"
+              },
+              "correct_option": "B",
+              "correct_answer": "To help browsers autofill user details accurately"
+            },
+            {
+              "id": 36,
+              "question": "What makes form error messaging accessible to screen-reader users?",
+              "options": {
+                "A": "Using placeholder text as the only error hint",
+                "B": "Changing only the border color to red",
+                "C": "Linking clear text errors with aria-describedby",
+                "D": "Disabling keyboard focus on invalid fields"
+              },
+              "correct_option": "C",
+              "correct_answer": "Linking clear text errors with aria-describedby"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "Accessibility (a11y), SEO, and HTML5 APIs",
+      "subtopics": [
+        {
+          "id": "5.1",
+          "title": "Web Accessibility (WCAG), ARIA, and Technical SEO",
+          "questions": [
+            {
+              "id": 37,
+              "question": "What are the four core principles of the WCAG accessibility standard (POUR)?",
+              "options": {
+                "A": "Perceivable, Operable, Understandable, Robust",
+                "B": "Portable, Open, Universal, Responsive",
+                "C": "Private, Optimized, Unified, Readable",
+                "D": "Parsed, Ordered, Updated, Rendered"
+              },
+              "correct_option": "A",
+              "correct_answer": "Perceivable, Operable, Understandable, Robust"
+            },
+            {
+              "id": 38,
+              "question": "What does setting tabindex=\"-1\" on a target element allow?",
+              "options": {
+                "A": "Placing the element first in the Tab order",
+                "B": "Hiding the element from all screen readers",
+                "C": "Disabling click events on the element",
+                "D": "Focusing it via script without adding it to Tab order"
+              },
+              "correct_option": "D",
+              "correct_answer": "Focusing it via script without adding it to Tab order"
+            },
+            {
+              "id": 39,
+              "question": "When should ARIA attributes be used in place of native HTML5 elements?",
+              "options": {
+                "A": "On every semantic landmark for redundancy",
+                "B": "Only when native HTML lacks the needed semantics",
+                "C": "Whenever CSS styling is applied to a button",
+                "D": "Instead of alt attributes on standard images"
+              },
+              "correct_option": "B",
+              "correct_answer": "Only when native HTML lacks the needed semantics"
+            },
+            {
+              "id": 40,
+              "question": "Which HTML tag tells search engines the preferred URL when duplicate pages exist?",
+              "options": {
+                "A": "<meta name=\"description\">",
+                "B": "<meta property=\"og:title\">",
+                "C": "<link rel=\"canonical\">",
+                "D": "<script type=\"application/ld+json\">"
+              },
+              "correct_option": "C",
+              "correct_answer": "<link rel=\"canonical\">"
+            },
+            {
+              "id": 41,
+              "question": "What is the primary purpose of Open Graph (og:*) meta tags in <head>?",
+              "options": {
+                "A": "Controlling how links preview on social platforms",
+                "B": "Validating HTML5 syntax against W3C rules",
+                "C": "Managing keyboard focus inside modal dialogs",
+                "D": "Caching static assets in browser storage"
+              },
+              "correct_option": "A",
+              "correct_answer": "Controlling how links preview on social platforms"
+            },
+            {
+              "id": 42,
+              "question": "Why is structured data (such as JSON-LD) added to web pages?",
+              "options": {
+                "A": "To speed up DNS resolution for external links",
+                "B": "To enforce strict Content Security Policies",
+                "C": "To style heading hierarchies automatically",
+                "D": "To help search engines understand page entities"
+              },
+              "correct_option": "D",
+              "correct_answer": "To help search engines understand page entities"
+            }
+          ]
+        },
+        {
+          "id": "5.2",
+          "title": "Modern HTML5 Capabilities, APIs, and Performance",
+          "questions": [
+            {
+              "id": 43,
+              "question": "How does inline <svg> fundamentally differ from the HTML5 <canvas> element?",
+              "options": {
+                "A": "<svg> is pixel-based; <canvas> is vector-based",
+                "B": "<svg> uses DOM vector nodes; <canvas> draws pixels",
+                "C": "<svg> requires JavaScript; <canvas> requires no script",
+                "D": "<svg> cannot scale; <canvas> scales infinitely"
+              },
+              "correct_option": "B",
+              "correct_answer": "<svg> uses DOM vector nodes; <canvas> draws pixels"
+            },
+            {
+              "id": 44,
+              "question": "What is the purpose of custom data-* attributes on HTML elements?",
+              "options": {
+                "A": "To declare CSS Grid column templates",
+                "B": "To validate email addresses natively",
+                "C": "To store custom metadata accessible via dataset",
+                "D": "To register service workers for offline use"
+              },
+              "correct_option": "C",
+              "correct_answer": "To store custom metadata accessible via dataset"
+            },
+            {
+              "id": 45,
+              "question": "Which HTML5 Browser API stores key-value pairs persistently across browser restarts?",
+              "options": {
+                "A": "localStorage",
+                "B": "sessionStorage",
+                "C": "Geolocation API",
+                "D": "Drag and Drop API"
+              },
+              "correct_option": "A",
+              "correct_answer": "localStorage"
+            },
+            {
+              "id": 46,
+              "question": "Why should developers run pages through the W3C Markup Validation Service?",
+              "options": {
+                "A": "To minify JavaScript bundles for production",
+                "B": "To generate Open Graph preview images",
+                "C": "To test server-side SQL query latency",
+                "D": "To catch syntax errors and invalid nesting"
+              },
+              "correct_option": "D",
+              "correct_answer": "To catch syntax errors and invalid nesting"
+            },
+            {
+              "id": 47,
+              "question": "What effect does loading=\"lazy\" have on an <img> or <iframe> element?",
+              "options": {
+                "A": "It preloads the resource before HTML parsing",
+                "B": "It defers fetching until near the viewport",
+                "C": "It blocks rendering until the asset finishes",
+                "D": "It caches the asset permanently in localStorage"
+              },
+              "correct_option": "B",
+              "correct_answer": "It defers fetching until near the viewport"
+            },
+            {
+              "id": 48,
+              "question": "How does the defer attribute differ from async on a <script> tag?",
+              "options": {
+                "A": "defer executes scripts out of order immediately",
+                "B": "defer blocks HTML parsing during download",
+                "C": "defer disables access to the DOM tree",
+                "D": "defer runs scripts in order after DOM parsing"
+              },
+              "correct_option": "D",
+              "correct_answer": "defer runs scripts in order after DOM parsing"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
