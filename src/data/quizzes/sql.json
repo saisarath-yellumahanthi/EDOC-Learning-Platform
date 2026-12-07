@@ -1,1 +1,828 @@
-[]
+{
+  "title": "SQL Syllabus: MCQ Question Bank",
+  "subject": "SQL",
+  "metadata": {
+    "total_units": 5,
+    "total_subtopics": 10,
+    "total_questions": 60,
+    "questions_per_subtopic": 6,
+    "answer_distribution": {
+      "A": 15,
+      "B": 15,
+      "C": 15,
+      "D": 15
+    }
+  },
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "Relational Database Fundamentals and SQL Basics",
+      "subtopics": [
+        {
+          "id": "1.1",
+          "title": "Relational Concepts, Keys, and ER Modeling",
+          "questions": [
+            {
+              "id": 1,
+              "question": "How does 'information' differ from raw 'data' in database systems?",
+              "options": {
+                "A": "Information is always stored in binary files",
+                "B": "Data is encrypted while information is plain",
+                "C": "Information is processed data with useful context",
+                "D": "Data requires SQL while information uses NoSQL"
+              },
+              "correct_option": "C",
+              "correct_answer": "Information is processed data with useful context"
+            },
+            {
+              "id": 2,
+              "question": "What major limitation of file-based systems does a DBMS solve?",
+              "options": {
+                "A": "Data redundancy and inconsistent updates",
+                "B": "Inability to store plain text strings",
+                "C": "Lack of operating system user accounts",
+                "D": "Absence of keyboard input support"
+              },
+              "correct_option": "A",
+              "correct_answer": "Data redundancy and inconsistent updates"
+            },
+            {
+              "id": 3,
+              "question": "In relational terminology, what are a table's rows and columns called?",
+              "options": {
+                "A": "Schemas and domains",
+                "B": "Tuples and attributes",
+                "C": "Indexes and triggers",
+                "D": "Views and procedures"
+              },
+              "correct_option": "B",
+              "correct_answer": "Tuples and attributes"
+            },
+            {
+              "id": 4,
+              "question": "Which key uniquely identifies a row using an artificial system-generated ID?",
+              "options": {
+                "A": "Foreign key",
+                "B": "Composite key",
+                "C": "Candidate key",
+                "D": "Surrogate key"
+              },
+              "correct_option": "D",
+              "correct_answer": "Surrogate key"
+            },
+            {
+              "id": 5,
+              "question": "How is a many-to-many (M:N) ER relationship implemented in an RDBMS?",
+              "options": {
+                "A": "By merging both entities into one column",
+                "B": "By using a junction table with foreign keys",
+                "C": "By removing primary keys from both tables",
+                "D": "By storing comma-separated IDs in a field"
+              },
+              "correct_option": "B",
+              "correct_answer": "By using a junction table with foreign keys"
+            },
+            {
+              "id": 6,
+              "question": "What defines a super key compared to a candidate key?",
+              "options": {
+                "A": "A super key may include extra attributes",
+                "B": "A candidate key cannot be a primary key",
+                "C": "A super key never contains unique values",
+                "D": "A candidate key must use two columns"
+              },
+              "correct_option": "A",
+              "correct_answer": "A super key may include extra attributes"
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "title": "SQL Standards, Sublanguages, and Data Types",
+          "questions": [
+            {
+              "id": 7,
+              "question": "Which organization maintains the core ANSI SQL standard?",
+              "options": {
+                "A": "World Wide Web Consortium",
+                "B": "Internet Engineering Task Force",
+                "C": "American National Standards Institute",
+                "D": "Python Software Foundation"
+              },
+              "correct_option": "C",
+              "correct_answer": "American National Standards Institute"
+            },
+            {
+              "id": 8,
+              "question": "Which SQL sublanguage includes GRANT and REVOKE permissions?",
+              "options": {
+                "A": "Data Definition Language (DDL)",
+                "B": "Data Manipulation Language (DML)",
+                "C": "Transaction Control Language (TCL)",
+                "D": "Data Control Language (DCL)"
+              },
+              "correct_option": "D",
+              "correct_answer": "Data Control Language (DCL)"
+            },
+            {
+              "id": 9,
+              "question": "Which sublanguage do BEGIN, COMMIT, and ROLLBACK belong to?",
+              "options": {
+                "A": "Transaction Control Language (TCL)",
+                "B": "Data Query Language (DQL)",
+                "C": "Data Definition Language (DDL)",
+                "D": "Data Control Language (DCL)"
+              },
+              "correct_option": "A",
+              "correct_answer": "Transaction Control Language (TCL)"
+            },
+            {
+              "id": 10,
+              "question": "Which data type stores 128-bit globally unique identifiers?",
+              "options": {
+                "A": "BOOLEAN",
+                "B": "UUID",
+                "C": "VARCHAR",
+                "D": "DECIMAL"
+              },
+              "correct_option": "B",
+              "correct_answer": "UUID"
+            },
+            {
+              "id": 11,
+              "question": "How does SQLite differ from PostgreSQL and MySQL in local setup?",
+              "options": {
+                "A": "SQLite requires a separate cloud server",
+                "B": "SQLite only supports JSON documents",
+                "C": "SQLite runs serverless using a single file",
+                "D": "SQLite forbids primary and foreign keys"
+              },
+              "correct_option": "C",
+              "correct_answer": "SQLite runs serverless using a single file"
+            },
+            {
+              "id": 12,
+              "question": "Which data type is best suited for semi-structured nested key-value data in modern SQL?",
+              "options": {
+                "A": "INTEGER",
+                "B": "CHAR(10)",
+                "C": "DATE",
+                "D": "JSON"
+              },
+              "correct_option": "D",
+              "correct_answer": "JSON"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Schema Definition (DDL), Data Manipulation (DML), and Basic Querying",
+      "subtopics": [
+        {
+          "id": "2.1",
+          "title": "Schema Definition, Constraints, and Referential Integrity",
+          "questions": [
+            {
+              "id": 13,
+              "question": "How does TRUNCATE TABLE differ from DROP TABLE?",
+              "options": {
+                "A": "TRUNCATE removes rows but keeps table structure",
+                "B": "DROP keeps rows while deleting column names",
+                "C": "TRUNCATE deletes the entire database schema",
+                "D": "DROP only removes duplicate row entries"
+              },
+              "correct_option": "A",
+              "correct_answer": "TRUNCATE removes rows but keeps table structure"
+            },
+            {
+              "id": 14,
+              "question": "Which DDL command adds a new column to an existing table?",
+              "options": {
+                "A": "CREATE TABLE",
+                "B": "ALTER TABLE",
+                "C": "UPDATE TABLE",
+                "D": "INSERT INTO"
+              },
+              "correct_option": "B",
+              "correct_answer": "ALTER TABLE"
+            },
+            {
+              "id": 15,
+              "question": "What does a CHECK constraint enforce on a column?",
+              "options": {
+                "A": "It auto-increments integer values",
+                "B": "It links two tables via foreign keys",
+                "C": "It validates values against a boolean rule",
+                "D": "It prevents any duplicate NULL entries"
+              },
+              "correct_option": "C",
+              "correct_answer": "It validates values against a boolean rule"
+            },
+            {
+              "id": 16,
+              "question": "What happens when a parent row is deleted with ON DELETE CASCADE?",
+              "options": {
+                "A": "The database blocks the parent deletion",
+                "B": "Child foreign keys become empty strings",
+                "C": "Only the parent primary key is cleared",
+                "D": "Matching child rows are deleted automatically"
+              },
+              "correct_option": "D",
+              "correct_answer": "Matching child rows are deleted automatically"
+            },
+            {
+              "id": 17,
+              "question": "Which referential rule blocks deleting a parent row if child rows still reference it?",
+              "options": {
+                "A": "ON DELETE RESTRICT",
+                "B": "ON DELETE CASCADE",
+                "C": "ON DELETE SET NULL",
+                "D": "ON DELETE DEFAULT"
+              },
+              "correct_option": "A",
+              "correct_answer": "ON DELETE RESTRICT"
+            },
+            {
+              "id": 18,
+              "question": "How does UNIQUE differ from PRIMARY KEY in SQL?",
+              "options": {
+                "A": "UNIQUE allows multiple identical values",
+                "B": "PRIMARY KEY permits NULL values by default",
+                "C": "UNIQUE permits NULLs while PRIMARY KEY does not",
+                "D": "PRIMARY KEY can appear five times per table"
+              },
+              "correct_option": "C",
+              "correct_answer": "UNIQUE permits NULLs while PRIMARY KEY does not"
+            }
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "Manipulating and Retrieving Data",
+          "questions": [
+            {
+              "id": 19,
+              "question": "What happens if you run DELETE FROM employees without a WHERE clause?",
+              "options": {
+                "A": "Only the first row is removed",
+                "B": "All rows in the table are deleted",
+                "C": "The table structure is dropped",
+                "D": "The query fails with a syntax error"
+              },
+              "correct_option": "B",
+              "correct_answer": "All rows in the table are deleted"
+            },
+            {
+              "id": 20,
+              "question": "Which keyword removes duplicate rows from a SELECT result set?",
+              "options": {
+                "A": "UNIQUE",
+                "B": "GROUP",
+                "C": "FILTER",
+                "D": "DISTINCT"
+              },
+              "correct_option": "D",
+              "correct_answer": "DISTINCT"
+            },
+            {
+              "id": 21,
+              "question": "Why must you use IS NULL instead of = NULL in a WHERE clause?",
+              "options": {
+                "A": "NULL represents unknown, so = NULL never matches",
+                "B": "= NULL only works inside ORDER BY",
+                "C": "IS NULL converts missing values to zero",
+                "D": "= NULL deletes rows instead of filtering"
+              },
+              "correct_option": "A",
+              "correct_answer": "NULL represents unknown, so = NULL never matches"
+            },
+            {
+              "id": 22,
+              "question": "How does ILIKE differ from LIKE in dialects like PostgreSQL?",
+              "options": {
+                "A": "ILIKE matches numeric ranges only",
+                "B": "ILIKE performs case-insensitive pattern matching",
+                "C": "ILIKE requires regular expression syntax",
+                "D": "ILIKE sorts results in descending order"
+              },
+              "correct_option": "B",
+              "correct_answer": "ILIKE performs case-insensitive pattern matching"
+            },
+            {
+              "id": 23,
+              "question": "Which clause skips the first 10 rows before returning the next page of results?",
+              "options": {
+                "A": "LIMIT 10",
+                "B": "FETCH 10",
+                "C": "OFFSET 10",
+                "D": "ORDER BY 10"
+              },
+              "correct_option": "C",
+              "correct_answer": "OFFSET 10"
+            },
+            {
+              "id": 24,
+              "question": "What is the inclusive behavior of WHERE price BETWEEN 10 AND 20?",
+              "options": {
+                "A": "It excludes both 10 and 20",
+                "B": "It includes 10 but excludes 20",
+                "C": "It only matches integers, not decimals",
+                "D": "It includes both endpoints 10 and 20"
+              },
+              "correct_option": "D",
+              "correct_answer": "It includes both endpoints 10 and 20"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "Aggregation, Joins, Subqueries, and Set Operations",
+      "subtopics": [
+        {
+          "id": "3.1",
+          "title": "Aggregation, Grouping, Scalar Functions, and Conditionals",
+          "questions": [
+            {
+              "id": 25,
+              "question": "How does COUNT(*) differ from COUNT(column_name)?",
+              "options": {
+                "A": "COUNT(*) counts all rows; COUNT(col) skips NULLs",
+                "B": "COUNT(col) counts NULLs while COUNT(*) skips them",
+                "C": "COUNT(*) only counts distinct primary keys",
+                "D": "Both always return the exact same integer"
+              },
+              "correct_option": "A",
+              "correct_answer": "COUNT(*) counts all rows; COUNT(col) skips NULLs"
+            },
+            {
+              "id": 26,
+              "question": "What is the key difference between WHERE and HAVING?",
+              "options": {
+                "A": "HAVING filters rows before grouping occurs",
+                "B": "WHERE filters rows before GROUP BY; HAVING filters groups",
+                "C": "WHERE can filter aggregate functions like SUM()",
+                "D": "HAVING is only used inside INSERT statements"
+              },
+              "correct_option": "B",
+              "correct_answer": "WHERE filters rows before GROUP BY; HAVING filters groups"
+            },
+            {
+              "id": 27,
+              "question": "What does COALESCE(a, b, 'N/A') return?",
+              "options": {
+                "A": "The largest numeric value among arguments",
+                "B": "NULL if any argument is NULL",
+                "C": "The first non-NULL expression in the list",
+                "D": "The concatenated string of all arguments"
+              },
+              "correct_option": "C",
+              "correct_answer": "The first non-NULL expression in the list"
+            },
+            {
+              "id": 28,
+              "question": "What does NULLIF(x, y) return when x equals y?",
+              "options": {
+                "A": "The value of x",
+                "B": "Zero",
+                "C": "False",
+                "D": "NULL"
+              },
+              "correct_option": "D",
+              "correct_answer": "NULL"
+            },
+            {
+              "id": 29,
+              "question": "Which SQL construct provides conditional if-then-else logic inside a query?",
+              "options": {
+                "A": "CASE WHEN ... THEN ... ELSE ... END",
+                "B": "GROUP BY ... HAVING",
+                "C": "ORDER BY ... FETCH",
+                "D": "CREATE ... CHECK"
+              },
+              "correct_option": "A",
+              "correct_answer": "CASE WHEN ... THEN ... ELSE ... END"
+            },
+            {
+              "id": 30,
+              "question": "Which category of built-in functions includes LOWER(), SUBSTRING(), and TRIM()?",
+              "options": {
+                "A": "Aggregate functions",
+                "B": "String scalar functions",
+                "C": "Window ranking functions",
+                "D": "Transaction control functions"
+              },
+              "correct_option": "B",
+              "correct_answer": "String scalar functions"
+            }
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "Multi-Table Querying: Joins, Subqueries, and Set Operations",
+          "questions": [
+            {
+              "id": 31,
+              "question": "Which join returns all rows from the left table and matching rows from the right?",
+              "options": {
+                "A": "INNER JOIN",
+                "B": "RIGHT JOIN",
+                "C": "LEFT JOIN",
+                "D": "CROSS JOIN"
+              },
+              "correct_option": "C",
+              "correct_answer": "LEFT JOIN"
+            },
+            {
+              "id": 32,
+              "question": "What does a CROSS JOIN between a 4-row table and a 5-row table produce?",
+              "options": {
+                "A": "4 rows",
+                "B": "5 rows",
+                "C": "9 rows",
+                "D": "20 rows"
+              },
+              "correct_option": "D",
+              "correct_answer": "20 rows"
+            },
+            {
+              "id": 33,
+              "question": "How does a correlated subquery behave during execution?",
+              "options": {
+                "A": "It references outer columns and runs per outer row",
+                "B": "It executes once before the outer query starts",
+                "C": "It can only appear inside a FROM clause",
+                "D": "It automatically removes duplicate rows"
+              },
+              "correct_option": "A",
+              "correct_answer": "It references outer columns and runs per outer row"
+            },
+            {
+              "id": 34,
+              "question": "How does UNION differ from UNION ALL?",
+              "options": {
+                "A": "UNION ALL removes duplicates and sorts rows",
+                "B": "UNION removes duplicates; UNION ALL keeps all rows",
+                "C": "UNION combines columns horizontally like JOIN",
+                "D": "UNION ALL requires identical table names"
+              },
+              "correct_option": "B",
+              "correct_answer": "UNION removes duplicates; UNION ALL keeps all rows"
+            },
+            {
+              "id": 35,
+              "question": "Which set operator returns rows present in the first query but absent in the second?",
+              "options": {
+                "A": "UNION",
+                "B": "INTERSECT",
+                "C": "EXCEPT",
+                "D": "CROSS JOIN"
+              },
+              "correct_option": "C",
+              "correct_answer": "EXCEPT"
+            },
+            {
+              "id": 36,
+              "question": "Why is EXISTS often preferred over IN for checking existence in large subqueries?",
+              "options": {
+                "A": "EXISTS sorts both tables before matching",
+                "B": "IN cannot work with integer columns",
+                "C": "EXISTS returns all columns from both tables",
+                "D": "EXISTS stops scanning once a match is found"
+              },
+              "correct_option": "D",
+              "correct_answer": "EXISTS stops scanning once a match is found"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Advanced Analytical SQL and Database Programmability",
+      "subtopics": [
+        {
+          "id": "4.1",
+          "title": "CTEs, Window Functions, and Analytic Queries",
+          "questions": [
+            {
+              "id": 37,
+              "question": "What keyword introduces a Common Table Expression (CTE)?",
+              "options": {
+                "A": "WITH",
+                "B": "DEFINE",
+                "C": "TEMP",
+                "D": "OVER"
+              },
+              "correct_option": "A",
+              "correct_answer": "WITH"
+            },
+            {
+              "id": 38,
+              "question": "What are the two required parts of a recursive CTE?",
+              "options": {
+                "A": "A view and a trigger",
+                "B": "An anchor member and a recursive member",
+                "C": "A GROUP BY and a HAVING clause",
+                "D": "A primary key and a foreign key"
+              },
+              "correct_option": "B",
+              "correct_answer": "An anchor member and a recursive member"
+            },
+            {
+              "id": 39,
+              "question": "How do RANK() and DENSE_RANK() handle ties (e.g., two tied first-place rows)?",
+              "options": {
+                "A": "RANK() assigns 1, 1, 2; DENSE_RANK() assigns 1, 1, 3",
+                "B": "Both assign 1, 2, 3 without ties",
+                "C": "RANK() assigns 1, 1, 3; DENSE_RANK() assigns 1, 1, 2",
+                "D": "Both collapse tied rows into one row"
+              },
+              "correct_option": "C",
+              "correct_answer": "RANK() assigns 1, 1, 3; DENSE_RANK() assigns 1, 1, 2"
+            },
+            {
+              "id": 40,
+              "question": "Which window function accesses a column value from a preceding row in the partition?",
+              "options": {
+                "A": "LEAD()",
+                "B": "NTILE()",
+                "C": "FIRST_VALUE()",
+                "D": "LAG()"
+              },
+              "correct_option": "D",
+              "correct_answer": "LAG()"
+            },
+            {
+              "id": 41,
+              "question": "What does PARTITION BY inside an OVER() clause do?",
+              "options": {
+                "A": "Divides rows into groups without collapsing them",
+                "B": "Collapses rows into one summary row per group",
+                "C": "Deletes duplicate rows from the table",
+                "D": "Creates a physical disk partition"
+              },
+              "correct_option": "A",
+              "correct_answer": "Divides rows into groups without collapsing them"
+            },
+            {
+              "id": 42,
+              "question": "Which clause computes a 3-row moving average in a window function?",
+              "options": {
+                "A": "GROUP BY 3 ROWS",
+                "B": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW",
+                "C": "NTILE(3) OVER ()",
+                "D": "LIMIT 3 OFFSET 1"
+              },
+              "correct_option": "B",
+              "correct_answer": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW"
+            }
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "Reusable Database Objects",
+          "questions": [
+            {
+              "id": 43,
+              "question": "How does a materialized view differ from a standard view?",
+              "options": {
+                "A": "Standard views store physical rows on disk",
+                "B": "Materialized views cannot contain JOINs",
+                "C": "Materialized views store query results physically",
+                "D": "Standard views require manual REFRESH calls"
+              },
+              "correct_option": "C",
+              "correct_answer": "Materialized views store query results physically"
+            },
+            {
+              "id": 44,
+              "question": "Which condition typically prevents a standard view from being updatable?",
+              "options": {
+                "A": "Selecting columns from a single base table",
+                "B": "Using a simple WHERE equality filter",
+                "C": "Including the table's primary key",
+                "D": "Using GROUP BY, DISTINCT, or aggregates"
+              },
+              "correct_option": "D",
+              "correct_answer": "Using GROUP BY, DISTINCT, or aggregates"
+            },
+            {
+              "id": 45,
+              "question": "How does a Stored Procedure differ from a User-Defined Function (UDF)?",
+              "options": {
+                "A": "Procedures can manage transactions and use CALL",
+                "B": "UDFs must modify table rows on every call",
+                "C": "Procedures cannot accept input parameters",
+                "D": "UDFs cannot be used inside SELECT clauses"
+              },
+              "correct_option": "A",
+              "correct_answer": "Procedures can manage transactions and use CALL"
+            },
+            {
+              "id": 46,
+              "question": "When does a BEFORE INSERT trigger execute?",
+              "options": {
+                "A": "After the row is committed to disk",
+                "B": "Before the new row is written to the table",
+                "C": "Only when a DELETE statement fails",
+                "D": "Every time a SELECT query runs"
+              },
+              "correct_option": "B",
+              "correct_answer": "Before the new row is written to the table"
+            },
+            {
+              "id": 47,
+              "question": "What is the typical lifetime of a session-scoped temporary table?",
+              "options": {
+                "A": "It persists permanently until DROP DATABASE",
+                "B": "It is deleted immediately after one SELECT",
+                "C": "It exists only for the current database session",
+                "D": "It is shared across all external databases"
+              },
+              "correct_option": "C",
+              "correct_answer": "It exists only for the current database session"
+            },
+            {
+              "id": 48,
+              "question": "Why are triggers useful for auditing table changes?",
+              "options": {
+                "A": "They replace the need for primary keys",
+                "B": "They compress historical backups automatically",
+                "C": "They disable foreign key checks during updates",
+                "D": "They run automatically on INSERT, UPDATE, or DELETE"
+              },
+              "correct_option": "D",
+              "correct_answer": "They run automatically on INSERT, UPDATE, or DELETE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "Normalization, Transactions, Indexing, and Performance Mastery",
+      "subtopics": [
+        {
+          "id": "5.1",
+          "title": "Normalization, Transactions, and Concurrency Control",
+          "questions": [
+            {
+              "id": 49,
+              "question": "What does First Normal Form (1NF) require for every column in a table?",
+              "options": {
+                "A": "Atomic values with no repeating groups",
+                "B": "Zero foreign keys in the table",
+                "C": "All columns must be integers",
+                "D": "No transitive dependencies exist"
+              },
+              "correct_option": "A",
+              "correct_answer": "Atomic values with no repeating groups"
+            },
+            {
+              "id": 50,
+              "question": "Which anomaly does Third Normal Form (3NF) eliminate?",
+              "options": {
+                "A": "Duplicate table names",
+                "B": "Transitive dependencies on non-key attributes",
+                "C": "Missing primary key constraints",
+                "D": "Partial dependencies on single-column keys"
+              },
+              "correct_option": "B",
+              "correct_answer": "Transitive dependencies on non-key attributes"
+            },
+            {
+              "id": 51,
+              "question": "Which ACID property guarantees that a committed transaction survives power loss?",
+              "options": {
+                "A": "Atomicity",
+                "B": "Consistency",
+                "C": "Durability",
+                "D": "Isolation"
+              },
+              "correct_option": "C",
+              "correct_answer": "Durability"
+            },
+            {
+              "id": 52,
+              "question": "What does ROLLBACK TO SAVEPOINT sp1 accomplish inside a transaction?",
+              "options": {
+                "A": "Commits all changes made before sp1",
+                "B": "Terminates the database server process",
+                "C": "Deletes the entire transaction log",
+                "D": "Undoes changes after sp1 without aborting all work"
+              },
+              "correct_option": "D",
+              "correct_answer": "Undoes changes after sp1 without aborting all work"
+            },
+            {
+              "id": 53,
+              "question": "Which isolation level prevents dirty reads, non-repeatable reads, and phantom reads?",
+              "options": {
+                "A": "Serializable",
+                "B": "Read Uncommitted",
+                "C": "Read Committed",
+                "D": "Repeatable Read"
+              },
+              "correct_option": "A",
+              "correct_answer": "Serializable"
+            },
+            {
+              "id": 54,
+              "question": "How does a database engine typically resolve a deadlock between two transactions?",
+              "options": {
+                "A": "By merging both transactions into one",
+                "B": "By aborting one victim transaction to break the cycle",
+                "C": "By disabling all locks permanently",
+                "D": "By pausing both sessions indefinitely"
+              },
+              "correct_option": "B",
+              "correct_answer": "By aborting one victim transaction to break the cycle"
+            }
+          ]
+        },
+        {
+          "id": "5.2",
+          "title": "Optimization, Indexing, and Security",
+          "questions": [
+            {
+              "id": 55,
+              "question": "Which index structure supports both exact equality and range queries (e.g., >, <, BETWEEN)?",
+              "options": {
+                "A": "Hash index",
+                "B": "Heap table",
+                "C": "B-Tree index",
+                "D": "Savepoint log"
+              },
+              "correct_option": "C",
+              "correct_answer": "B-Tree index"
+            },
+            {
+              "id": 56,
+              "question": "What makes a 'covering index' faster for specific queries?",
+              "options": {
+                "A": "It stores only NULL values in memory",
+                "B": "It bypasses the SQL parser completely",
+                "C": "It locks the entire table during reads",
+                "D": "It satisfies the query without reading table rows"
+              },
+              "correct_option": "D",
+              "correct_answer": "It satisfies the query without reading table rows"
+            },
+            {
+              "id": 57,
+              "question": "What is the primary trade-off of adding many indexes to a write-heavy table?",
+              "options": {
+                "A": "INSERT, UPDATE, and DELETE become slower",
+                "B": "SELECT queries become less accurate",
+                "C": "Foreign key constraints stop working",
+                "D": "Transactions lose ACID durability"
+              },
+              "correct_option": "A",
+              "correct_answer": "INSERT, UPDATE, and DELETE become slower"
+            },
+            {
+              "id": 58,
+              "question": "How does EXPLAIN ANALYZE differ from plain EXPLAIN?",
+              "options": {
+                "A": "EXPLAIN ANALYZE only checks syntax",
+                "B": "EXPLAIN ANALYZE runs the query and shows actual timings",
+                "C": "EXPLAIN ANALYZE automatically creates missing indexes",
+                "D": "EXPLAIN ANALYZE drops unused temporary tables"
+              },
+              "correct_option": "B",
+              "correct_answer": "EXPLAIN ANALYZE runs the query and shows actual timings"
+            },
+            {
+              "id": 59,
+              "question": "What is the most effective defense against SQL injection in application code?",
+              "options": {
+                "A": "Hiding database error messages in HTML",
+                "B": "Using SELECT * instead of column names",
+                "C": "Using parameterized queries (prepared statements)",
+                "D": "Renaming tables with random prefixes"
+              },
+              "correct_option": "C",
+              "correct_answer": "Using parameterized queries (prepared statements)"
+            },
+            {
+              "id": 60,
+              "question": "What does Row-Level Security (RLS) control?",
+              "options": {
+                "A": "Which columns appear in EXPLAIN output",
+                "B": "Maximum disk size per B-Tree index",
+                "C": "Network port numbers for SQL clients",
+                "D": "Which individual rows a user can access"
+              },
+              "correct_option": "D",
+              "correct_answer": "Which individual rows a user can access"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
