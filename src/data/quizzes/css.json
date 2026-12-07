@@ -1,1 +1,750 @@
-[]
+{
+  "title": "CSS Syllabus — MCQ Question Bank",
+  "subject": "CSS",
+  "metadata": {
+    "total_units": 5,
+    "total_subtopics": 9,
+    "total_questions": 54,
+    "questions_per_subtopic": 6,
+    "answer_distribution": {
+      "A": 14,
+      "B": 14,
+      "C": 13,
+      "D": 13
+    }
+  },
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "CSS Fundamentals, Selectors, and the Cascade",
+      "subtopics": [
+        {
+          "id": "1.1",
+          "title": "Selectors, Pseudo-Classes, Specificity, and Cascade Layers",
+          "questions": [
+            {
+              "id": 1,
+              "question": "Which combinator selects only direct child elements of a specified parent?",
+              "options": {
+                "A": "Descendant (space)",
+                "B": "Child (>)",
+                "C": "Adjacent sibling (+)",
+                "D": "General sibling (~)"
+              },
+              "correct_option": "B",
+              "correct_answer": "Child (>)"
+            },
+            {
+              "id": 2,
+              "question": "How does :where() differ from :is() when calculating CSS selector specificity?",
+              "options": {
+                "A": ":where() always carries zero specificity",
+                "B": ":where() doubles the highest specificity",
+                "C": ":where() applies only to inline styles",
+                "D": ":where() forces !important on rules"
+              },
+              "correct_option": "A",
+              "correct_answer": ":where() always carries zero specificity"
+            },
+            {
+              "id": 3,
+              "question": "Which selector targets a <label> element only when it directly contains a checked input?",
+              "options": {
+                "A": "label:not(:checked)",
+                "B": "label::before",
+                "C": "label:has(input:checked)",
+                "D": "label:nth-child(1)"
+              },
+              "correct_option": "C",
+              "correct_answer": "label:has(input:checked)"
+            },
+            {
+              "id": 4,
+              "question": "Among an ID selector, a class selector, and an element selector, which has the highest specificity?",
+              "options": {
+                "A": "Element selector",
+                "B": "Class selector",
+                "C": "Universal selector",
+                "D": "ID selector"
+              },
+              "correct_option": "D",
+              "correct_answer": "ID selector"
+            },
+            {
+              "id": 5,
+              "question": "What is the primary purpose of CSS Cascade Layers (@layer)?",
+              "options": {
+                "A": "Controlling cascade priority explicitly",
+                "B": "Replacing external CSS stylesheets",
+                "C": "Generating CSS variables automatically",
+                "D": "Disabling browser default styles"
+              },
+              "correct_option": "A",
+              "correct_answer": "Controlling cascade priority explicitly"
+            },
+            {
+              "id": 6,
+              "question": "Which pseudo-element inserts decorative content after an element's actual content?",
+              "options": {
+                "A": ":focus",
+                "B": "::after",
+                "C": ":nth-child",
+                "D": "::first-line"
+              },
+              "correct_option": "B",
+              "correct_answer": "::after"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Colors, Typography, Units, and the Box Model",
+      "subtopics": [
+        {
+          "id": "2.1",
+          "title": "Colors, Gradients, Borders, and Typography",
+          "questions": [
+            {
+              "id": 7,
+              "question": "Why is the modern oklch() color function favored over legacy RGB/HSL?",
+              "options": {
+                "A": "It removes alpha transparency",
+                "B": "It restricts colors to web-safe palettes",
+                "C": "It offers perceptually uniform lightness",
+                "D": "It embeds gradients inside text"
+              },
+              "correct_option": "C",
+              "correct_answer": "It offers perceptually uniform lightness"
+            },
+            {
+              "id": 8,
+              "question": "Which CSS gradient type radiates outward from a central point or ellipse?",
+              "options": {
+                "A": "linear-gradient()",
+                "B": "conic-gradient()",
+                "C": "repeating-linear()",
+                "D": "radial-gradient()"
+              },
+              "correct_option": "D",
+              "correct_answer": "radial-gradient()"
+            },
+            {
+              "id": 9,
+              "question": "Which at-rule loads a custom web font file from a URL into a stylesheet?",
+              "options": {
+                "A": "@font-face",
+                "B": "@layer",
+                "C": "@supports",
+                "D": "@container"
+              },
+              "correct_option": "A",
+              "correct_answer": "@font-face"
+            },
+            {
+              "id": 10,
+              "question": "Why is a unitless line-height value (such as 1.5) recommended for body typography?",
+              "options": {
+                "A": "It locks text to 16 pixels",
+                "B": "Child elements inherit the ratio cleanly",
+                "C": "It disables letter-spacing rules",
+                "D": "It forces uppercase text wrapping"
+              },
+              "correct_option": "B",
+              "correct_answer": "Child elements inherit the ratio cleanly"
+            },
+            {
+              "id": 11,
+              "question": "Which CSS property rounds the corners of an element's outer border edge?",
+              "options": {
+                "A": "border-collapse",
+                "B": "letter-spacing",
+                "C": "border-radius",
+                "D": "text-align"
+              },
+              "correct_option": "C",
+              "correct_answer": "border-radius"
+            },
+            {
+              "id": 12,
+              "question": "What does the alpha channel in RGBA or HSLA control?",
+              "options": {
+                "A": "Font weight thickness",
+                "B": "Gradient rotation angle",
+                "C": "Border stroke width",
+                "D": "Color transparency level"
+              },
+              "correct_option": "D",
+              "correct_answer": "Color transparency level"
+            }
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "Sizing, Units, and Box Model Mechanics",
+          "questions": [
+            {
+              "id": 13,
+              "question": "What does the rem unit calculate its size relative to?",
+              "options": {
+                "A": "The root <html> font size",
+                "B": "The parent element font size",
+                "C": "The viewport width",
+                "D": "The current line height"
+              },
+              "correct_option": "A",
+              "correct_answer": "The root <html> font size"
+            },
+            {
+              "id": 14,
+              "question": "How does the dvh unit improve upon vh on mobile browsers?",
+              "options": {
+                "A": "It ignores device pixel ratio",
+                "B": "It adapts to dynamic browser toolbars",
+                "C": "It scales with the root font size",
+                "D": "It measures character width"
+              },
+              "correct_option": "B",
+              "correct_answer": "It adapts to dynamic browser toolbars"
+            },
+            {
+              "id": 15,
+              "question": "What happens when box-sizing: border-box is applied to an element?",
+              "options": {
+                "A": "Margins are included inside width",
+                "B": "Borders are hidden from layout",
+                "C": "Width includes padding and border",
+                "D": "Padding collapses between siblings"
+              },
+              "correct_option": "C",
+              "correct_answer": "Width includes padding and border"
+            },
+            {
+              "id": 16,
+              "question": "When does vertical margin collapsing occur in normal block flow?",
+              "options": {
+                "A": "Between left and right margins",
+                "B": "Inside flex or grid containers",
+                "C": "On inline-block elements only",
+                "D": "Between adjacent vertical margins"
+              },
+              "correct_option": "D",
+              "correct_answer": "Between adjacent vertical margins"
+            },
+            {
+              "id": 17,
+              "question": "Which CSS unit represents the width of the '0' glyph in the current font?",
+              "options": {
+                "A": "ch",
+                "B": "em",
+                "C": "vw",
+                "D": "px"
+              },
+              "correct_option": "A",
+              "correct_answer": "ch"
+            },
+            {
+              "id": 18,
+              "question": "How does opacity: 0.5 affect an element compared to using an RGBA background color?",
+              "options": {
+                "A": "It affects only the border",
+                "B": "It makes the element and children translucent",
+                "C": "It removes the box from layout",
+                "D": "It applies only to text shadows"
+              },
+              "correct_option": "B",
+              "correct_answer": "It makes the element and children translucent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "Positioning and Modern Layout Systems",
+      "subtopics": [
+        {
+          "id": "3.1",
+          "title": "Document Flow, Display, Positioning, and Stacking Context",
+          "questions": [
+            {
+              "id": 19,
+              "question": "Which display value allows setting explicit width and height while staying inline with text?",
+              "options": {
+                "A": "inline",
+                "B": "block",
+                "C": "inline-block",
+                "D": "none"
+              },
+              "correct_option": "C",
+              "correct_answer": "inline-block"
+            },
+            {
+              "id": 20,
+              "question": "How does position: relative offset an element from its normal position?",
+              "options": {
+                "A": "It removes it from document flow",
+                "B": "It pins it to the browser viewport",
+                "C": "It detaches it from its parent",
+                "D": "It preserves its original space in flow"
+              },
+              "correct_option": "D",
+              "correct_answer": "It preserves its original space in flow"
+            },
+            {
+              "id": 21,
+              "question": "Which ancestor does a position: absolute element position itself against?",
+              "options": {
+                "A": "The nearest positioned ancestor",
+                "B": "The immediate parent always",
+                "C": "The root <html> element only",
+                "D": "The next sibling element"
+              },
+              "correct_option": "A",
+              "correct_answer": "The nearest positioned ancestor"
+            },
+            {
+              "id": 22,
+              "question": "How does position: sticky behave as the user scrolls past its threshold?",
+              "options": {
+                "A": "It stays fixed from page load",
+                "B": "It toggles between relative and fixed",
+                "C": "It hides behind lower elements",
+                "D": "It resets z-index to zero"
+              },
+              "correct_option": "B",
+              "correct_answer": "It toggles between relative and fixed"
+            },
+            {
+              "id": 23,
+              "question": "Why can a high z-index value fail to bring a child above an unrelated sibling container?",
+              "options": {
+                "A": "z-index only works on inline elements",
+                "B": "z-index requires display: none",
+                "C": "The parent forms a separate stacking context",
+                "D": "Negative margins override z-index"
+              },
+              "correct_option": "C",
+              "correct_answer": "The parent forms a separate stacking context"
+            },
+            {
+              "id": 24,
+              "question": "What is the difference between display: none and visibility: hidden?",
+              "options": {
+                "A": "visibility: hidden deletes the DOM node",
+                "B": "display: none keeps empty layout space",
+                "C": "Both preserve identical layout space",
+                "D": "display: none removes the element from layout"
+              },
+              "correct_option": "D",
+              "correct_answer": "display: none removes the element from layout"
+            }
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "Flexbox and CSS Grid Architecture",
+          "questions": [
+            {
+              "id": 25,
+              "question": "Which Flexbox property aligns items along the main axis?",
+              "options": {
+                "A": "justify-content",
+                "B": "align-items",
+                "C": "flex-wrap",
+                "D": "flex-shrink"
+              },
+              "correct_option": "A",
+              "correct_answer": "justify-content"
+            },
+            {
+              "id": 26,
+              "question": "What changes when flex-direction: column is set on a flex container?",
+              "options": {
+                "A": "Flex items stop wrapping lines",
+                "B": "The main axis becomes vertical",
+                "C": "gap applies only horizontally",
+                "D": "flex-grow stops functioning"
+              },
+              "correct_option": "B",
+              "correct_answer": "The main axis becomes vertical"
+            },
+            {
+              "id": 27,
+              "question": "In CSS Grid, what does 1fr represent when sizing grid tracks?",
+              "options": {
+                "A": "One fixed root em unit",
+                "B": "One percent of viewport height",
+                "C": "One share of remaining free space",
+                "D": "One pixel per device DPI"
+              },
+              "correct_option": "C",
+              "correct_answer": "One share of remaining free space"
+            },
+            {
+              "id": 28,
+              "question": "How does repeat(auto-fit, minmax(220px, 1fr)) differ from auto-fill when tracks are empty?",
+              "options": {
+                "A": "auto-fit locks column count to three",
+                "B": "auto-fill stretches items across tracks",
+                "C": "Both collapse empty tracks identically",
+                "D": "auto-fit collapses empty tracks to zero"
+              },
+              "correct_option": "D",
+              "correct_answer": "auto-fit collapses empty tracks to zero"
+            },
+            {
+              "id": 29,
+              "question": "What problem does CSS Subgrid (grid-template-columns: subgrid) solve?",
+              "options": {
+                "A": "Aligning nested items to parent grid tracks",
+                "B": "Centering single-axis toolbars",
+                "C": "Wrapping flex items onto new rows",
+                "D": "Defining named grid template areas"
+              },
+              "correct_option": "A",
+              "correct_answer": "Aligning nested items to parent grid tracks"
+            },
+            {
+              "id": 30,
+              "question": "When should Flexbox typically be chosen over CSS Grid in production layouts?",
+              "options": {
+                "A": "For full-page 2D dashboards",
+                "B": "For 1D navigation bars or button rows",
+                "C": "For overlapping multi-track cards",
+                "D": "For aligning nested subgrid columns"
+              },
+              "correct_option": "B",
+              "correct_answer": "For 1D navigation bars or button rows"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Responsive Web Design and Visual Polish",
+      "subtopics": [
+        {
+          "id": "4.1",
+          "title": "Responsive Design, Media/Container Queries, and Fluid Sizing",
+          "questions": [
+            {
+              "id": 31,
+              "question": "Which media query pattern characterizes a mobile-first CSS workflow?",
+              "options": {
+                "A": "max-width breakpoints",
+                "B": "device-aspect-ratio rules",
+                "C": "min-width breakpoints",
+                "D": "orientation: landscape only"
+              },
+              "correct_option": "C",
+              "correct_answer": "min-width breakpoints"
+            },
+            {
+              "id": 32,
+              "question": "How does @container differ from a standard @media query?",
+              "options": {
+                "A": "It queries the browser viewport width",
+                "B": "It replaces the viewport meta tag",
+                "C": "It runs only on print stylesheets",
+                "D": "It styles components by parent size"
+              },
+              "correct_option": "D",
+              "correct_answer": "It styles components by parent size"
+            },
+            {
+              "id": 33,
+              "question": "What do the three arguments of clamp(1rem, 2.5vw, 2rem) specify?",
+              "options": {
+                "A": "Minimum, preferred, and maximum values",
+                "B": "Top, horizontal, and bottom padding",
+                "C": "Start, middle, and end colors",
+                "D": "Delay, duration, and timing curve"
+              },
+              "correct_option": "A",
+              "correct_answer": "Minimum, preferred, and maximum values"
+            },
+            {
+              "id": 34,
+              "question": "Which accessibility media feature detects if a user requested minimal animation?",
+              "options": {
+                "A": "prefers-color-scheme",
+                "B": "prefers-reduced-motion",
+                "C": "min-width",
+                "D": "orientation"
+              },
+              "correct_option": "B",
+              "correct_answer": "prefers-reduced-motion"
+            },
+            {
+              "id": 35,
+              "question": "What does object-fit: cover do to an <img> inside a fixed-ratio container?",
+              "options": {
+                "A": "Stretches the image disproportionately",
+                "B": "Leaves blank letterbox margins",
+                "C": "Fills the box while cropping overflow",
+                "D": "Downscales the image to 16px"
+              },
+              "correct_option": "C",
+              "correct_answer": "Fills the box while cropping overflow"
+            },
+            {
+              "id": 36,
+              "question": "Why is the aspect-ratio property useful on responsive media containers?",
+              "options": {
+                "A": "It converts images into SVG paths",
+                "B": "It disables flexbox wrapping",
+                "C": "It compresses image file sizes",
+                "D": "It reserves proportional space before load"
+              },
+              "correct_option": "D",
+              "correct_answer": "It reserves proportional space before load"
+            }
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "Transforms, Transitions, Animations, Filters, and Blend Modes",
+          "questions": [
+            {
+              "id": 37,
+              "question": "Why is transform: translate() preferred over animating top or left for movement?",
+              "options": {
+                "A": "It runs on the GPU without layout reflow",
+                "B": "It automatically adds cubic-bezier easing",
+                "C": "It triggers full-page CSS repaint",
+                "D": "It works without transition-duration"
+              },
+              "correct_option": "A",
+              "correct_answer": "It runs on the GPU without layout reflow"
+            },
+            {
+              "id": 38,
+              "question": "Which CSS transition sub-property controls the acceleration curve of a change?",
+              "options": {
+                "A": "transition-property",
+                "B": "transition-timing-function",
+                "C": "transition-delay",
+                "D": "transition-duration"
+              },
+              "correct_option": "B",
+              "correct_answer": "transition-timing-function"
+            },
+            {
+              "id": 39,
+              "question": "How do @keyframes animations differ from CSS transitions?",
+              "options": {
+                "A": "Transitions loop infinitely by default",
+                "B": "@keyframes cannot animate transform",
+                "C": "@keyframes support multi-step timelines",
+                "D": "Transitions require JavaScript timers"
+              },
+              "correct_option": "C",
+              "correct_answer": "@keyframes support multi-step timelines"
+            },
+            {
+              "id": 40,
+              "question": "What visual effect does backdrop-filter: blur(8px) create?",
+              "options": {
+                "A": "It blurs only the element's text",
+                "B": "It sharpens the element's border",
+                "C": "It inverts the page background color",
+                "D": "It blurs content behind a translucent box"
+              },
+              "correct_option": "D",
+              "correct_answer": "It blurs content behind a translucent box"
+            },
+            {
+              "id": 41,
+              "question": "Which transform function rotates an element around its Z-axis in 2D space?",
+              "options": {
+                "A": "rotate()",
+                "B": "skew()",
+                "C": "scale()",
+                "D": "translate()"
+              },
+              "correct_option": "A",
+              "correct_answer": "rotate()"
+            },
+            {
+              "id": 42,
+              "question": "How does mix-blend-mode differ from filter: blur()?",
+              "options": {
+                "A": "mix-blend-mode sets animation frame rate",
+                "B": "mix-blend-mode blends pixels with layers below",
+                "C": "filter adjusts grid track sizing",
+                "D": "Both only affect SVG elements"
+              },
+              "correct_option": "B",
+              "correct_answer": "mix-blend-mode blends pixels with layers below"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "Scalable CSS Architecture and Mastery",
+      "subtopics": [
+        {
+          "id": "5.1",
+          "title": "Custom Properties, Nesting, Logical Properties, and Methodologies",
+          "questions": [
+            {
+              "id": 43,
+              "question": "How do CSS custom properties (--primary-color) differ from Sass variables ($primary)?",
+              "options": {
+                "A": "Sass variables update dynamically at runtime",
+                "B": "CSS variables cannot be scoped to elements",
+                "C": "CSS variables live in the DOM and cascade",
+                "D": "Sass variables are parsed by the browser"
+              },
+              "correct_option": "C",
+              "correct_answer": "CSS variables live in the DOM and cascade"
+            },
+            {
+              "id": 44,
+              "question": "What is the benefit of using margin-inline instead of margin-left and margin-right?",
+              "options": {
+                "A": "It disables margin collapsing",
+                "B": "It doubles spacing on mobile screens",
+                "C": "It removes margins in print mode",
+                "D": "It adapts automatically to RTL/LTR writing"
+              },
+              "correct_option": "D",
+              "correct_answer": "It adapts automatically to RTL/LTR writing"
+            },
+            {
+              "id": 45,
+              "question": "In BEM naming (.card__title--featured), what does '--featured' represent?",
+              "options": {
+                "A": "A Modifier indicating state or variant",
+                "B": "A root Block component",
+                "C": "An Element inside the block",
+                "D": "A CSS Cascade Layer name"
+              },
+              "correct_option": "A",
+              "correct_answer": "A Modifier indicating state or variant"
+            },
+            {
+              "id": 46,
+              "question": "What does native CSS nesting allow inside a parent ruleset?",
+              "options": {
+                "A": "Importing external Sass mixins",
+                "B": "Writing child and pseudo-class rules directly",
+                "C": "Bypassing specificity rules completely",
+                "D": "Compiling CSS into binary code"
+              },
+              "correct_option": "B",
+              "correct_answer": "Writing child and pseudo-class rules directly"
+            },
+            {
+              "id": 47,
+              "question": "Which approach characterizes utility-first CSS frameworks?",
+              "options": {
+                "A": "Writing deep descendant selectors",
+                "B": "Putting all styles inside inline tags",
+                "C": "Composing layouts from single-purpose classes",
+                "D": "Avoiding CSS custom properties"
+              },
+              "correct_option": "C",
+              "correct_answer": "Composing layouts from single-purpose classes"
+            },
+            {
+              "id": 48,
+              "question": "Which logical property corresponds to top and bottom padding in horizontal writing modes?",
+              "options": {
+                "A": "padding-inline",
+                "B": "padding-left",
+                "C": "margin-inline",
+                "D": "padding-block"
+              },
+              "correct_option": "D",
+              "correct_answer": "padding-block"
+            }
+          ]
+        },
+        {
+          "id": "5.2",
+          "title": "Resets, Feature Queries, Performance, and DevTools",
+          "questions": [
+            {
+              "id": 49,
+              "question": "How does Normalize.css differ from a traditional CSS Reset?",
+              "options": {
+                "A": "Normalize preserves useful browser defaults",
+                "B": "Normalize strips all margins to zero",
+                "C": "CSS Reset loads custom web fonts",
+                "D": "Both delete user-agent stylesheets"
+              },
+              "correct_option": "A",
+              "correct_answer": "Normalize preserves useful browser defaults"
+            },
+            {
+              "id": 50,
+              "question": "What does @supports (display: grid) check before applying its enclosed CSS rules?",
+              "options": {
+                "A": "Whether the user prefers dark mode",
+                "B": "Whether the browser supports that property",
+                "C": "Whether the viewport exceeds 768px",
+                "D": "Whether JavaScript is enabled"
+              },
+              "correct_option": "B",
+              "correct_answer": "Whether the browser supports that property"
+            },
+            {
+              "id": 51,
+              "question": "Which browser rendering phase recalculates element geometry and positions across the page?",
+              "options": {
+                "A": "Compositing",
+                "B": "Repaint",
+                "C": "Reflow (Layout)",
+                "D": "Tokenization"
+              },
+              "correct_option": "C",
+              "correct_answer": "Reflow (Layout)"
+            },
+            {
+              "id": 52,
+              "question": "Which two CSS properties can be animated purely on the GPU compositor thread?",
+              "options": {
+                "A": "width and height",
+                "B": "margin and padding",
+                "C": "top and left",
+                "D": "transform and opacity"
+              },
+              "correct_option": "D",
+              "correct_answer": "transform and opacity"
+            },
+            {
+              "id": 53,
+              "question": "Why should the will-change property be applied sparingly?",
+              "options": {
+                "A": "Overuse consumes excessive GPU memory",
+                "B": "It disables CSS media queries",
+                "C": "It blocks HTML parsing on load",
+                "D": "It resets custom properties"
+              },
+              "correct_option": "A",
+              "correct_answer": "Overuse consumes excessive GPU memory"
+            },
+            {
+              "id": 54,
+              "question": "Which Browser DevTools feature visually inspects box model spacing, Grid tracks, and Flex gaps?",
+              "options": {
+                "A": "Network waterfall chart",
+                "B": "Elements/Inspector layout overlays",
+                "C": "Application cookie storage",
+                "D": "Console stack trace"
+              },
+              "correct_option": "B",
+              "correct_answer": "Elements/Inspector layout overlays"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
