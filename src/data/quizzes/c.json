@@ -1,1 +1,914 @@
-[]
+{
+  "title": "First-Year C Programming Syllabus — MCQ Bank",
+  "subtitle": "Problem Solving Through Programming in C Complete 5-Unit Assessment",
+  "curriculum_level": "Undergraduate Curriculum Units I-V",
+  "metadata": {
+    "total_questions": 72,
+    "syllabus_scope_units": 5,
+    "subtopics_count": 12,
+    "questions_per_subtopic": 6,
+    "answer_distribution": {
+      "A": 18,
+      "B": 18,
+      "C": 18,
+      "D": 18
+    },
+    "max_consecutive_identical_answer": 2
+  },
+  "units": [
+    {
+      "unit_number": "UNIT-I",
+      "unit_title": "Introduction to Computing, Problem Solving & C Fundamentals",
+      "subtopics": [
+        {
+          "subtopic_id": "1.1",
+          "subtopic_title": "Computer Fundamentals, Problem Solving & Evolution of C",
+          "questions": [
+            {
+              "question_number": 1,
+              "question_text": "In Von Neumann architecture, which CPU component performs arithmetic and logical operations?",
+              "options": {
+                "A": "Control Unit",
+                "B": "Arithmetic Logic Unit",
+                "C": "Secondary Storage",
+                "D": "Program Loader"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 2,
+              "question_text": "Which system software combines object files and C standard libraries into an executable?",
+              "options": {
+                "A": "Assembler",
+                "B": "Preprocessor",
+                "C": "Linker",
+                "D": "Debugger"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 3,
+              "question_text": "In a standard flowchart, which symbol represents a conditional decision branch?",
+              "options": {
+                "A": "Diamond shape",
+                "B": "Oval terminal",
+                "C": "Rectangle box",
+                "D": "Parallelogram"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 4,
+              "question_text": "What is the primary purpose of a dry-run trace table before coding?",
+              "options": {
+                "A": "Translating C code into assembly",
+                "B": "Allocating heap memory dynamically",
+                "C": "Formatting printed console reports",
+                "D": "Tracking variable states step by step"
+              },
+              "correct_answer": "D"
+            },
+            {
+              "question_number": 5,
+              "question_text": "Who developed the C programming language at Bell Labs in 1972?",
+              "options": {
+                "A": "Dennis Ritchie",
+                "B": "Ken Thompson",
+                "C": "Bjarne Stroustrup",
+                "D": "James Gosling"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 6,
+              "question_text": "Which programming paradigm best characterizes the ISO C language?",
+              "options": {
+                "A": "Purely functional programming",
+                "B": "Structured procedural programming",
+                "C": "Logic constraint programming",
+                "D": "Object-oriented class hierarchy"
+              },
+              "correct_answer": "B"
+            }
+          ]
+        },
+        {
+          "subtopic_id": "1.2",
+          "subtopic_title": "Structure of a C Program, Tokens, Data Types & Compilation",
+          "questions": [
+            {
+              "question_number": 7,
+              "question_text": "What does returning 0 from int main(void) communicate to the operating system?",
+              "options": {
+                "A": "Memory allocation failed",
+                "B": "Input buffer is empty",
+                "C": "Program terminated successfully",
+                "D": "Compiler warnings occurred"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 8,
+              "question_text": "How many standard reserved keywords are defined in classic ANSI C?",
+              "options": {
+                "A": "16 keywords",
+                "B": "24 keywords",
+                "C": "48 keywords",
+                "D": "32 keywords"
+              },
+              "correct_answer": "D"
+            },
+            {
+              "question_number": 9,
+              "question_text": "Which escape sequence represents the null terminator character in C strings?",
+              "options": {
+                "A": "\\n",
+                "B": "\\0",
+                "C": "\\t",
+                "D": "\\\\"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 10,
+              "question_text": "Which type qualifier informs the compiler that a variable may change unexpectedly?",
+              "options": {
+                "A": "volatile",
+                "B": "typedef",
+                "C": "unsigned",
+                "D": "register"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 11,
+              "question_text": "Which file extension is produced by the C preprocessor stage before compilation?",
+              "options": {
+                "A": ".o object file",
+                "B": ".s assembly file",
+                "C": ".i expanded file",
+                "D": ".exe binary file"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 12,
+              "question_text": "Which keyword creates a new alias name for an existing C data type?",
+              "options": {
+                "A": "define",
+                "B": "const",
+                "C": "struct",
+                "D": "typedef"
+              },
+              "correct_answer": "D"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit_number": "UNIT-II",
+      "unit_title": "Operators, Console I/O, Decision Making & Loops",
+      "subtopics": [
+        {
+          "subtopic_id": "2.1",
+          "subtopic_title": "Operators, Expressions, Type Casting & Math Library",
+          "questions": [
+            {
+              "question_number": 13,
+              "question_text": "What is the result of the integer division expression 9 / 2 in C?",
+              "options": {
+                "A": "4",
+                "B": "4.5",
+                "C": "5",
+                "D": "1"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 14,
+              "question_text": "What does short-circuit evaluation guarantee for the expression (a && b)?",
+              "options": {
+                "A": "Both operands always evaluate",
+                "B": "b is skipped when a is false",
+                "C": "a is skipped when b is true",
+                "D": "Results are cast to double"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 15,
+              "question_text": "When is the sizeof operator evaluated for standard C data types?",
+              "options": {
+                "A": "Only during linking",
+                "B": "After program exit",
+                "C": "At compile time",
+                "D": "During user input"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 16,
+              "question_text": "Which expression using the ternary operator returns the larger of x and y?",
+              "options": {
+                "A": "(x > y) ? x : y",
+                "B": "(x > y) : x ? y",
+                "C": "(x > y) ? y : x",
+                "D": "(x < y) ? x : y"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 17,
+              "question_text": "How does the comma operator (a, b) evaluate its operands?",
+              "options": {
+                "A": "Right to left, returning a",
+                "B": "Randomly, returning their sum",
+                "C": "In parallel, returning void",
+                "D": "Left to right, returning b"
+              },
+              "correct_answer": "D"
+            },
+            {
+              "question_number": 18,
+              "question_text": "Which <math.h> function rounds a floating-point value down to the nearest integer?",
+              "options": {
+                "A": "ceil()",
+                "B": "fabs()",
+                "C": "floor()",
+                "D": "pow()"
+              },
+              "correct_answer": "C"
+            }
+          ]
+        },
+        {
+          "subtopic_id": "2.2",
+          "subtopic_title": "Formatted/Unformatted I/O, Branching, Loops & Debugging",
+          "questions": [
+            {
+              "question_number": 19,
+              "question_text": "Which printf() conversion specifier prints a memory pointer address?",
+              "options": {
+                "A": "%d",
+                "B": "%p",
+                "C": "%u",
+                "D": "%s"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 20,
+              "question_text": "What does the return value of scanf() indicate?",
+              "options": {
+                "A": "Total bytes read from stdin",
+                "B": "ASCII code of last key",
+                "C": "Exit status of the OS",
+                "D": "Count of successfully matched items"
+              },
+              "correct_answer": "D"
+            },
+            {
+              "question_number": 21,
+              "question_text": "In a nested if-else without braces, how is the dangling else matched?",
+              "options": {
+                "A": "With the nearest unmatched if",
+                "B": "With the outermost if block",
+                "C": "With the preceding switch case",
+                "D": "It causes a linker error"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 22,
+              "question_text": "Which loop construct is exit-controlled and always runs at least once?",
+              "options": {
+                "A": "while loop",
+                "B": "for loop",
+                "C": "do-while loop",
+                "D": "nested for loop"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 23,
+              "question_text": "What happens in a switch block when break is omitted after a matching case?",
+              "options": {
+                "A": "The loop exits immediately",
+                "B": "Execution falls through to next case",
+                "C": "A runtime error is thrown",
+                "D": "The default branch is skipped"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 24,
+              "question_text": "Which GCC flags enable helpful extra compiler warnings during debugging?",
+              "options": {
+                "A": "-o -c",
+                "B": "-lm -g",
+                "C": "-E -S",
+                "D": "-Wall -Wextra"
+              },
+              "correct_answer": "D"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit_number": "UNIT-III",
+      "unit_title": "Arrays, Strings, Pointers & User-Defined Types",
+      "subtopics": [
+        {
+          "subtopic_id": "3.1",
+          "subtopic_title": "One-Dimensional & Two-Dimensional Arrays and C Strings",
+          "questions": [
+            {
+              "question_number": 25,
+              "question_text": "How is the total number of elements in a static array arr calculated?",
+              "options": {
+                "A": "sizeof(arr) / sizeof(*arr)",
+                "B": "sizeof(arr) * sizeof(*arr)",
+                "C": "strlen(arr) + sizeof(arr)",
+                "D": "sizeof(*arr) / sizeof(arr)"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 26,
+              "question_text": "In what order are two-dimensional array elements stored in C memory?",
+              "options": {
+                "A": "Column-major order",
+                "B": "Diagonal-major order",
+                "C": "Row-major order",
+                "D": "Random heap order"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 27,
+              "question_text": "Which prerequisite must be satisfied before running binary search on an array?",
+              "options": {
+                "A": "Array length must be prime",
+                "B": "Array elements must be sorted",
+                "C": "Array must contain only strings",
+                "D": "Array must be dynamically resized"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 28,
+              "question_text": "Why is fgets() preferred over gets() when reading multi-word strings?",
+              "options": {
+                "A": "fgets() strips all spaces automatically",
+                "B": "fgets() sorts characters alphabetically",
+                "C": "fgets() converts strings to integers",
+                "D": "fgets() enforces a maximum buffer size"
+              },
+              "correct_answer": "D"
+            },
+            {
+              "question_number": 29,
+              "question_text": "What does strcmp(s1, s2) return when s1 and s2 are identical?",
+              "options": {
+                "A": "0",
+                "B": "1",
+                "C": "-1",
+                "D": "strlen(s1)"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 30,
+              "question_text": "Which <string.h> function splits a string into tokens using specified delimiters?",
+              "options": {
+                "A": "strchr()",
+                "B": "strcat()",
+                "C": "strtok()",
+                "D": "strncpy()"
+              },
+              "correct_answer": "C"
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.2",
+          "subtopic_title": "Pointers & Dynamic Memory Allocation",
+          "questions": [
+            {
+              "question_number": 31,
+              "question_text": "What is a generic void* pointer capable of holding in C?",
+              "options": {
+                "A": "Only integer array addresses",
+                "B": "The address of any data type",
+                "C": "Only string literal constants",
+                "D": "Only stack frame return values"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 32,
+              "question_text": "If int *p points to address 1000 on a 4-byte int system, what is (p + 2)?",
+              "options": {
+                "A": "1002",
+                "B": "1004",
+                "C": "1006",
+                "D": "1008"
+              },
+              "correct_answer": "D"
+            },
+            {
+              "question_number": 33,
+              "question_text": "How does *(arr + i) relate to standard array indexing?",
+              "options": {
+                "A": "It accesses the element at offset i",
+                "B": "It returns the array size in bytes",
+                "C": "It frees element i from the heap",
+                "D": "It casts the array to void*"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 34,
+              "question_text": "How does calloc() differ from malloc() when allocating heap memory?",
+              "options": {
+                "A": "calloc() allocates memory on the stack",
+                "B": "calloc() resizes an existing block",
+                "C": "calloc() initializes all bytes to zero",
+                "D": "calloc() frees memory automatically"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 35,
+              "question_text": "Which <stdlib.h> function changes the size of a previously allocated heap block?",
+              "options": {
+                "A": "malloc()",
+                "B": "realloc()",
+                "C": "calloc()",
+                "D": "free()"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 36,
+              "question_text": "What causes a dangling pointer bug after dynamic memory usage?",
+              "options": {
+                "A": "Checking a pointer against NULL",
+                "B": "Casting malloc() return value",
+                "C": "Using sizeof on a pointer",
+                "D": "Keeping a freed pointer non-NULL"
+              },
+              "correct_answer": "D"
+            }
+          ]
+        },
+        {
+          "subtopic_id": "3.3",
+          "subtopic_title": "Structures, Unions & Self-Referential Data Types",
+          "questions": [
+            {
+              "question_number": 37,
+              "question_text": "Which operator accesses a structure member through a pointer to that structure?",
+              "options": {
+                "A": "Dot operator (.)",
+                "B": "Scope operator (::)",
+                "C": "Arrow operator (->)",
+                "D": "Address operator (&)"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 38,
+              "question_text": "Why can the total size of a struct exceed the sum of its member sizes?",
+              "options": {
+                "A": "Compiler memory alignment padding",
+                "B": "Automatic string null termination",
+                "C": "Dynamic heap header overhead",
+                "D": "Hidden pointer reference counts"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 39,
+              "question_text": "How is memory allocated for the members of a C union?",
+              "options": {
+                "A": "Each member gets separate bytes",
+                "B": "All members share the largest size",
+                "C": "Members are stored in a linked list",
+                "D": "Only the first member uses memory"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 40,
+              "question_text": "Why is an enum tag often paired with a union inside a struct?",
+              "options": {
+                "A": "To expand union memory dynamically",
+                "B": "To bypass compiler type checking",
+                "C": "To enforce array bounds at runtime",
+                "D": "To track which union field is active"
+              },
+              "correct_answer": "D"
+            },
+            {
+              "question_number": 41,
+              "question_text": "What defines a self-referential structure in C?",
+              "options": {
+                "A": "It contains an array of integers",
+                "B": "It contains a pointer to its own type",
+                "C": "It inherits from a parent struct",
+                "D": "It shares memory with a union"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 42,
+              "question_text": "Which dynamic data structure is built directly from struct Node *next nodes?",
+              "options": {
+                "A": "Singly linked list",
+                "B": "Static lookup matrix",
+                "C": "Contiguous 2D array",
+                "D": "Compile-time enum table"
+              },
+              "correct_answer": "A"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit_number": "UNIT-IV",
+      "unit_title": "Modular Programming, Functions & Function Pointers",
+      "subtopics": [
+        {
+          "subtopic_id": "4.1",
+          "subtopic_title": "Functions, Parameter Passing, Storage Classes & Recursion",
+          "questions": [
+            {
+              "question_number": 43,
+              "question_text": "Why are function prototypes placed in .h header files?",
+              "options": {
+                "A": "To allocate heap memory early",
+                "B": "To execute functions at compile time",
+                "C": "To declare signatures before use",
+                "D": "To replace the main() entry point"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 44,
+              "question_text": "How does call by address allow a function to modify a caller's variable?",
+              "options": {
+                "A": "By declaring the variable as auto",
+                "B": "By copying the variable value twice",
+                "C": "By using a recursive base case",
+                "D": "By dereferencing the passed pointer"
+              },
+              "correct_answer": "D"
+            },
+            {
+              "question_number": 45,
+              "question_text": "What happens to a local static variable across multiple function calls?",
+              "options": {
+                "A": "It resets to zero each call",
+                "B": "It retains its value between calls",
+                "C": "It becomes visible to all files",
+                "D": "It is stored in CPU registers"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 46,
+              "question_text": "Which storage class declares a global variable defined in another .c source file?",
+              "options": {
+                "A": "extern",
+                "B": "auto",
+                "C": "register",
+                "D": "static"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 47,
+              "question_text": "What happens if a recursive function lacks a reachable base case?",
+              "options": {
+                "A": "It converts to a while loop",
+                "B": "It returns 0 automatically",
+                "C": "It causes stack overflow",
+                "D": "It triggers a preprocessor error"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 48,
+              "question_text": "Which classic recursive algorithm requires 2^n - 1 moves for n disks?",
+              "options": {
+                "A": "Binary search",
+                "B": "Euclidean GCD",
+                "C": "Bubble sort",
+                "D": "Tower of Hanoi"
+              },
+              "correct_answer": "D"
+            }
+          ]
+        },
+        {
+          "subtopic_id": "4.2",
+          "subtopic_title": "Function Pointers, Callbacks & Variadic Functions",
+          "questions": [
+            {
+              "question_number": 49,
+              "question_text": "Which declaration defines fp as a pointer to a function taking two ints and returning int?",
+              "options": {
+                "A": "int *fp(int, int);",
+                "B": "int (*fp)(int, int);",
+                "C": "int fp*(int, int);",
+                "D": "(*int) fp(int, int);"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 50,
+              "question_text": "What is a common practical use of an array of function pointers?",
+              "options": {
+                "A": "Menu-driven dispatch jump tables",
+                "B": "Storing null-terminated strings",
+                "C": "Defining 2D matrix dimensions",
+                "D": "Checking header include guards"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 51,
+              "question_text": "What signature must a comparator callback have for standard library qsort()?",
+              "options": {
+                "A": "void cmp(void *a, void *b)",
+                "B": "int cmp(int a, int b)",
+                "C": "int cmp(const void *a, const void *b)",
+                "D": "bool cmp(const char *a)"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 52,
+              "question_text": "What value should a qsort() comparator return when the first element precedes the second?",
+              "options": {
+                "A": "A positive integer",
+                "B": "Zero",
+                "C": "NULL",
+                "D": "A negative integer"
+              },
+              "correct_answer": "D"
+            },
+            {
+              "question_number": 53,
+              "question_text": "Which <stdarg.h> macro initializes a va_list before reading variadic arguments?",
+              "options": {
+                "A": "va_arg",
+                "B": "va_start",
+                "C": "va_end",
+                "D": "va_copy"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 54,
+              "question_text": "Why must va_end() be called before a variadic function returns?",
+              "options": {
+                "A": "To clean up the va_list state",
+                "B": "To sort the passed arguments",
+                "C": "To cast arguments to double",
+                "D": "To allocate stack memory"
+              },
+              "correct_answer": "A"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit_number": "UNIT-V",
+      "unit_title": "File Handling, Bitwise Operations, Errors & Preprocessor",
+      "subtopics": [
+        {
+          "subtopic_id": "5.1",
+          "subtopic_title": "Text & Binary File Handling (<stdio.h>)",
+          "questions": [
+            {
+              "question_number": 55,
+              "question_text": "What happens when fopen(\"data.txt\", \"w\") opens an existing file?",
+              "options": {
+                "A": "New data appends to the end",
+                "B": "It opens in read-only mode",
+                "C": "Existing contents are truncated",
+                "D": "fopen() returns NULL always"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 56,
+              "question_text": "Which fopen() mode opens a binary file for both reading and updating without truncation?",
+              "options": {
+                "A": "\"wb\"",
+                "B": "\"ab\"",
+                "C": "\"r\"",
+                "D": "\"rb+\""
+              },
+              "correct_answer": "D"
+            },
+            {
+              "question_number": 57,
+              "question_text": "Which <stdio.h> functions are best suited for writing and reading struct blocks to binary files?",
+              "options": {
+                "A": "fprintf() and fscanf()",
+                "B": "fwrite() and fread()",
+                "C": "fputs() and fgets()",
+                "D": "fputc() and fgetc()"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 58,
+              "question_text": "Which fseek() origin constant moves the file pointer relative to the end of the file?",
+              "options": {
+                "A": "SEEK_END",
+                "B": "SEEK_SET",
+                "C": "SEEK_CUR",
+                "D": "SEEK_TOP"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 59,
+              "question_text": "What does ftell(fp) return for an open binary stream?",
+              "options": {
+                "A": "Total line count in file",
+                "B": "Last character read from disk",
+                "C": "Current byte offset in stream",
+                "D": "Remaining free disk space"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 60,
+              "question_text": "What does rewind(fp) perform on an open file stream?",
+              "options": {
+                "A": "Closes and deletes the file",
+                "B": "Flushes output to stderr",
+                "C": "Truncates the file to zero",
+                "D": "Resets position to file start"
+              },
+              "correct_answer": "D"
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.2",
+          "subtopic_title": "Error Handling, Diagnostics & Standard Utilities",
+          "questions": [
+            {
+              "question_number": 61,
+              "question_text": "Which header defines the global errno variable for inspecting system error codes?",
+              "options": {
+                "A": "<assert.h>",
+                "B": "<errno.h>",
+                "C": "<setjmp.h>",
+                "D": "<stdarg.h>"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 62,
+              "question_text": "What does perror(\"Open failed\") print to stderr?",
+              "options": {
+                "A": "The prefix plus system error message",
+                "B": "Only the integer value of errno",
+                "C": "A full stack trace of main()",
+                "D": "The contents of the last file"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 63,
+              "question_text": "How does strerror(errno) differ from perror()?",
+              "options": {
+                "A": "strerror() terminates the program",
+                "B": "strerror() writes directly to stdout",
+                "C": "strerror() returns the error string",
+                "D": "strerror() clears all file buffers"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 64,
+              "question_text": "Which macro disables runtime assert() checks in production builds?",
+              "options": {
+                "A": "DEBUG",
+                "B": "STATIC",
+                "C": "INLINE",
+                "D": "NDEBUG"
+              },
+              "correct_answer": "D"
+            },
+            {
+              "question_number": 65,
+              "question_text": "When is _Static_assert evaluated in C11 and later?",
+              "options": {
+                "A": "At compile time",
+                "B": "At program exit",
+                "C": "During fread() calls",
+                "D": "Inside signal handlers"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 66,
+              "question_text": "What is the purpose of atexit(cleanup_fn) in C?",
+              "options": {
+                "A": "To jump back to setjmp()",
+                "B": "To register a normal-exit handler",
+                "C": "To abort on failed assertions",
+                "D": "To print errno on startup"
+              },
+              "correct_answer": "B"
+            }
+          ]
+        },
+        {
+          "subtopic_id": "5.3",
+          "subtopic_title": "Bitwise Operations, Bit Fields, Enums, CLI Arguments & Preprocessor",
+          "questions": [
+            {
+              "question_number": 67,
+              "question_text": "Which bitwise expression checks whether an integer n is odd?",
+              "options": {
+                "A": "(n | 1) == 0",
+                "B": "(n ^ 1) == 0",
+                "C": "(n & 1) == 1",
+                "D": "(~n) == 1"
+              },
+              "correct_answer": "C"
+            },
+            {
+              "question_number": 68,
+              "question_text": "Which bitwise operation toggles bit k of integer x without affecting other bits?",
+              "options": {
+                "A": "x &= (1 << k)",
+                "B": "x |= (1 << k)",
+                "C": "x >>= k",
+                "D": "x ^= (1 << k)"
+              },
+              "correct_answer": "D"
+            },
+            {
+              "question_number": 69,
+              "question_text": "What is the primary purpose of struct bit fields in C?",
+              "options": {
+                "A": "Packing compact flag bits tightly",
+                "B": "Sorting enum constants automatically",
+                "C": "Allocating dynamic heap arrays",
+                "D": "Parsing command-line strings"
+              },
+              "correct_answer": "A"
+            },
+            {
+              "question_number": 70,
+              "question_text": "In int main(int argc, char *argv[]), what does argv point to at index 0?",
+              "options": {
+                "A": "The first numeric argument",
+                "B": "The program's invocation name",
+                "C": "The total argument count",
+                "D": "A NULL sentinel pointer"
+              },
+              "correct_answer": "B"
+            },
+            {
+              "question_number": 71,
+              "question_text": "Why should parameterized macros wrap both parameters and the entire body in parentheses?",
+              "options": {
+                "A": "To reduce executable file size",
+                "B": "To enable recursive macro calls",
+                "C": "To convert macros into functions",
+                "D": "To prevent operator precedence bugs"
+              },
+              "correct_answer": "D"
+            },
+            {
+              "question_number": 72,
+              "question_text": "Which preprocessor pattern prevents a header file from being included multiple times?",
+              "options": {
+                "A": "#undef and #line",
+                "B": "#pragma and #error",
+                "C": "#ifndef, #define, and #endif",
+                "D": "#ifdef and #elif"
+              },
+              "correct_answer": "C"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
