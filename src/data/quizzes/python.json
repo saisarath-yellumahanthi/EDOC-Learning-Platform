@@ -1,1 +1,984 @@
-[]
+{
+  "title": "Python Programming Syllabus — MCQ Bank",
+  "subject": "Python Programming",
+  "metadata": {
+    "total_units": 5,
+    "total_subtopics": 12,
+    "total_questions": 72,
+    "questions_per_subtopic": 6,
+    "answer_distribution": {
+      "A": 18,
+      "B": 18,
+      "C": 18,
+      "D": 18
+    }
+  },
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "Problem Solving and Introduction to Python",
+      "subtopics": [
+        {
+          "id": "1.1",
+          "title": "Language Development, Multi-Paradigm Programming, and Version History",
+          "questions": [
+            {
+              "id": 1,
+              "question": "Which programming paradigm focuses on composing pure functions and avoiding shared mutable state?",
+              "options": {
+                "A": "Procedural programming",
+                "B": "Functional programming",
+                "C": "Assembly programming",
+                "D": "Imperative scripting"
+              },
+              "correct_option": "B",
+              "correct_answer": "Functional programming"
+            },
+            {
+              "id": 2,
+              "question": "In problem-solving methodology, what is an algorithm?",
+              "options": {
+                "A": "A compiled binary executable",
+                "B": "A visual UML class diagram",
+                "C": "A finite step-by-step procedure",
+                "D": "A runtime memory exception"
+              },
+              "correct_option": "C",
+              "correct_answer": "A finite step-by-step procedure"
+            },
+            {
+              "id": 3,
+              "question": "Which major difference separates Python 3 from Python 2?",
+              "options": {
+                "A": "Python 3 uses print() as a function",
+                "B": "Python 3 removes all loop constructs",
+                "C": "Python 2 enforces strict type hints",
+                "D": "Python 2 uses Unicode by default"
+              },
+              "correct_option": "A",
+              "correct_answer": "Python 3 uses print() as a function"
+            },
+            {
+              "id": 4,
+              "question": "Why is Python classified as a multi-paradigm language?",
+              "options": {
+                "A": "It compiles directly to x86 machine code",
+                "B": "It requires manual pointer arithmetic",
+                "C": "It runs only inside web browsers",
+                "D": "It supports procedural, OOP, and functional styles"
+              },
+              "correct_option": "D",
+              "correct_answer": "It supports procedural, OOP, and functional styles"
+            },
+            {
+              "id": 5,
+              "question": "Which division behavior changed in Python 3 compared to Python 2?",
+              "options": {
+                "A": "5 / 2 always returns 2.5 float",
+                "B": "5 / 2 raises a SyntaxError",
+                "C": "5 / 2 performs integer floor division",
+                "D": "5 / 2 returns a complex number"
+              },
+              "correct_option": "A",
+              "correct_answer": "5 / 2 always returns 2.5 float"
+            },
+            {
+              "id": 6,
+              "question": "How does Python 3 represent standard text strings (str) by default?",
+              "options": {
+                "A": "7-bit ASCII byte arrays",
+                "B": "UTF-8/Unicode character sequences",
+                "C": "Fixed-length C character arrays",
+                "D": "Windows-1252 encoded buffers"
+              },
+              "correct_option": "B",
+              "correct_answer": "UTF-8/Unicode character sequences"
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "title": "PVM, Syntax, Dynamic Typing, Data Types, and Execution",
+          "questions": [
+            {
+              "id": 7,
+              "question": "What is the primary role of the Python Virtual Machine (PVM)?",
+              "options": {
+                "A": "Formatting source indentation automatically",
+                "B": "Downloading packages from PyPI",
+                "C": "Executing compiled Python bytecode",
+                "D": "Converting Python directly to C++"
+              },
+              "correct_option": "C",
+              "correct_answer": "Executing compiled Python bytecode"
+            },
+            {
+              "id": 8,
+              "question": "How does Python's interactive mode differ from script mode?",
+              "options": {
+                "A": "Interactive mode executes lines immediately",
+                "B": "Script mode skips syntax checking",
+                "C": "Interactive mode compiles to .exe files",
+                "D": "Script mode disables standard output"
+              },
+              "correct_option": "A",
+              "correct_answer": "Interactive mode executes lines immediately"
+            },
+            {
+              "id": 9,
+              "question": "How does Python define code blocks for loops, functions, and conditionals?",
+              "options": {
+                "A": "Using curly braces { and }",
+                "B": "Using begin and end keywords",
+                "C": "Using semicolons at line ends",
+                "D": "Using consistent leading indentation"
+              },
+              "correct_option": "D",
+              "correct_answer": "Using consistent leading indentation"
+            },
+            {
+              "id": 10,
+              "question": "What does dynamic typing mean in Python?",
+              "options": {
+                "A": "Variables cannot change values once set",
+                "B": "Variable types are bound to objects at runtime",
+                "C": "All variables must declare explicit types",
+                "D": "Numeric types are converted to strings"
+              },
+              "correct_option": "B",
+              "correct_answer": "Variable types are bound to objects at runtime"
+            },
+            {
+              "id": 11,
+              "question": "Which naming convention signals that a Python variable should be treated as a constant?",
+              "options": {
+                "A": "Leading double underscores",
+                "B": "CamelCase starting with lowercase",
+                "C": "ALL_CAPS with underscores",
+                "D": "Trailing dollar sign suffix"
+              },
+              "correct_option": "C",
+              "correct_answer": "ALL_CAPS with underscores"
+            },
+            {
+              "id": 12,
+              "question": "Which built-in Python type represents the absence of a value?",
+              "options": {
+                "A": "null",
+                "B": "void",
+                "C": "empty",
+                "D": "None"
+              },
+              "correct_option": "D",
+              "correct_answer": "None"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Operators, Input/Output, and Decision Making",
+      "subtopics": [
+        {
+          "id": "2.1",
+          "title": "Operators and Built-in Functions",
+          "questions": [
+            {
+              "id": 13,
+              "question": "What is the difference between the == and is operators in Python?",
+              "options": {
+                "A": "== compares values; is compares object identity",
+                "B": "== compares types; is compares string length",
+                "C": "== assigns variables; is tests membership",
+                "D": "Both operators always behave identically"
+              },
+              "correct_option": "A",
+              "correct_answer": "== compares values; is compares object identity"
+            },
+            {
+              "id": 14,
+              "question": "Which operator checks whether an item exists inside a list, tuple, or string?",
+              "options": {
+                "A": "is",
+                "B": "in",
+                "C": "as",
+                "D": "or"
+              },
+              "correct_option": "B",
+              "correct_answer": "in"
+            },
+            {
+              "id": 15,
+              "question": "What does the floor division operator // return for 7 // 2?",
+              "options": {
+                "A": "3.5",
+                "B": "1",
+                "C": "3",
+                "D": "4"
+              },
+              "correct_option": "C",
+              "correct_answer": "3"
+            },
+            {
+              "id": 16,
+              "question": "Which expression demonstrates Python's conditional (ternary) operator?",
+              "options": {
+                "A": "x > 0 ? 'pos' : 'neg'",
+                "B": "if x > 0 then 'pos' else 'neg'",
+                "C": "switch(x) { 'pos', 'neg' }",
+                "D": "'pos' if x > 0 else 'neg'"
+              },
+              "correct_option": "D",
+              "correct_answer": "'pos' if x > 0 else 'neg'"
+            },
+            {
+              "id": 17,
+              "question": "Which built-in function returns the number of items in a container or string?",
+              "options": {
+                "A": "len()",
+                "B": "type()",
+                "C": "abs()",
+                "D": "round()"
+              },
+              "correct_option": "A",
+              "correct_answer": "len()"
+            },
+            {
+              "id": 18,
+              "question": "What does round(3.14159, 2) evaluate to in Python?",
+              "options": {
+                "A": "3",
+                "B": "3.1",
+                "C": "3.14",
+                "D": "3.15"
+              },
+              "correct_option": "C",
+              "correct_answer": "3.14"
+            }
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "Data Input/Output, Control Flow, Loops, and Debugging",
+          "questions": [
+            {
+              "id": 19,
+              "question": "What data type does the built-in input() function always return?",
+              "options": {
+                "A": "int",
+                "B": "str",
+                "C": "float",
+                "D": "bool"
+              },
+              "correct_option": "B",
+              "correct_answer": "str"
+            },
+            {
+              "id": 20,
+              "question": "Which syntax formats a variable name inside an f-string?",
+              "options": {
+                "A": "f'Hello {name}'",
+                "B": "f'Hello $(name)'",
+                "C": "f'Hello %name%'",
+                "D": "f'Hello [name]'"
+              },
+              "correct_option": "A",
+              "correct_answer": "f'Hello {name}'"
+            },
+            {
+              "id": 21,
+              "question": "When does the else block attached to a for or while loop execute?",
+              "options": {
+                "A": "Only when a break statement runs",
+                "B": "On every single loop iteration",
+                "C": "When the loop raises an exception",
+                "D": "When the loop finishes without break"
+              },
+              "correct_option": "D",
+              "correct_answer": "When the loop finishes without break"
+            },
+            {
+              "id": 22,
+              "question": "What is the purpose of the pass statement in Python?",
+              "options": {
+                "A": "To exit a loop immediately",
+                "B": "To act as a null placeholder statement",
+                "C": "To skip to the next iteration",
+                "D": "To raise a runtime exception"
+              },
+              "correct_option": "B",
+              "correct_answer": "To act as a null placeholder statement"
+            },
+            {
+              "id": 23,
+              "question": "Which structural pattern-matching construct was introduced in Python 3.10?",
+              "options": {
+                "A": "switch-case",
+                "B": "select-when",
+                "C": "match-case",
+                "D": "when-then"
+              },
+              "correct_option": "C",
+              "correct_answer": "match-case"
+            },
+            {
+              "id": 24,
+              "question": "Which standard library module provides an interactive source-code debugger?",
+              "options": {
+                "A": "re",
+                "B": "json",
+                "C": "math",
+                "D": "pdb"
+              },
+              "correct_option": "D",
+              "correct_answer": "pdb"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "Strings and Core Data Structures",
+      "subtopics": [
+        {
+          "id": "3.1",
+          "title": "Strings, Slicing, Methods, and Regular Expressions",
+          "questions": [
+            {
+              "id": 25,
+              "question": "What does the slice 'Python'[1:4] return?",
+              "options": {
+                "A": "'yth'",
+                "B": "'Pyt'",
+                "C": "'ytho'",
+                "D": "'tho'"
+              },
+              "correct_option": "A",
+              "correct_answer": "'yth'"
+            },
+            {
+              "id": 26,
+              "question": "Why does attempting s[0] = 'J' on a string raise a TypeError?",
+              "options": {
+                "A": "Strings use 1-based indexing",
+                "B": "Strings only hold numeric digits",
+                "C": "Strings are immutable objects",
+                "D": "Strings cannot be sliced"
+              },
+              "correct_option": "C",
+              "correct_answer": "Strings are immutable objects"
+            },
+            {
+              "id": 27,
+              "question": "Which string method removes leading and trailing whitespace characters?",
+              "options": {
+                "A": "split()",
+                "B": "strip()",
+                "C": "join()",
+                "D": "replace()"
+              },
+              "correct_option": "B",
+              "correct_answer": "strip()"
+            },
+            {
+              "id": 28,
+              "question": "What does '-'.join(['a', 'b', 'c']) produce?",
+              "options": {
+                "A": "['a-', 'b-', 'c']",
+                "B": "'abc-'",
+                "C": "'a b c'",
+                "D": "'a-b-c'"
+              },
+              "correct_option": "D",
+              "correct_answer": "'a-b-c'"
+            },
+            {
+              "id": 29,
+              "question": "Which module provides regular expression pattern matching in Python?",
+              "options": {
+                "A": "re",
+                "B": "os",
+                "C": "sys",
+                "D": "io"
+              },
+              "correct_option": "A",
+              "correct_answer": "re"
+            },
+            {
+              "id": 30,
+              "question": "What does negative index s[-1] access on a non-empty string s?",
+              "options": {
+                "A": "The first character",
+                "B": "The middle character",
+                "C": "The last character",
+                "D": "An empty string"
+              },
+              "correct_option": "C",
+              "correct_answer": "The last character"
+            }
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "Built-in Collections (Lists, Tuples, Sets, and Dictionaries)",
+          "questions": [
+            {
+              "id": 31,
+              "question": "Which syntax creates a list of squares for numbers 0 through 4?",
+              "options": {
+                "A": "[x**2 for x in range(5)]",
+                "B": "{x**2 : x in range(5)}",
+                "C": "(x**2 for x in range(5))",
+                "D": "<x**2 for x in range(5)>"
+              },
+              "correct_option": "A",
+              "correct_answer": "[x**2 for x in range(5)]"
+            },
+            {
+              "id": 32,
+              "question": "How does a tuple differ from a list in Python?",
+              "options": {
+                "A": "Tuples cannot hold mixed types",
+                "B": "Tuples are immutable sequences",
+                "C": "Tuples do not support indexing",
+                "D": "Tuples remove duplicate items"
+              },
+              "correct_option": "B",
+              "correct_answer": "Tuples are immutable sequences"
+            },
+            {
+              "id": 33,
+              "question": "What characteristic defines a Python set?",
+              "options": {
+                "A": "Ordered sequence allowing duplicates",
+                "B": "Key-value mapping sorted by key",
+                "C": "Immutable fixed-size array",
+                "D": "Unordered collection of unique elements"
+              },
+              "correct_option": "D",
+              "correct_answer": "Unordered collection of unique elements"
+            },
+            {
+              "id": 34,
+              "question": "Which dictionary method safely retrieves a value with a fallback if the key is missing?",
+              "options": {
+                "A": "dict.keys()",
+                "B": "dict.popitem()",
+                "C": "dict.get(key, default)",
+                "D": "dict.update()"
+              },
+              "correct_option": "C",
+              "correct_answer": "dict.get(key, default)"
+            },
+            {
+              "id": 35,
+              "question": "What happens during tuple unpacking: a, b = (10, 20)?",
+              "options": {
+                "A": "a becomes (10, 20) and b is None",
+                "B": "a becomes 10 and b becomes 20",
+                "C": "A TypeError is raised",
+                "D": "Both a and b equal 10"
+              },
+              "correct_option": "B",
+              "correct_answer": "a becomes 10 and b becomes 20"
+            },
+            {
+              "id": 36,
+              "question": "Which expression creates a set comprehension of unique even numbers?",
+              "options": {
+                "A": "[x for x in nums if x % 2 == 0]",
+                "B": "(x for x in nums if x % 2 == 0)",
+                "C": "{x: x for x in nums}",
+                "D": "{x for x in nums if x % 2 == 0}"
+              },
+              "correct_option": "D",
+              "correct_answer": "{x for x in nums if x % 2 == 0}"
+            }
+          ]
+        },
+        {
+          "id": "3.3",
+          "title": "Object References, Mutability, and Shallow vs. Deep Copy",
+          "questions": [
+            {
+              "id": 37,
+              "question": "After b = a where a = ['x', 'y'], what happens when b.append('z') runs?",
+              "options": {
+                "A": "Only b changes; a stays ['x', 'y']",
+                "B": "Both a and b reference ['x', 'y', 'z']",
+                "C": "A CopyError is raised",
+                "D": "a becomes empty []"
+              },
+              "correct_option": "B",
+              "correct_answer": "Both a and b reference ['x', 'y', 'z']"
+            },
+            {
+              "id": 38,
+              "question": "Which of the following Python data types is mutable?",
+              "options": {
+                "A": "list",
+                "B": "tuple",
+                "C": "str",
+                "D": "int"
+              },
+              "correct_option": "A",
+              "correct_answer": "list"
+            },
+            {
+              "id": 39,
+              "question": "How does copy.copy() behave on a list containing nested lists?",
+              "options": {
+                "A": "It duplicates every nested list recursively",
+                "B": "It converts nested lists into tuples",
+                "C": "It copies the outer list but shares inner references",
+                "D": "It freezes the original list"
+              },
+              "correct_option": "C",
+              "correct_answer": "It copies the outer list but shares inner references"
+            },
+            {
+              "id": 40,
+              "question": "Which function creates a completely independent clone of nested mutable objects?",
+              "options": {
+                "A": "list.copy()",
+                "B": "copy.copy()",
+                "C": "dict.fromkeys()",
+                "D": "copy.deepcopy()"
+              },
+              "correct_option": "D",
+              "correct_answer": "copy.deepcopy()"
+            },
+            {
+              "id": 41,
+              "question": "What does the built-in id(obj) function return in CPython?",
+              "options": {
+                "A": "The unique integer memory identity of obj",
+                "B": "The total byte size of obj",
+                "C": "The class name string of obj",
+                "D": "The reference count of obj"
+              },
+              "correct_option": "A",
+              "correct_answer": "The unique integer memory identity of obj"
+            },
+            {
+              "id": 42,
+              "question": "Why can a tuple containing a list still have its inner list modified?",
+              "options": {
+                "A": "Tuples convert inner lists to sets",
+                "B": "The tuple holds a reference to a mutable list",
+                "C": "Tuples are actually mutable",
+                "D": "Python ignores immutability in loops"
+              },
+              "correct_option": "B",
+              "correct_answer": "The tuple holds a reference to a mutable list"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Functions, Modules, and Object-Oriented Programming",
+      "subtopics": [
+        {
+          "id": "4.1",
+          "title": "Functions, Arguments, Scope (LEGB), Closures, and Decorators",
+          "questions": [
+            {
+              "id": 43,
+              "question": "What type does *args collect inside a Python function?",
+              "options": {
+                "A": "A dictionary of keyword arguments",
+                "B": "A set of unique values",
+                "C": "A tuple of positional arguments",
+                "D": "A string of raw source code"
+              },
+              "correct_option": "C",
+              "correct_answer": "A tuple of positional arguments"
+            },
+            {
+              "id": 44,
+              "question": "What type does **kwargs collect inside a Python function?",
+              "options": {
+                "A": "A dictionary of keyword arguments",
+                "B": "A list of positional arguments",
+                "C": "A tuple of default values",
+                "D": "An iterator of return values"
+              },
+              "correct_option": "A",
+              "correct_answer": "A dictionary of keyword arguments"
+            },
+            {
+              "id": 45,
+              "question": "In Python's LEGB scope resolution rule, what does the 'E' stand for?",
+              "options": {
+                "A": "External",
+                "B": "Exception",
+                "C": "Executable",
+                "D": "Enclosing"
+              },
+              "correct_option": "D",
+              "correct_answer": "Enclosing"
+            },
+            {
+              "id": 46,
+              "question": "Which keyword allows an inner nested function to rebind a variable in its enclosing function's scope?",
+              "options": {
+                "A": "global",
+                "B": "nonlocal",
+                "C": "static",
+                "D": "outer"
+              },
+              "correct_option": "B",
+              "correct_answer": "nonlocal"
+            },
+            {
+              "id": 47,
+              "question": "What is a Python decorator?",
+              "options": {
+                "A": "A comment block starting with #",
+                "B": "A class attribute marked private",
+                "C": "A callable that wraps and extends another function",
+                "D": "A loop that yields items lazily"
+              },
+              "correct_option": "C",
+              "correct_answer": "A callable that wraps and extends another function"
+            },
+            {
+              "id": 48,
+              "question": "Which higher-order function applies a function to every item in an iterable?",
+              "options": {
+                "A": "filter()",
+                "B": "reduce()",
+                "C": "lambda()",
+                "D": "map()"
+              },
+              "correct_option": "D",
+              "correct_answer": "map()"
+            }
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "Modules, Packages, and Object-Oriented Programming",
+          "questions": [
+            {
+              "id": 49,
+              "question": "What is the primary purpose of a Python virtual environment (venv)?",
+              "options": {
+                "A": "Isolating project dependencies per workspace",
+                "B": "Compiling Python to native machine code",
+                "C": "Running multiple CPU threads without GIL",
+                "D": "Encrypting source files before distribution"
+              },
+              "correct_option": "A",
+              "correct_answer": "Isolating project dependencies per workspace"
+            },
+            {
+              "id": 50,
+              "question": "What role does __init__ play in a Python class?",
+              "options": {
+                "A": "It deletes the object from memory",
+                "B": "It initializes a newly created instance",
+                "C": "It defines a static class constant",
+                "D": "It imports external library modules"
+              },
+              "correct_option": "B",
+              "correct_answer": "It initializes a newly created instance"
+            },
+            {
+              "id": 51,
+              "question": "What does the first parameter self represent inside an instance method?",
+              "options": {
+                "A": "The parent superclass",
+                "B": "The enclosing module",
+                "C": "The current object instance",
+                "D": "The class definition itself"
+              },
+              "correct_option": "C",
+              "correct_answer": "The current object instance"
+            },
+            {
+              "id": 52,
+              "question": "Which decorator defines a method that receives the class (cls) as its first argument?",
+              "options": {
+                "A": "@staticmethod",
+                "B": "@property",
+                "C": "@abstractmethod",
+                "D": "@classmethod"
+              },
+              "correct_option": "D",
+              "correct_answer": "@classmethod"
+            },
+            {
+              "id": 53,
+              "question": "Which special (dunder) method defines the human-readable string returned by str(obj)?",
+              "options": {
+                "A": "__str__",
+                "B": "__len__",
+                "C": "__call__",
+                "D": "__eq__"
+              },
+              "correct_option": "A",
+              "correct_answer": "__str__"
+            },
+            {
+              "id": 54,
+              "question": "What is method overriding in object-oriented Python?",
+              "options": {
+                "A": "Defining two functions with the same name in a module",
+                "B": "Redefining a parent class method in a child class",
+                "C": "Passing *args to a static method",
+                "D": "Calling a private method from outside a class"
+              },
+              "correct_option": "B",
+              "correct_answer": "Redefining a parent class method in a child class"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "File Handling, Exceptions, and Advanced Features",
+      "subtopics": [
+        {
+          "id": "5.1",
+          "title": "File Handling, Context Managers, Formats, and Serialization",
+          "questions": [
+            {
+              "id": 55,
+              "question": "Why is opening a file with a 'with open(...) as f:' context manager recommended?",
+              "options": {
+                "A": "It automatically closes the file even on errors",
+                "B": "It converts binary files into JSON",
+                "C": "It doubles disk read speed automatically",
+                "D": "It encrypts file contents on save"
+              },
+              "correct_option": "A",
+              "correct_answer": "It automatically closes the file even on errors"
+            },
+            {
+              "id": 56,
+              "question": "Which file mode opens a file for reading in raw binary format?",
+              "options": {
+                "A": "'wt'",
+                "B": "'a+'",
+                "C": "'rb'",
+                "D": "'x'"
+              },
+              "correct_option": "C",
+              "correct_answer": "'rb'"
+            },
+            {
+              "id": 57,
+              "question": "What do the file pointer methods tell() and seek() do?",
+              "options": {
+                "A": "tell() renames files; seek() deletes them",
+                "B": "tell() reports current offset; seek() moves it",
+                "C": "tell() reads lines; seek() flushes buffers",
+                "D": "tell() counts words; seek() sorts rows"
+              },
+              "correct_option": "B",
+              "correct_answer": "tell() reports current offset; seek() moves it"
+            },
+            {
+              "id": 58,
+              "question": "Which standard library module serializes Python objects into a byte stream?",
+              "options": {
+                "A": "csv",
+                "B": "json",
+                "C": "re",
+                "D": "pickle"
+              },
+              "correct_option": "D",
+              "correct_answer": "pickle"
+            },
+            {
+              "id": 59,
+              "question": "Which json module function converts a Python dictionary into a JSON-formatted string?",
+              "options": {
+                "A": "json.dumps()",
+                "B": "json.loads()",
+                "C": "json.load()",
+                "D": "json.decode()"
+              },
+              "correct_option": "A",
+              "correct_answer": "json.dumps()"
+            },
+            {
+              "id": 60,
+              "question": "Which module reads and writes comma-separated tabular data files in Python?",
+              "options": {
+                "A": "pickle",
+                "B": "typing",
+                "C": "csv",
+                "D": "enum"
+              },
+              "correct_option": "C",
+              "correct_answer": "csv"
+            }
+          ]
+        },
+        {
+          "id": "5.2",
+          "title": "Bitwise Operations, Exception Handling, and Assertions",
+          "questions": [
+            {
+              "id": 61,
+              "question": "What does the bitwise left-shift expression 3 << 2 evaluate to?",
+              "options": {
+                "A": "6",
+                "B": "12",
+                "C": "5",
+                "D": "1"
+              },
+              "correct_option": "B",
+              "correct_answer": "12"
+            },
+            {
+              "id": 62,
+              "question": "When does the else clause of a try-except-else block run?",
+              "options": {
+                "A": "Only when an exception is caught",
+                "B": "Even if a return runs in try",
+                "C": "Before the try block executes",
+                "D": "Only if no exception occurred in try"
+              },
+              "correct_option": "D",
+              "correct_answer": "Only if no exception occurred in try"
+            },
+            {
+              "id": 63,
+              "question": "Which block always executes for cleanup regardless of whether an exception occurred?",
+              "options": {
+                "A": "except",
+                "B": "else",
+                "C": "finally",
+                "D": "raise"
+              },
+              "correct_option": "C",
+              "correct_answer": "finally"
+            },
+            {
+              "id": 64,
+              "question": "How do you define a custom exception class in Python?",
+              "options": {
+                "A": "Subclass Exception",
+                "B": "Subclass BaseObject",
+                "C": "Use @exception decorator",
+                "D": "Import from sys.argv"
+              },
+              "correct_option": "A",
+              "correct_answer": "Subclass Exception"
+            },
+            {
+              "id": 65,
+              "question": "Which keyword explicitly triggers an exception in Python?",
+              "options": {
+                "A": "throw",
+                "B": "raise",
+                "C": "assert",
+                "D": "catch"
+              },
+              "correct_option": "B",
+              "correct_answer": "raise"
+            },
+            {
+              "id": 66,
+              "question": "What exception is raised when an assert condition evaluates to False?",
+              "options": {
+                "A": "ValueError",
+                "B": "TypeError",
+                "C": "RuntimeError",
+                "D": "AssertionError"
+              },
+              "correct_option": "D",
+              "correct_answer": "AssertionError"
+            }
+          ]
+        },
+        {
+          "id": "5.3",
+          "title": "Generators, Enums, CLI Args, Type Hints, and Concurrency",
+          "questions": [
+            {
+              "id": 67,
+              "question": "Which keyword turns a Python function into a lazy generator?",
+              "options": {
+                "A": "return",
+                "B": "yield",
+                "C": "async",
+                "D": "await"
+              },
+              "correct_option": "B",
+              "correct_answer": "yield"
+            },
+            {
+              "id": 68,
+              "question": "What does sys.argv contain when a Python script runs from the command line?",
+              "options": {
+                "A": "A list of command-line argument strings",
+                "B": "A dictionary of environment variables",
+                "C": "The standard input text buffer",
+                "D": "The installed package version list"
+              },
+              "correct_option": "A",
+              "correct_answer": "A list of command-line argument strings"
+            },
+            {
+              "id": 69,
+              "question": "Which standard library module builds structured CLI parsers with --flags and help text?",
+              "options": {
+                "A": "enum",
+                "B": "typing",
+                "C": "argparse",
+                "D": "asyncio"
+              },
+              "correct_option": "C",
+              "correct_answer": "argparse"
+            },
+            {
+              "id": 70,
+              "question": "How are Python type hints (e.g., def add(x: int) -> int:) enforced by default at runtime?",
+              "options": {
+                "A": "They raise TypeError on mismatch",
+                "B": "They compile the function to C",
+                "C": "They convert arguments automatically",
+                "D": "They are not enforced at runtime"
+              },
+              "correct_option": "D",
+              "correct_answer": "They are not enforced at runtime"
+            },
+            {
+              "id": 71,
+              "question": "Why is multiprocessing often chosen over threading for CPU-bound tasks in CPython?",
+              "options": {
+                "A": "It eliminates all inter-process overhead",
+                "B": "It uses less memory than single threads",
+                "C": "It avoids the Global Interpreter Lock (GIL)",
+                "D": "It runs exclusively inside asyncio loops"
+              },
+              "correct_option": "C",
+              "correct_answer": "It avoids the Global Interpreter Lock (GIL)"
+            },
+            {
+              "id": 72,
+              "question": "Which Python 3.x feature provides a set of symbolic names bound to unique constant values?",
+              "options": {
+                "A": "yield",
+                "B": "sys.argv",
+                "C": "typing.Any",
+                "D": "enum.Enum"
+              },
+              "correct_option": "D",
+              "correct_answer": "enum.Enum"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
