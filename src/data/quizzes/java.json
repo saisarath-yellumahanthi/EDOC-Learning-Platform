@@ -1,1 +1,984 @@
-[]
+{
+  "title": "Java Programming Syllabus — MCQ Bank",
+  "subject": "Java Programming",
+  "metadata": {
+    "total_units": 5,
+    "total_subtopics": 12,
+    "total_questions": 72,
+    "questions_per_subtopic": 6,
+    "answer_distribution": {
+      "A": 18,
+      "B": 18,
+      "C": 18,
+      "D": 18
+    }
+  },
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "Problem Solving and Introduction to Java",
+      "subtopics": [
+        {
+          "id": "1.1",
+          "title": "Language Development, OOP Principles, and Java Architecture",
+          "questions": [
+            {
+              "id": 1,
+              "question": "Which component of the Java platform executes compiled .class bytecode files?",
+              "options": {
+                "A": "javac compiler",
+                "B": "Java Development Kit",
+                "C": "Java Virtual Machine",
+                "D": "Standard Math library"
+              },
+              "correct_option": "C",
+              "correct_answer": "Java Virtual Machine"
+            },
+            {
+              "id": 2,
+              "question": "How does Java achieve platform independence across different operating systems?",
+              "options": {
+                "A": "Compiling source code into platform-neutral bytecode",
+                "B": "Translating source code directly into assembly",
+                "C": "Requiring separate source files per OS",
+                "D": "Embedding native machine code in .java files"
+              },
+              "correct_option": "A",
+              "correct_answer": "Compiling source code into platform-neutral bytecode"
+            },
+            {
+              "id": 3,
+              "question": "Which relationship accurately describes the JDK, JRE, and JVM?",
+              "options": {
+                "A": "JVM contains both JDK and JRE",
+                "B": "JRE includes javac and debugger tools",
+                "C": "JDK excludes the runtime environment",
+                "D": "JDK contains JRE, which contains JVM"
+              },
+              "correct_option": "D",
+              "correct_answer": "JDK contains JRE, which contains JVM"
+            },
+            {
+              "id": 4,
+              "question": "Which OOP principle bundles data fields and methods together while restricting direct access?",
+              "options": {
+                "A": "Polymorphism",
+                "B": "Encapsulation",
+                "C": "Inheritance",
+                "D": "Method overloading"
+              },
+              "correct_option": "B",
+              "correct_answer": "Encapsulation"
+            },
+            {
+              "id": 5,
+              "question": "What does a Java Long-Term Support (LTS) release primarily guarantee?",
+              "options": {
+                "A": "Extended security and maintenance updates",
+                "B": "Removal of all deprecated APIs",
+                "C": "Automatic conversion to native binaries",
+                "D": "Elimination of the Java Virtual Machine"
+              },
+              "correct_option": "A",
+              "correct_answer": "Extended security and maintenance updates"
+            },
+            {
+              "id": 6,
+              "question": "In problem-solving methodology, which step comes immediately before writing Java source code?",
+              "options": {
+                "A": "Executing bytecode on the JVM",
+                "B": "Collecting garbage in heap memory",
+                "C": "Designing the algorithm and logic flow",
+                "D": "Packaging classes into a JAR file"
+              },
+              "correct_option": "C",
+              "correct_answer": "Designing the algorithm and logic flow"
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "title": "Java Fundamentals, Data Types, and Compilation",
+          "questions": [
+            {
+              "id": 7,
+              "question": "Which character encoding standard is used by Java's char data type?",
+              "options": {
+                "A": "7-bit ASCII",
+                "B": "16-bit Unicode",
+                "C": "Windows-1252",
+                "D": "ISO-8859-1"
+              },
+              "correct_option": "B",
+              "correct_answer": "16-bit Unicode"
+            },
+            {
+              "id": 8,
+              "question": "Which declaration creates a constant whose value cannot be reassigned after initialization?",
+              "options": {
+                "A": "static int MAX = 100;",
+                "B": "const int MAX = 100;",
+                "C": "volatile int MAX = 100;",
+                "D": "final int MAX = 100;"
+              },
+              "correct_option": "D",
+              "correct_answer": "final int MAX = 100;"
+            },
+            {
+              "id": 9,
+              "question": "Which of the following is a valid Java identifier?",
+              "options": {
+                "A": "_studentCount2",
+                "B": "2studentCount",
+                "C": "student-count",
+                "D": "class"
+              },
+              "correct_option": "A",
+              "correct_answer": "_studentCount2"
+            },
+            {
+              "id": 10,
+              "question": "When is explicit type casting required in Java?",
+              "options": {
+                "A": "Assigning int to long",
+                "B": "Assigning float to double",
+                "C": "Assigning double to int",
+                "D": "Assigning byte to short"
+              },
+              "correct_option": "C",
+              "correct_answer": "Assigning double to int"
+            },
+            {
+              "id": 11,
+              "question": "Which command compiles Main.java into bytecode?",
+              "options": {
+                "A": "java Main.java",
+                "B": "javap Main",
+                "C": "javadoc Main.java",
+                "D": "javac Main.java"
+              },
+              "correct_option": "D",
+              "correct_answer": "javac Main.java"
+            },
+            {
+              "id": 12,
+              "question": "How do reference variables differ from primitive variables in Java?",
+              "options": {
+                "A": "Primitives are always immutable objects",
+                "B": "References store memory addresses rather than raw values",
+                "C": "Primitives are allocated on the heap",
+                "D": "References cannot hold null"
+              },
+              "correct_option": "B",
+              "correct_answer": "References store memory addresses rather than raw values"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Operators, Input/Output, and Decision Making",
+      "subtopics": [
+        {
+          "id": "2.1",
+          "title": "Operators and Standard Library (java.lang.Math)",
+          "questions": [
+            {
+              "id": 13,
+              "question": "What is the result of 17 % 5 in Java?",
+              "options": {
+                "A": "2",
+                "B": "3",
+                "C": "3.4",
+                "D": "12"
+              },
+              "correct_option": "A",
+              "correct_answer": "2"
+            },
+            {
+              "id": 14,
+              "question": "Which operator tests whether an object is an instance of a specific class or interface?",
+              "options": {
+                "A": "typeof",
+                "B": "sizeof",
+                "C": "instanceof",
+                "D": "::"
+              },
+              "correct_option": "C",
+              "correct_answer": "instanceof"
+            },
+            {
+              "id": 15,
+              "question": "What does the conditional (ternary) expression (a > b) ? a : b return?",
+              "options": {
+                "A": "The sum of a and b",
+                "B": "The larger of a and b",
+                "C": "A boolean true or false",
+                "D": "The remainder of a / b"
+              },
+              "correct_option": "B",
+              "correct_answer": "The larger of a and b"
+            },
+            {
+              "id": 16,
+              "question": "How does ++x differ from x++ inside an expression?",
+              "options": {
+                "A": "++x increments after evaluation",
+                "B": "x++ increments before evaluation",
+                "C": "++x multiplies x by two",
+                "D": "++x increments before evaluation"
+              },
+              "correct_option": "D",
+              "correct_answer": "++x increments before evaluation"
+            },
+            {
+              "id": 17,
+              "question": "Which java.lang.Math method returns the smallest integer greater than or equal to a double?",
+              "options": {
+                "A": "Math.floor()",
+                "B": "Math.round()",
+                "C": "Math.ceil()",
+                "D": "Math.abs()"
+              },
+              "correct_option": "C",
+              "correct_answer": "Math.ceil()"
+            },
+            {
+              "id": 18,
+              "question": "What does the bitwise & operator perform on two integer operands?",
+              "options": {
+                "A": "Bitwise AND on each bit pair",
+                "B": "Short-circuit logical evaluation",
+                "C": "Left bit-shift by one position",
+                "D": "One's complement bit inversion"
+              },
+              "correct_option": "A",
+              "correct_answer": "Bitwise AND on each bit pair"
+            }
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "Data Input and Output, Decision Making, and Loops",
+          "questions": [
+            {
+              "id": 19,
+              "question": "Which System.out method formats output using specifiers like %d and %.2f?",
+              "options": {
+                "A": "System.out.print()",
+                "B": "System.out.println()",
+                "C": "System.out.write()",
+                "D": "System.out.printf()"
+              },
+              "correct_option": "D",
+              "correct_answer": "System.out.printf()"
+            },
+            {
+              "id": 20,
+              "question": "Why is BufferedReader often preferred over Scanner for reading large text input?",
+              "options": {
+                "A": "It parses primitives automatically",
+                "B": "It offers faster buffered line reading",
+                "C": "It requires no exception handling",
+                "D": "It reads directly from System.out"
+              },
+              "correct_option": "B",
+              "correct_answer": "It offers faster buffered line reading"
+            },
+            {
+              "id": 21,
+              "question": "Which loop guarantees its body executes at least once before checking the condition?",
+              "options": {
+                "A": "for loop",
+                "B": "while loop",
+                "C": "do-while loop",
+                "D": "Enhanced for-each loop"
+              },
+              "correct_option": "C",
+              "correct_answer": "do-while loop"
+            },
+            {
+              "id": 22,
+              "question": "What is the effect of a labeled break outer; statement inside nested loops?",
+              "options": {
+                "A": "Exits the loop labeled outer",
+                "B": "Skips to the next outer iteration",
+                "C": "Restarts the inner loop from zero",
+                "D": "Terminates the entire JVM"
+              },
+              "correct_option": "A",
+              "correct_answer": "Exits the loop labeled outer"
+            },
+            {
+              "id": 23,
+              "question": "What advantage do modern Java switch expressions (->) have over traditional switch statements?",
+              "options": {
+                "A": "They allow floating-point case labels",
+                "B": "They prevent accidental fall-through between cases",
+                "C": "They eliminate the default branch",
+                "D": "They execute all matching cases simultaneously"
+              },
+              "correct_option": "B",
+              "correct_answer": "They prevent accidental fall-through between cases"
+            },
+            {
+              "id": 24,
+              "question": "Which statement skips the remaining code in the current loop iteration and jumps to the next iteration?",
+              "options": {
+                "A": "break",
+                "B": "return",
+                "C": "goto",
+                "D": "continue"
+              },
+              "correct_option": "D",
+              "correct_answer": "continue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "Arrays, Strings, and Object Fundamentals",
+      "subtopics": [
+        {
+          "id": "3.1",
+          "title": "Defining and Processing Arrays",
+          "questions": [
+            {
+              "id": 25,
+              "question": "What is the valid index range for a Java array int[] arr = new int[5];?",
+              "options": {
+                "A": "1 to 5",
+                "B": "0 to 4",
+                "C": "0 to 5",
+                "D": "-1 to 4"
+              },
+              "correct_option": "B",
+              "correct_answer": "0 to 4"
+            },
+            {
+              "id": 26,
+              "question": "What characterizes a jagged (ragged) 2D array in Java?",
+              "options": {
+                "A": "Its elements are stored in reverse order",
+                "B": "It only accepts String values",
+                "C": "Its size grows automatically on insert",
+                "D": "Its rows can have different lengths"
+              },
+              "correct_option": "D",
+              "correct_answer": "Its rows can have different lengths"
+            },
+            {
+              "id": 27,
+              "question": "Which java.util.Arrays method sorts an array in ascending order?",
+              "options": {
+                "A": "Arrays.fill()",
+                "B": "Arrays.copyOf()",
+                "C": "Arrays.sort()",
+                "D": "Arrays.equals()"
+              },
+              "correct_option": "C",
+              "correct_answer": "Arrays.sort()"
+            },
+            {
+              "id": 28,
+              "question": "What exception is thrown when accessing arr[5] on a 5-element array?",
+              "options": {
+                "A": "ArrayIndexOutOfBoundsException",
+                "B": "NullPointerException",
+                "C": "IllegalArgumentException",
+                "D": "ClassCastException"
+              },
+              "correct_option": "A",
+              "correct_answer": "ArrayIndexOutOfBoundsException"
+            },
+            {
+              "id": 29,
+              "question": "Which expression returns the number of elements in a 1D array scores?",
+              "options": {
+                "A": "scores.length()",
+                "B": "scores.size()",
+                "C": "scores.count",
+                "D": "scores.length"
+              },
+              "correct_option": "D",
+              "correct_answer": "scores.length"
+            },
+            {
+              "id": 30,
+              "question": "Which Arrays method searches a sorted array efficiently for a target key?",
+              "options": {
+                "A": "Arrays.toString()",
+                "B": "Arrays.asList()",
+                "C": "Arrays.binarySearch()",
+                "D": "Arrays.hashCode()"
+              },
+              "correct_option": "C",
+              "correct_answer": "Arrays.binarySearch()"
+            }
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "Strings (String, StringBuffer, and StringBuilder)",
+          "questions": [
+            {
+              "id": 31,
+              "question": "Why are String objects immutable in Java?",
+              "options": {
+                "A": "Their internal character sequence cannot be modified after creation",
+                "B": "They cannot be passed as method arguments",
+                "C": "They are stored exclusively on the stack",
+                "D": "They cannot be compared using equals()"
+              },
+              "correct_option": "A",
+              "correct_answer": "Their internal character sequence cannot be modified after creation"
+            },
+            {
+              "id": 32,
+              "question": "Where are string literals such as \"Hello\" stored to enable reuse?",
+              "options": {
+                "A": "Thread call stack",
+                "B": "Method local variable table",
+                "C": "String constant pool",
+                "D": "CPU instruction cache"
+              },
+              "correct_option": "C",
+              "correct_answer": "String constant pool"
+            },
+            {
+              "id": 33,
+              "question": "Which String method compares the actual character contents of two strings?",
+              "options": {
+                "A": "==",
+                "B": "equals()",
+                "C": "length()",
+                "D": "charAt()"
+              },
+              "correct_option": "B",
+              "correct_answer": "equals()"
+            },
+            {
+              "id": 34,
+              "question": "How does StringBuilder differ from StringBuffer?",
+              "options": {
+                "A": "StringBuilder is immutable like String",
+                "B": "StringBuffer cannot append integers",
+                "C": "StringBuilder is synchronized and thread-safe",
+                "D": "StringBuilder is unsynchronized and faster in single-threaded code"
+              },
+              "correct_option": "D",
+              "correct_answer": "StringBuilder is unsynchronized and faster in single-threaded code"
+            },
+            {
+              "id": 35,
+              "question": "What does \"Java\".substring(1, 3) return?",
+              "options": {
+                "A": "\"av\"",
+                "B": "\"Jav\"",
+                "C": "\"ava\"",
+                "D": "\"va\""
+              },
+              "correct_option": "A",
+              "correct_answer": "\"av\""
+            },
+            {
+              "id": 36,
+              "question": "Why should StringBuilder be used instead of + concatenation inside a large loop?",
+              "options": {
+                "A": "It stores characters in the String Pool",
+                "B": "It avoids creating many temporary String objects",
+                "C": "It converts strings to primitive char arrays",
+                "D": "It automatically trims whitespace"
+              },
+              "correct_option": "B",
+              "correct_answer": "It avoids creating many temporary String objects"
+            }
+          ]
+        },
+        {
+          "id": "3.3",
+          "title": "Memory and References",
+          "questions": [
+            {
+              "id": 37,
+              "question": "Where are local primitive variables and method call frames stored?",
+              "options": {
+                "A": "String Pool",
+                "B": "Garbage Collector queue",
+                "C": "Classpath registry",
+                "D": "Stack memory"
+              },
+              "correct_option": "D",
+              "correct_answer": "Stack memory"
+            },
+            {
+              "id": 38,
+              "question": "Where are Java objects created with new allocated?",
+              "options": {
+                "A": "Heap memory",
+                "B": "Stack memory",
+                "C": "CPU registers",
+                "D": "Source bytecode"
+              },
+              "correct_option": "A",
+              "correct_answer": "Heap memory"
+            },
+            {
+              "id": 39,
+              "question": "What is the primary role of Java's Garbage Collector?",
+              "options": {
+                "A": "Compiling .java files into .class files",
+                "B": "Defragmenting disk storage",
+                "C": "Reclaiming heap memory from unreachable objects",
+                "D": "Checking array bounds at compile time"
+              },
+              "correct_option": "C",
+              "correct_answer": "Reclaiming heap memory from unreachable objects"
+            },
+            {
+              "id": 40,
+              "question": "Which wrapper class corresponds to the primitive type int?",
+              "options": {
+                "A": "Int",
+                "B": "Integer",
+                "C": "Number",
+                "D": "Int32"
+              },
+              "correct_option": "B",
+              "correct_answer": "Integer"
+            },
+            {
+              "id": 41,
+              "question": "What is autoboxing in Java?",
+              "options": {
+                "A": "Packing .class files into a JAR archive",
+                "B": "Converting a String into a char[]",
+                "C": "Wrapping a method inside a try block",
+                "D": "Automatic conversion of a primitive into its wrapper object"
+              },
+              "correct_option": "D",
+              "correct_answer": "Automatic conversion of a primitive into its wrapper object"
+            },
+            {
+              "id": 42,
+              "question": "What happens during unboxing, such as int x = integerObj;?",
+              "options": {
+                "A": "The wrapper object is converted back to its primitive value",
+                "B": "The primitive value is copied to the String Pool",
+                "C": "The object reference becomes null",
+                "D": "A new heap object is allocated"
+              },
+              "correct_option": "A",
+              "correct_answer": "The wrapper object is converted back to its primitive value"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Methods, Classes, Inheritance, and Packages",
+      "subtopics": [
+        {
+          "id": "4.1",
+          "title": "Methods, Classes, and Nested Classes",
+          "questions": [
+            {
+              "id": 43,
+              "question": "How are arguments passed to methods in Java?",
+              "options": {
+                "A": "Strictly by reference for all types",
+                "B": "By pointer arithmetic",
+                "C": "Strictly by value (copying primitives or references)",
+                "D": "By lazy evaluation"
+              },
+              "correct_option": "C",
+              "correct_answer": "Strictly by value (copying primitives or references)"
+            },
+            {
+              "id": 44,
+              "question": "What defines method overloading within the same class?",
+              "options": {
+                "A": "Same method name and identical parameters",
+                "B": "Same method name with different parameter lists",
+                "C": "Different return types with identical parameters",
+                "D": "Redefining a superclass method in a subclass"
+              },
+              "correct_option": "B",
+              "correct_answer": "Same method name with different parameter lists"
+            },
+            {
+              "id": 45,
+              "question": "What does the this keyword refer to inside an instance method or constructor?",
+              "options": {
+                "A": "The parent superclass",
+                "B": "The enclosing package",
+                "C": "The static class loader",
+                "D": "The current object instance"
+              },
+              "correct_option": "D",
+              "correct_answer": "The current object instance"
+            },
+            {
+              "id": 46,
+              "question": "Which syntax declares a variable-arguments (varargs) parameter?",
+              "options": {
+                "A": "void log(String... msgs)",
+                "B": "void log(String[]* msgs)",
+                "C": "void log(var String msgs)",
+                "D": "void log(String& msgs)"
+              },
+              "correct_option": "A",
+              "correct_answer": "void log(String... msgs)"
+            },
+            {
+              "id": 47,
+              "question": "How does a static method behave compared to an instance method?",
+              "options": {
+                "A": "It can access instance fields directly without an object",
+                "B": "It must be overridden by every subclass",
+                "C": "It belongs to the class and can be called without an instance",
+                "D": "It executes only inside constructors"
+              },
+              "correct_option": "C",
+              "correct_answer": "It belongs to the class and can be called without an instance"
+            },
+            {
+              "id": 48,
+              "question": "What distinguishes a non-static inner class from a static nested class?",
+              "options": {
+                "A": "It cannot contain any methods",
+                "B": "It must be declared final",
+                "C": "It cannot implement interfaces",
+                "D": "It holds an implicit reference to an enclosing outer instance"
+              },
+              "correct_option": "D",
+              "correct_answer": "It holds an implicit reference to an enclosing outer instance"
+            }
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "Inheritance and Abstraction",
+          "questions": [
+            {
+              "id": 49,
+              "question": "Which keyword does a subclass use to inherit from a superclass?",
+              "options": {
+                "A": "implements",
+                "B": "extends",
+                "C": "inherits",
+                "D": "super"
+              },
+              "correct_option": "B",
+              "correct_answer": "extends"
+            },
+            {
+              "id": 50,
+              "question": "How does Java achieve multiple inheritance of type?",
+              "options": {
+                "A": "A class can implement multiple interfaces",
+                "B": "A class can extend multiple classes",
+                "C": "A class can nest multiple packages",
+                "D": "A constructor can call multiple super() lines"
+              },
+              "correct_option": "A",
+              "correct_answer": "A class can implement multiple interfaces"
+            },
+            {
+              "id": 51,
+              "question": "What enables dynamic method dispatch (runtime polymorphism) in Java?",
+              "options": {
+                "A": "Calling static methods on a class name",
+                "B": "Overloading constructors with different parameters",
+                "C": "Declaring all fields private",
+                "D": "Calling an overridden method through a superclass reference"
+              },
+              "correct_option": "D",
+              "correct_answer": "Calling an overridden method through a superclass reference"
+            },
+            {
+              "id": 52,
+              "question": "Which access modifier allows visibility within the same package and in subclasses in other packages?",
+              "options": {
+                "A": "private",
+                "B": "default (package-private)",
+                "C": "protected",
+                "D": "final"
+              },
+              "correct_option": "C",
+              "correct_answer": "protected"
+            },
+            {
+              "id": 53,
+              "question": "What happens if a concrete subclass extends an abstract class with unimplemented abstract methods?",
+              "options": {
+                "A": "It must implement all inherited abstract methods",
+                "B": "It automatically skips those methods at runtime",
+                "C": "It converts them into static methods",
+                "D": "It inherits default implementations from Object"
+              },
+              "correct_option": "A",
+              "correct_answer": "It must implement all inherited abstract methods"
+            },
+            {
+              "id": 54,
+              "question": "What does super(...) do as the first statement in a subclass constructor?",
+              "options": {
+                "A": "Destroys the parent class instance",
+                "B": "Invokes the matching superclass constructor",
+                "C": "Exports the class into a package",
+                "D": "Prevents method overriding"
+              },
+              "correct_option": "B",
+              "correct_answer": "Invokes the matching superclass constructor"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "File Handling, Exceptions, Multithreading, and Collections",
+      "subtopics": [
+        {
+          "id": "5.1",
+          "title": "File Handling and Streams",
+          "questions": [
+            {
+              "id": 55,
+              "question": "Which stream classes are designed for reading and writing raw 8-bit binary bytes?",
+              "options": {
+                "A": "FileReader and FileWriter",
+                "B": "BufferedReader and PrintWriter",
+                "C": "Scanner and StringBuilder",
+                "D": "FileInputStream and FileOutputStream"
+              },
+              "correct_option": "D",
+              "correct_answer": "FileInputStream and FileOutputStream"
+            },
+            {
+              "id": 56,
+              "question": "Why are FileReader and FileWriter preferred over byte streams for text files?",
+              "options": {
+                "A": "They serialize Java objects automatically",
+                "B": "They bypass operating system permissions",
+                "C": "They handle character encoding and 16-bit characters",
+                "D": "They compress files into .zip archives"
+              },
+              "correct_option": "C",
+              "correct_answer": "They handle character encoding and 16-bit characters"
+            },
+            {
+              "id": 57,
+              "question": "How do buffered streams (BufferedInputStream, BufferedReader) improve I/O performance?",
+              "options": {
+                "A": "Reducing system calls by reading/writing data in memory chunks",
+                "B": "Encrypting file contents during transfer",
+                "C": "Eliminating the need to close streams",
+                "D": "Running file operations on multiple CPU cores"
+              },
+              "correct_option": "A",
+              "correct_answer": "Reducing system calls by reading/writing data in memory chunks"
+            },
+            {
+              "id": 58,
+              "question": "Which marker interface must a class implement to support object serialization?",
+              "options": {
+                "A": "Cloneable",
+                "B": "Serializable",
+                "C": "Comparable",
+                "D": "Runnable"
+              },
+              "correct_option": "B",
+              "correct_answer": "Serializable"
+            },
+            {
+              "id": 59,
+              "question": "What does the File class in java.io primarily represent?",
+              "options": {
+                "A": "An open stream of sequential characters",
+                "B": "A serialized object graph in heap memory",
+                "C": "A file or directory pathname and its metadata",
+                "D": "A synchronized thread lock"
+              },
+              "correct_option": "C",
+              "correct_answer": "A file or directory pathname and its metadata"
+            },
+            {
+              "id": 60,
+              "question": "Which stream class converts an object back from a byte stream during deserialization?",
+              "options": {
+                "A": "FileWriter",
+                "B": "PrintStream",
+                "C": "DataInputStream",
+                "D": "ObjectInputStream (readObject())"
+              },
+              "correct_option": "D",
+              "correct_answer": "ObjectInputStream (readObject())"
+            }
+          ]
+        },
+        {
+          "id": "5.2",
+          "title": "Error Handling and Concurrency",
+          "questions": [
+            {
+              "id": 61,
+              "question": "How do checked exceptions differ from unchecked (RuntimeException) exceptions?",
+              "options": {
+                "A": "Checked exceptions must be handled or declared with throws",
+                "B": "Unchecked exceptions cannot be caught in try-catch",
+                "C": "Checked exceptions always terminate the JVM immediately",
+                "D": "Unchecked exceptions require a throws clause"
+              },
+              "correct_option": "A",
+              "correct_answer": "Checked exceptions must be handled or declared with throws"
+            },
+            {
+              "id": 62,
+              "question": "Which block executes regardless of whether an exception is thrown or caught?",
+              "options": {
+                "A": "catch",
+                "B": "throw",
+                "C": "throws",
+                "D": "finally"
+              },
+              "correct_option": "D",
+              "correct_answer": "finally"
+            },
+            {
+              "id": 63,
+              "question": "How do throw and throws differ in Java exception handling?",
+              "options": {
+                "A": "throw declares exceptions; throws creates them",
+                "B": "throw explicitly throws an exception; throws declares it in a signature",
+                "C": "Both keywords are completely interchangeable",
+                "D": "throws catches exceptions inside a try block"
+              },
+              "correct_option": "B",
+              "correct_answer": "throw explicitly throws an exception; throws declares it in a signature"
+            },
+            {
+              "id": 64,
+              "question": "Which two mechanisms allow creating a concurrent thread in Java?",
+              "options": {
+                "A": "Implementing Serializable or Comparable",
+                "B": "Extending Exception or Error",
+                "C": "Extending Thread or implementing Runnable",
+                "D": "Using Scanner or BufferedReader"
+              },
+              "correct_option": "C",
+              "correct_answer": "Extending Thread or implementing Runnable"
+            },
+            {
+              "id": 65,
+              "question": "What does the synchronized keyword prevent in multithreaded programs?",
+              "options": {
+                "A": "Deadlocks between all classes",
+                "B": "Race conditions on shared mutable state",
+                "C": "Garbage collection of thread objects",
+                "D": "Creation of daemon threads"
+              },
+              "correct_option": "B",
+              "correct_answer": "Race conditions on shared mutable state"
+            },
+            {
+              "id": 66,
+              "question": "How do you define a custom checked exception class in Java?",
+              "options": {
+                "A": "Extend Exception",
+                "B": "Extend Thread",
+                "C": "Implement Runnable",
+                "D": "Extend Object directly"
+              },
+              "correct_option": "A",
+              "correct_answer": "Extend Exception"
+            }
+          ]
+        },
+        {
+          "id": "5.3",
+          "title": "Additional Features of Java",
+          "questions": [
+            {
+              "id": 67,
+              "question": "What key benefit do Java Generics (List<String>) provide?",
+              "options": {
+                "A": "Runtime reflection on primitive arrays",
+                "B": "Automatic multithreaded synchronization",
+                "C": "Compile-time type safety without manual casting",
+                "D": "Unlimited multiple class inheritance"
+              },
+              "correct_option": "C",
+              "correct_answer": "Compile-time type safety without manual casting"
+            },
+            {
+              "id": 68,
+              "question": "How do List, Set, and Map differ in the Collections Framework?",
+              "options": {
+                "A": "Set allows duplicates; List forbids them",
+                "B": "List is ordered with duplicates; Set is unique; Map stores key-value pairs",
+                "C": "Map stores single elements; List stores key-value pairs",
+                "D": "All three require keys to be sorted"
+              },
+              "correct_option": "B",
+              "correct_answer": "List is ordered with duplicates; Set is unique; Map stores key-value pairs"
+            },
+            {
+              "id": 69,
+              "question": "Where are command-line arguments passed when a Java program starts?",
+              "options": {
+                "A": "String[] args in main",
+                "B": "System.in scanner buffer",
+                "C": "Thread.currentThread()",
+                "D": "Object.toString()"
+              },
+              "correct_option": "A",
+              "correct_answer": "String[] args in main"
+            },
+            {
+              "id": 70,
+              "question": "What is the primary role of Java annotations such as @Override?",
+              "options": {
+                "A": "Encrypting bytecode before execution",
+                "B": "Replacing try-catch blocks at runtime",
+                "C": "Importing external packages automatically",
+                "D": "Attaching metadata for the compiler or tools"
+              },
+              "correct_option": "D",
+              "correct_answer": "Attaching metadata for the compiler or tools"
+            },
+            {
+              "id": 71,
+              "question": "Which kind of interface can be implemented using a Java lambda expression?",
+              "options": {
+                "A": "Any abstract class with two methods",
+                "B": "A functional interface with one abstract method",
+                "C": "Any marker interface with zero methods",
+                "D": "A concrete class with final fields"
+              },
+              "correct_option": "B",
+              "correct_answer": "A functional interface with one abstract method"
+            },
+            {
+              "id": 72,
+              "question": "What do Java enumerations (enum) represent?",
+              "options": {
+                "A": "Unbounded dynamic lists of strings",
+                "B": "Anonymous inner classes for threads",
+                "C": "A fixed, type-safe set of named constants",
+                "D": "Byte-stream buffers for file I/O"
+              },
+              "correct_option": "C",
+              "correct_answer": "A fixed, type-safe set of named constants"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
