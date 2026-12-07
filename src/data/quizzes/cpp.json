@@ -1,1 +1,984 @@
-[]
+{
+  "title": "C++ Programming Syllabus — MCQ Bank",
+  "subject": "C++ Programming",
+  "metadata": {
+    "total_units": 5,
+    "total_subtopics": 12,
+    "total_questions": 72,
+    "questions_per_subtopic": 6,
+    "answer_distribution": {
+      "A": 18,
+      "B": 18,
+      "C": 18,
+      "D": 18
+    }
+  },
+  "units": [
+    {
+      "unit": "UNIT-I",
+      "title": "Problem Solving and Introduction to C++",
+      "subtopics": [
+        {
+          "id": "1.1",
+          "title": "Evolution of C++, OOP Concepts, Standards & Problem Solving",
+          "questions": [
+            {
+              "id": 1,
+              "question": "Who created C++ as an extension of the C programming language?",
+              "options": {
+                "A": "Dennis Ritchie",
+                "B": "Bjarne Stroustrup",
+                "C": "James Gosling",
+                "D": "Guido van Rossum"
+              },
+              "correct_option": "B",
+              "correct_answer": "Bjarne Stroustrup"
+            },
+            {
+              "id": 2,
+              "question": "How does Object-Oriented Programming (OOP) differ from Procedural Programming?",
+              "options": {
+                "A": "OOP bundles data and methods into objects",
+                "B": "OOP prohibits the use of functions",
+                "C": "Procedural code cannot use loops",
+                "D": "OOP runs without a compiler"
+              },
+              "correct_option": "A",
+              "correct_answer": "OOP bundles data and methods into objects"
+            },
+            {
+              "id": 3,
+              "question": "Which OOP principle hides internal implementation details and exposes only essential features?",
+              "options": {
+                "A": "Inheritance",
+                "B": "Polymorphism",
+                "C": "Abstraction",
+                "D": "Overloading"
+              },
+              "correct_option": "C",
+              "correct_answer": "Abstraction"
+            },
+            {
+              "id": 4,
+              "question": "Which OOP concept binds data members and member functions together into a single unit?",
+              "options": {
+                "A": "Compilation",
+                "B": "Recursion",
+                "C": "Tokenization",
+                "D": "Encapsulation"
+              },
+              "correct_option": "D",
+              "correct_answer": "Encapsulation"
+            },
+            {
+              "id": 5,
+              "question": "Which C++ standard introduced major modern features like auto, range-based for, and smart pointers?",
+              "options": {
+                "A": "C++98",
+                "B": "C++03",
+                "C": "C++11",
+                "D": "C++23"
+              },
+              "correct_option": "C",
+              "correct_answer": "C++11"
+            },
+            {
+              "id": 6,
+              "question": "In problem-solving methodology, which step comes directly before writing C++ source code?",
+              "options": {
+                "A": "Designing an algorithm or flowchart",
+                "B": "Linking object files together",
+                "C": "Running the executable binary",
+                "D": "Deleting unused header files"
+              },
+              "correct_option": "A",
+              "correct_answer": "Designing an algorithm or flowchart"
+            }
+          ]
+        },
+        {
+          "id": "1.2",
+          "title": "C++ Fundamentals, Tokens, Data Types, Namespaces & Compilation",
+          "questions": [
+            {
+              "id": 7,
+              "question": "Which of the following is a valid C++ identifier?",
+              "options": {
+                "A": "2nd_value",
+                "B": "total_score",
+                "C": "class",
+                "D": "my-var"
+              },
+              "correct_option": "B",
+              "correct_answer": "total_score"
+            },
+            {
+              "id": 8,
+              "question": "Which smallest individual unit in a C++ program includes keywords, operators, and literals?",
+              "options": {
+                "A": "Namespace",
+                "B": "Statement",
+                "C": "Expression",
+                "D": "Token"
+              },
+              "correct_option": "D",
+              "correct_answer": "Token"
+            },
+            {
+              "id": 9,
+              "question": "What is the role of the unsigned type modifier on an integer variable?",
+              "options": {
+                "A": "It restricts the variable to non-negative values",
+                "B": "It doubles the variable's precision",
+                "C": "It prevents the variable from changing",
+                "D": "It allocates memory on the heap"
+              },
+              "correct_option": "A",
+              "correct_answer": "It restricts the variable to non-negative values"
+            },
+            {
+              "id": 10,
+              "question": "Why are namespaces such as std used in C++ programs?",
+              "options": {
+                "A": "To speed up arithmetic operations",
+                "B": "To prevent naming collisions across libraries",
+                "C": "To replace the main() function",
+                "D": "To bypass syntax checking"
+              },
+              "correct_option": "B",
+              "correct_answer": "To prevent naming collisions across libraries"
+            },
+            {
+              "id": 11,
+              "question": "Which stage of C++ compilation resolves external symbols and combines object files into an executable?",
+              "options": {
+                "A": "Preprocessing",
+                "B": "Tokenizing",
+                "C": "Linking",
+                "D": "Parsing"
+              },
+              "correct_option": "C",
+              "correct_answer": "Linking"
+            },
+            {
+              "id": 12,
+              "question": "Which keyword declares a compile-time or read-only constant variable in C++?",
+              "options": {
+                "A": "mutable",
+                "B": "volatile",
+                "C": "extern",
+                "D": "const"
+              },
+              "correct_option": "D",
+              "correct_answer": "const"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-II",
+      "title": "Operators, Input/Output, Decision Making, and Loops",
+      "subtopics": [
+        {
+          "id": "2.1",
+          "title": "Operators, Scope Resolution, Memory Management & Library Functions",
+          "questions": [
+            {
+              "id": 13,
+              "question": "Which operator accesses a global variable when a local variable shares the same name?",
+              "options": {
+                "A": "Conditional (?:)",
+                "B": "Scope resolution (::)",
+                "C": "Member access (.)",
+                "D": "Logical AND (&&)"
+              },
+              "correct_option": "B",
+              "correct_answer": "Scope resolution (::)"
+            },
+            {
+              "id": 14,
+              "question": "What does the C++ new operator return when allocating memory dynamically?",
+              "options": {
+                "A": "A pointer to the allocated memory",
+                "B": "The size of the variable in bytes",
+                "C": "A boolean confirmation flag",
+                "D": "An integer array index"
+              },
+              "correct_option": "A",
+              "correct_answer": "A pointer to the allocated memory"
+            },
+            {
+              "id": 15,
+              "question": "Which operator must be used to release memory allocated with new[]?",
+              "options": {
+                "A": "free()",
+                "B": "remove",
+                "C": "delete[]",
+                "D": "clear"
+              },
+              "correct_option": "C",
+              "correct_answer": "delete[]"
+            },
+            {
+              "id": 16,
+              "question": "Which ternary operator evaluates a condition and chooses between two expressions?",
+              "options": {
+                "A": "sizeof",
+                "B": "::",
+                "C": "&&",
+                "D": "?:"
+              },
+              "correct_option": "D",
+              "correct_answer": "?:"
+            },
+            {
+              "id": 17,
+              "question": "What is the difference between prefix (++x) and postfix (x++) unary increment?",
+              "options": {
+                "A": "Prefix increments before use; postfix uses then increments",
+                "B": "Prefix increments by two; postfix increments by one",
+                "C": "Postfix works only on floating-point types",
+                "D": "Prefix can only be used inside loops"
+              },
+              "correct_option": "A",
+              "correct_answer": "Prefix increments before use; postfix uses then increments"
+            },
+            {
+              "id": 18,
+              "question": "Which header provides standard mathematical library functions such as sqrt() and pow()?",
+              "options": {
+                "A": "<iomanip>",
+                "B": "<cmath>",
+                "C": "<cstring>",
+                "D": "<fstream>"
+              },
+              "correct_option": "B",
+              "correct_answer": "<cmath>"
+            }
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "Stream I/O, Manipulators, Decision Making, Loops & Debugging",
+          "questions": [
+            {
+              "id": 19,
+              "question": "Which standard output stream is unbuffered and typically used for error messages?",
+              "options": {
+                "A": "cout",
+                "B": "cin",
+                "C": "cerr",
+                "D": "clog"
+              },
+              "correct_option": "C",
+              "correct_answer": "cerr"
+            },
+            {
+              "id": 20,
+              "question": "Which stream manipulator from <iomanip> sets the minimum field width for the next output?",
+              "options": {
+                "A": "endl",
+                "B": "setprecision",
+                "C": "fixed",
+                "D": "setw"
+              },
+              "correct_option": "D",
+              "correct_answer": "setw"
+            },
+            {
+              "id": 21,
+              "question": "How does a do-while loop differ from a while loop?",
+              "options": {
+                "A": "do-while executes its body at least once",
+                "B": "do-while cannot contain break statements",
+                "C": "while always runs faster than do-while",
+                "D": "while requires an explicit counter variable"
+              },
+              "correct_option": "A",
+              "correct_answer": "do-while executes its body at least once"
+            },
+            {
+              "id": 22,
+              "question": "What effect does the continue statement have inside a loop?",
+              "options": {
+                "A": "It terminates the entire program immediately",
+                "B": "It skips the rest of the current iteration",
+                "C": "It exits the enclosing switch statement",
+                "D": "It restarts the main() function"
+              },
+              "correct_option": "B",
+              "correct_answer": "It skips the rest of the current iteration"
+            },
+            {
+              "id": 23,
+              "question": "What does a range-based for loop do in modern C++?",
+              "options": {
+                "A": "It iterates directly over elements of a container",
+                "B": "It replaces all if-else conditional branches",
+                "C": "It sorts an array in ascending order",
+                "D": "It jumps unconditionally to a labeled line"
+              },
+              "correct_option": "A",
+              "correct_answer": "It iterates directly over elements of a container"
+            },
+            {
+              "id": 24,
+              "question": "In an expression using the comma operator such as (a = 3, b = 5, a + b), what is returned?",
+              "options": {
+                "A": "The value of the first operand",
+                "B": "A boolean true/false value",
+                "C": "The value of the rightmost operand",
+                "D": "A compiler syntax warning"
+              },
+              "correct_option": "C",
+              "correct_answer": "The value of the rightmost operand"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-III",
+      "title": "Arrays, Strings, Pointers, and Classes",
+      "subtopics": [
+        {
+          "id": "3.1",
+          "title": "Arrays and Strings (C-Style Strings vs. std::string)",
+          "questions": [
+            {
+              "id": 25,
+              "question": "What is the valid index range for a 1D array declared as int arr[5];?",
+              "options": {
+                "A": "1 to 5",
+                "B": "0 to 5",
+                "C": "1 to 4",
+                "D": "0 to 4"
+              },
+              "correct_option": "D",
+              "correct_answer": "0 to 4"
+            },
+            {
+              "id": 26,
+              "question": "How are elements of a 2D array int m[3][4] stored in memory in C++?",
+              "options": {
+                "A": "In row-major contiguous order",
+                "B": "In column-major linked blocks",
+                "C": "In random heap locations",
+                "D": "In reverse index order"
+              },
+              "correct_option": "A",
+              "correct_answer": "In row-major contiguous order"
+            },
+            {
+              "id": 27,
+              "question": "What special character marks the end of a C-style character array string?",
+              "options": {
+                "A": "Newline ('\\n')",
+                "B": "Null terminator ('\\0')",
+                "C": "Space (' ')",
+                "D": "Semicolon (';')"
+              },
+              "correct_option": "B",
+              "correct_answer": "Null terminator ('\\0')"
+            },
+            {
+              "id": 28,
+              "question": "Which advantage does std::string offer over C-style char arrays?",
+              "options": {
+                "A": "It requires manual null-byte insertion",
+                "B": "It cannot be passed to functions",
+                "C": "It manages memory and length dynamically",
+                "D": "It works only with single characters"
+              },
+              "correct_option": "C",
+              "correct_answer": "It manages memory and length dynamically"
+            },
+            {
+              "id": 29,
+              "question": "Which function reads an entire line including spaces into a std::string?",
+              "options": {
+                "A": "cin >> str",
+                "B": "std::getline(cin, str)",
+                "C": "strlen(str)",
+                "D": "str.append()"
+              },
+              "correct_option": "B",
+              "correct_answer": "std::getline(cin, str)"
+            },
+            {
+              "id": 30,
+              "question": "Which std::string method returns the number of characters currently stored?",
+              "options": {
+                "A": "capacity()",
+                "B": "substr()",
+                "C": "find()",
+                "D": "length()"
+              },
+              "correct_option": "D",
+              "correct_answer": "length()"
+            }
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "Pointers, References, Dynamic Memory & Smart Pointers",
+          "questions": [
+            {
+              "id": 31,
+              "question": "Which operator retrieves the memory address of a variable?",
+              "options": {
+                "A": "Address-of (&)",
+                "B": "Dereference (*)",
+                "C": "Arrow (->)",
+                "D": "Modulo (%)"
+              },
+              "correct_option": "A",
+              "correct_answer": "Address-of (&)"
+            },
+            {
+              "id": 32,
+              "question": "If int* p points to an int (4 bytes), how many bytes does p + 1 advance the address?",
+              "options": {
+                "A": "1 byte",
+                "B": "2 bytes",
+                "C": "4 bytes",
+                "D": "8 bytes"
+              },
+              "correct_option": "C",
+              "correct_answer": "4 bytes"
+            },
+            {
+              "id": 33,
+              "question": "How does a C++ reference differ from a pointer?",
+              "options": {
+                "A": "A reference can be reassigned to another variable",
+                "B": "A reference must be initialized and cannot be null",
+                "C": "A reference requires * to access its value",
+                "D": "A reference always points to heap memory"
+              },
+              "correct_option": "B",
+              "correct_answer": "A reference must be initialized and cannot be null"
+            },
+            {
+              "id": 34,
+              "question": "When an array name is passed to a function, what does it typically decay into?",
+              "options": {
+                "A": "A copy of the entire array",
+                "B": "A reference to the last element",
+                "C": "An integer holding its length",
+                "D": "A pointer to its first element"
+              },
+              "correct_option": "D",
+              "correct_answer": "A pointer to its first element"
+            },
+            {
+              "id": 35,
+              "question": "What happens if dynamically allocated memory via new is never freed with delete?",
+              "options": {
+                "A": "A memory leak occurs",
+                "B": "The compiler deletes it automatically",
+                "C": "It causes a compile-time syntax error",
+                "D": "The stack overflows immediately"
+              },
+              "correct_option": "A",
+              "correct_answer": "A memory leak occurs"
+            },
+            {
+              "id": 36,
+              "question": "Which smart pointer enforces exclusive ownership of a dynamically allocated object?",
+              "options": {
+                "A": "std::shared_ptr",
+                "B": "std::weak_ptr",
+                "C": "std::unique_ptr",
+                "D": "std::auto_ptr"
+              },
+              "correct_option": "C",
+              "correct_answer": "std::unique_ptr"
+            }
+          ]
+        },
+        {
+          "id": "3.3",
+          "title": "Classes, Objects, Access Specifiers, Constructors & Destructors",
+          "questions": [
+            {
+              "id": 37,
+              "question": "What is the default access specifier for members of a C++ class?",
+              "options": {
+                "A": "public",
+                "B": "protected",
+                "C": "friend",
+                "D": "private"
+              },
+              "correct_option": "D",
+              "correct_answer": "private"
+            },
+            {
+              "id": 38,
+              "question": "Which access specifier allows access within the class and its derived classes, but not outside?",
+              "options": {
+                "A": "public",
+                "B": "protected",
+                "C": "private",
+                "D": "static"
+              },
+              "correct_option": "B",
+              "correct_answer": "protected"
+            },
+            {
+              "id": 39,
+              "question": "What does the implicit this pointer hold inside a non-static member function?",
+              "options": {
+                "A": "The address of the invoking object",
+                "B": "The address of the base class",
+                "C": "The number of class instances",
+                "D": "A copy of the return value"
+              },
+              "correct_option": "A",
+              "correct_answer": "The address of the invoking object"
+            },
+            {
+              "id": 40,
+              "question": "When is a copy constructor invoked in C++?",
+              "options": {
+                "A": "When an object is destroyed at scope exit",
+                "B": "When a static member is initialized",
+                "C": "When a new object is initialized from an existing one",
+                "D": "When a class has no data members"
+              },
+              "correct_option": "C",
+              "correct_answer": "When a new object is initialized from an existing one"
+            },
+            {
+              "id": 41,
+              "question": "How is a destructor named for a class called Student?",
+              "options": {
+                "A": "~Student()",
+                "B": "delete Student()",
+                "C": "Student~()",
+                "D": "destroy Student()"
+              },
+              "correct_option": "A",
+              "correct_answer": "~Student()"
+            },
+            {
+              "id": 42,
+              "question": "How many destructors can a single C++ class define?",
+              "options": {
+                "A": "Unlimited",
+                "B": "One per constructor",
+                "C": "One per data member",
+                "D": "At most one"
+              },
+              "correct_option": "D",
+              "correct_answer": "At most one"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-IV",
+      "title": "Functions, Operator Overloading, Inheritance, and Polymorphism",
+      "subtopics": [
+        {
+          "id": "4.1",
+          "title": "Functions, Parameter Passing, Overloading, Storage & Friends",
+          "questions": [
+            {
+              "id": 43,
+              "question": "Why is a function prototype declared before main() in C++?",
+              "options": {
+                "A": "To allocate heap memory for parameters",
+                "B": "To inform the compiler of the function's signature",
+                "C": "To make the function execute inline",
+                "D": "To convert arguments to constants"
+              },
+              "correct_option": "B",
+              "correct_answer": "To inform the compiler of the function's signature"
+            },
+            {
+              "id": 44,
+              "question": "What does the inline keyword suggest to the C++ compiler?",
+              "options": {
+                "A": "Place the function in a separate thread",
+                "B": "Prevent the function from returning a value",
+                "C": "Restrict the function to private members",
+                "D": "Substitute the function body at the call site"
+              },
+              "correct_option": "D",
+              "correct_answer": "Substitute the function body at the call site"
+            },
+            {
+              "id": 45,
+              "question": "Which parameter-passing mechanism lets a function modify the caller's variable without pointer syntax?",
+              "options": {
+                "A": "Pass by value",
+                "B": "Pass by reference",
+                "C": "Pass by constant",
+                "D": "Pass by macro"
+              },
+              "correct_option": "B",
+              "correct_answer": "Pass by reference"
+            },
+            {
+              "id": 46,
+              "question": "Which rule distinguishes overloaded functions in the same scope?",
+              "options": {
+                "A": "Different return types only",
+                "B": "Different parameter lists (number or types)",
+                "C": "Different local variable names",
+                "D": "Different inline keywords"
+              },
+              "correct_option": "B",
+              "correct_answer": "Different parameter lists (number or types)"
+            },
+            {
+              "id": 47,
+              "question": "How does a static data member behave across multiple objects of a class?",
+              "options": {
+                "A": "Each object gets its own separate copy",
+                "B": "It is destroyed after every function call",
+                "C": "A single copy is shared by all objects",
+                "D": "It can only be read inside constructors"
+              },
+              "correct_option": "C",
+              "correct_answer": "A single copy is shared by all objects"
+            },
+            {
+              "id": 48,
+              "question": "What special privilege does a friend function have regarding a class?",
+              "options": {
+                "A": "It can access private and protected members",
+                "B": "It becomes a virtual member function",
+                "C": "It automatically inherits from the class",
+                "D": "It receives an implicit this pointer"
+              },
+              "correct_option": "A",
+              "correct_answer": "It can access private and protected members"
+            }
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "Operator Overloading, Inheritance & Polymorphism",
+          "questions": [
+            {
+              "id": 49,
+              "question": "Which C++ operator cannot be overloaded?",
+              "options": {
+                "A": "+",
+                "B": "==",
+                "C": "<<",
+                "D": "::"
+              },
+              "correct_option": "D",
+              "correct_answer": "::"
+            },
+            {
+              "id": 50,
+              "question": "Which type of inheritance occurs when one derived class inherits from two or more base classes?",
+              "options": {
+                "A": "Single inheritance",
+                "B": "Multilevel inheritance",
+                "C": "Multiple inheritance",
+                "D": "Hierarchical inheritance"
+              },
+              "correct_option": "C",
+              "correct_answer": "Multiple inheritance"
+            },
+            {
+              "id": 51,
+              "question": "Why are virtual base classes used in hybrid (diamond) inheritance?",
+              "options": {
+                "A": "To prevent duplicate copies of the shared base subobject",
+                "B": "To disable constructors in derived classes",
+                "C": "To make all member functions inline",
+                "D": "To convert private members to public"
+              },
+              "correct_option": "A",
+              "correct_answer": "To prevent duplicate copies of the shared base subobject"
+            },
+            {
+              "id": 52,
+              "question": "What does declaring a base-class member function virtual enable?",
+              "options": {
+                "A": "Compile-time macro substitution",
+                "B": "Dynamic (runtime) dispatch via base pointers",
+                "C": "Automatic memory deallocation",
+                "D": "Multiple return values from a function"
+              },
+              "correct_option": "B",
+              "correct_answer": "Dynamic (runtime) dispatch via base pointers"
+            },
+            {
+              "id": 53,
+              "question": "How is a pure virtual function written in C++?",
+              "options": {
+                "A": "virtual void draw() = 0;",
+                "B": "void virtual draw() {}",
+                "C": "static void draw() = 0;",
+                "D": "pure void draw();"
+              },
+              "correct_option": "A",
+              "correct_answer": "virtual void draw() = 0;"
+            },
+            {
+              "id": 54,
+              "question": "What characterizes an abstract class in C++?",
+              "options": {
+                "A": "It has only static data members",
+                "B": "It contains no constructors or destructors",
+                "C": "It cannot inherit from another class",
+                "D": "It has at least one pure virtual function"
+              },
+              "correct_option": "D",
+              "correct_answer": "It has at least one pure virtual function"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "UNIT-V",
+      "title": "File Handling, Templates, Exceptions, and STL",
+      "subtopics": [
+        {
+          "id": "5.1",
+          "title": "File Handling & Stream Classes (ifstream, ofstream, fstream)",
+          "questions": [
+            {
+              "id": 55,
+              "question": "Which stream class is designed specifically for reading data from files?",
+              "options": {
+                "A": "ofstream",
+                "B": "ifstream",
+                "C": "ostringstream",
+                "D": "ostream"
+              },
+              "correct_option": "B",
+              "correct_answer": "ifstream"
+            },
+            {
+              "id": 56,
+              "question": "Which stream class supports both reading from and writing to the same file?",
+              "options": {
+                "A": "ifstream",
+                "B": "ofstream",
+                "C": "fstream",
+                "D": "istream"
+              },
+              "correct_option": "C",
+              "correct_answer": "fstream"
+            },
+            {
+              "id": 57,
+              "question": "Which open mode flag prevents overwriting and writes new data at the end of a file?",
+              "options": {
+                "A": "ios::trunc",
+                "B": "ios::in",
+                "C": "ios::binary",
+                "D": "ios::app"
+              },
+              "correct_option": "D",
+              "correct_answer": "ios::app"
+            },
+            {
+              "id": 58,
+              "question": "Why should ios::binary be used when writing structs or raw bytes to a file?",
+              "options": {
+                "A": "It compresses integers into ASCII strings",
+                "B": "It encrypts the file contents automatically",
+                "C": "It avoids newline translation and text formatting",
+                "D": "It closes the file after each write"
+              },
+              "correct_option": "C",
+              "correct_answer": "It avoids newline translation and text formatting"
+            },
+            {
+              "id": 59,
+              "question": "Which pair of functions moves the get (read) and put (write) file pointers for random access?",
+              "options": {
+                "A": "read() and write()",
+                "B": "tellg() and tellp()",
+                "C": "seekg() and seekp()",
+                "D": "open() and close()"
+              },
+              "correct_option": "C",
+              "correct_answer": "seekg() and seekp()"
+            },
+            {
+              "id": 60,
+              "question": "What does calling file.tellg() return on an input file stream?",
+              "options": {
+                "A": "The total number of lines in the file",
+                "B": "The current byte position of the get pointer",
+                "C": "A boolean indicating end-of-file",
+                "D": "The filename passed to open()"
+              },
+              "correct_option": "B",
+              "correct_answer": "The current byte position of the get pointer"
+            }
+          ]
+        },
+        {
+          "id": "5.2",
+          "title": "Generic Programming, Exception Handling & STL Overview",
+          "questions": [
+            {
+              "id": 61,
+              "question": "What is the primary benefit of function templates and class templates?",
+              "options": {
+                "A": "They write type-independent generic code",
+                "B": "They eliminate the need for a linker",
+                "C": "They convert runtime errors into warnings",
+                "D": "They replace all virtual functions"
+              },
+              "correct_option": "A",
+              "correct_answer": "They write type-independent generic code"
+            },
+            {
+              "id": 62,
+              "question": "In C++ exception handling, which block contains code that might raise an error?",
+              "options": {
+                "A": "catch",
+                "B": "throw",
+                "C": "finally",
+                "D": "try"
+              },
+              "correct_option": "D",
+              "correct_answer": "try"
+            },
+            {
+              "id": 63,
+              "question": "Which catch handler catches any exception type not matched by earlier handlers?",
+              "options": {
+                "A": "catch(void)",
+                "B": "catch(...)",
+                "C": "catch(default)",
+                "D": "catch(*)"
+              },
+              "correct_option": "B",
+              "correct_answer": "catch(...)"
+            },
+            {
+              "id": 64,
+              "question": "What are the three core pillars of the Standard Template Library (STL)?",
+              "options": {
+                "A": "Classes, Objects, and Friends",
+                "B": "Headers, Macros, and Linkers",
+                "C": "Containers, Iterators, and Algorithms",
+                "D": "Streams, Buffers, and Pointers"
+              },
+              "correct_option": "C",
+              "correct_answer": "Containers, Iterators, and Algorithms"
+            },
+            {
+              "id": 65,
+              "question": "Which STL component acts as a generalized pointer for traversing containers?",
+              "options": {
+                "A": "Functor",
+                "B": "Allocator",
+                "C": "Adapter",
+                "D": "Iterator"
+              },
+              "correct_option": "D",
+              "correct_answer": "Iterator"
+            },
+            {
+              "id": 66,
+              "question": "Which header provides standard STL algorithms such as std::sort and std::find?",
+              "options": {
+                "A": "<algorithm>",
+                "B": "<vector>",
+                "C": "<stdexcept>",
+                "D": "<iterator>"
+              },
+              "correct_option": "A",
+              "correct_answer": "<algorithm>"
+            }
+          ]
+        },
+        {
+          "id": "5.3",
+          "title": "Bitwise Operations, Bit Fields, Enums, Preprocessor & Standards",
+          "questions": [
+            {
+              "id": 67,
+              "question": "What does the bitwise XOR (^) operator produce when two compared bits are identical?",
+              "options": {
+                "A": "1",
+                "B": "0",
+                "C": "-1",
+                "D": "2"
+              },
+              "correct_option": "B",
+              "correct_answer": "0"
+            },
+            {
+              "id": 68,
+              "question": "Why are bit fields used inside a C++ struct or class?",
+              "options": {
+                "A": "To pack small integer flags into fewer bits",
+                "B": "To enable dynamic polymorphism",
+                "C": "To store floating-point arrays",
+                "D": "To overload stream operators"
+              },
+              "correct_option": "A",
+              "correct_answer": "To pack small integer flags into fewer bits"
+            },
+            {
+              "id": 69,
+              "question": "How does enum class (scoped enumeration) improve upon traditional C-style enum?",
+              "options": {
+                "A": "It allows strings as enumerator values",
+                "B": "It automatically sorts enumerators",
+                "C": "It prevents implicit int conversion and name clashes",
+                "D": "It allocates enumerators on the heap"
+              },
+              "correct_option": "C",
+              "correct_answer": "It prevents implicit int conversion and name clashes"
+            },
+            {
+              "id": 70,
+              "question": "In int main(int argc, char* argv[]), what does argc represent?",
+              "options": {
+                "A": "An array of environment variables",
+                "B": "The exit status code of the program",
+                "C": "The length of the first argument string",
+                "D": "The count of command-line arguments"
+              },
+              "correct_option": "D",
+              "correct_answer": "The count of command-line arguments"
+            },
+            {
+              "id": 71,
+              "question": "When are #define macros and #include directives processed?",
+              "options": {
+                "A": "During stack unwinding on exceptions",
+                "B": "During runtime execution of main()",
+                "C": "During the final linking stage",
+                "D": "During the preprocessing stage before compilation"
+              },
+              "correct_option": "D",
+              "correct_answer": "During the preprocessing stage before compilation"
+            },
+            {
+              "id": 72,
+              "question": "Which C++ standard introduced structured bindings and std::optional?",
+              "options": {
+                "A": "C++98",
+                "B": "C++11",
+                "C": "C++17",
+                "D": "C++03"
+              },
+              "correct_option": "C",
+              "correct_answer": "C++17"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
