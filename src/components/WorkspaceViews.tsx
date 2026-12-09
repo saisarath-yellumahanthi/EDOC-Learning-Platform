@@ -102,7 +102,6 @@ import {
   DsaLanguageKey,
   TerminalLanguageKey,
   filterDsa300Problems,
-  getRunnableProblemTemplate,
   TERMINAL_STARTER_CODE,
   runDsaProblemTests,
   DsaSubmissionResult,
@@ -110,6 +109,11 @@ import {
   SqlJsQueryResult,
   resetSqlJsDatabase,
 } from '../utils/dsaAndTerminalLogic';
+import {
+  ensureDsaStarterDraftMigration,
+  getDsaReferenceSolution,
+  getDsaStarterCode,
+} from '../utils/dsaStarterCode';
 import {
   PYODIDE_ENGINE_LABEL,
   isPyodideLoaded,
@@ -4095,7 +4099,7 @@ export const DsaProblemsView: React.FC<{
     DSA_300_PROBLEMS[0];
 
   const [codeBuffer, setCodeBuffer] = useState<string>(() =>
-    getRunnableProblemTemplate(problem, 'python')
+    getDsaStarterCode(problem, 'python')
   );
   const [customTestInput, setCustomTestInput] = useState<string>(
     problem.sampleTestCase.input
@@ -4105,6 +4109,20 @@ export const DsaProblemsView: React.FC<{
   );
   const [isRunningCode, setIsRunningCode] = useState<boolean>(false);
   const [submissionBanner, setSubmissionBanner] = useState<string | null>(null);
+  const [solverRightTab, setSolverRightTab] = useState<
+    'cases' | 'hints' | 'approach'
+  >('cases');
+  const [showCustomCaseComposer, setShowCustomCaseComposer] =
+    useState<boolean>(false);
+  const [customCaseDraft, setCustomCaseDraft] = useState<string>('');
+  const [showReferenceSolution, setShowReferenceSolution] =
+    useState<boolean>(false);
+  const [copiedReferenceSolution, setCopiedReferenceSolution] =
+    useState<boolean>(false);
+
+  useEffect(() => {
+    ensureDsaStarterDraftMigration();
+  }, []);
 
   // BYOK Gemini AI Hint & Debugger states
   const [geminiHint, setGeminiHint] = useState<string | null>(null);
@@ -4164,7 +4182,7 @@ export const DsaProblemsView: React.FC<{
     setSelectedProblemId(targetProblem.id);
     setLastAttemptedProblemId(targetProblem.id);
     writeLastAttemptedDsaProblemId(targetProblem.id);
-    setCodeBuffer(getRunnableProblemTemplate(targetProblem, dsaLang));
+    setCodeBuffer(getDsaStarterCode(targetProblem, dsaLang));
     setCustomTestInput(targetProblem.sampleTestCase.input);
     setTestResult(null);
     setSubmissionBanner(null);
@@ -4174,15 +4192,22 @@ export const DsaProblemsView: React.FC<{
     setDsaDebugOutput(null);
     setDsaDebugMissingKey(false);
     setDsaDebugError(null);
+    setSolverRightTab('cases');
+    setShowCustomCaseComposer(false);
+    setCustomCaseDraft('');
+    setShowReferenceSolution(false);
+    setCopiedReferenceSolution(false);
     setViewMode('split');
   };
 
   const handleChangeDsaLanguage = (newLang: DsaLanguageKey) => {
     setDsaLang(newLang);
-    setCodeBuffer(getRunnableProblemTemplate(problem, newLang));
+    setCodeBuffer(getDsaStarterCode(problem, newLang));
     setTestResult(null);
     setSubmissionBanner(null);
     setDsaDebugOutput(null);
+    setShowReferenceSolution(false);
+    setCopiedReferenceSolution(false);
   };
 
   const handleGetGeminiHint = async () => {
@@ -4768,469 +4793,991 @@ export const DsaProblemsView: React.FC<{
         </div>
       ) : (
         /* ====================================================================
-           VIEW 2: LEETCODE-STYLE SPLIT SCREEN IDE
-           Left: Problem Description + Get Gemini Hint
-           Right: Monaco Editor (vs-dark) + Real Compiler Test Runner + Submit
+           VIEW 2: OBSIDIAN DARK + VIOLET PROBLEM SOLVER & MONACO IDE
+           Top: Problem Specification + Example 1 + Constraints
+           Bottom-Left: Language Pills + Monaco Editor + Execution Console
+           Bottom-Right: Segmented Test Cases / Hints / Approach Panel
            ==================================================================== */
-        <div className="space-y-5">
-          {/* Split-Screen Top Navigation Bar */}
-          <div className="rounded-2xl bg-[#0c0b16] border border-white/[0.08] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setViewMode('table')}
-                className="px-3.5 py-1.5 rounded-xl bg-[#07060d] hover:bg-white/[0.06] border border-white/[0.09] text-xs font-mono text-slate-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 text-violet-400" />
-                <span>DSA Practice</span>
-              </button>
+        (() => {
+          const problemDiffAccent = getDsaDifficultyAccent(problem.difficulty);
+          const paddedProblemId = String(problem.id).padStart(3, '0');
+          const constraintLines = problem.constraints
+            .split(/\n|;\s*/)
+            .map((line) => line.replace(/^[-•*]\s*/, '').trim())
+            .filter(Boolean);
 
-              <span className="text-slate-600" aria-hidden="true">
-                ·
-              </span>
+          const previewTestCases = testResult
+            ? testResult.cases
+            : [
+                {
+                  caseNumber: 1,
+                  input: customTestInput || problem.sampleTestCase.input,
+                  expectedOutput: problem.sampleTestCase.expectedOutput,
+                  actualOutput: '',
+                  passed: false,
+                  pending: true,
+                },
+                {
+                  caseNumber: 2,
+                  input: problem.sampleTestCase.input,
+                  expectedOutput: problem.sampleTestCase.expectedOutput,
+                  actualOutput: '',
+                  passed: false,
+                  pending: true,
+                },
+                {
+                  caseNumber: 3,
+                  input: 'Edge / boundary verification case',
+                  expectedOutput: 'Validated on Run & Submit',
+                  actualOutput: '',
+                  passed: false,
+                  pending: true,
+                },
+              ];
 
-              <span className="font-display font-bold text-white text-sm sm:text-base">
-                <span className="tabular-nums">
-                  {String(problem.id).padStart(2, '0')}
-                </span>{' '}
-                · {problem.title}
-              </span>
+          const handleApplyCustomTestCase = async () => {
+            const trimmed = customCaseDraft.trim();
+            if (!trimmed) return;
+            setCustomTestInput(trimmed);
+            setShowCustomCaseComposer(false);
+            setCustomCaseDraft('');
+            setIsRunningCode(true);
+            setSubmissionBanner(null);
+            try {
+              const result = await runDsaProblemTests({
+                problem,
+                language: dsaLang,
+                code: codeBuffer,
+                customInput: trimmed,
+              });
+              setTestResult(result);
+            } finally {
+              setIsRunningCode(false);
+            }
+          };
 
-              <span
-                className={`px-2.5 py-0.5 rounded-md font-mono text-xs font-semibold ${
-                  getDsaDifficultyAccent(problem.difficulty).badgeClass
-                }`}
-              >
-                {problem.difficulty}
-              </span>
+          return (
+            <div className="relative max-w-[1320px] mx-auto w-full space-y-5">
+              {/* Soft ambient violet glow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-[72%] h-36 rounded-full bg-violet-600/18 blur-3xl -z-10"
+              />
 
-              <span className="text-xs font-mono text-slate-400">
-                {problem.category}
-              </span>
+              {/* Compact Top Return Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('table')}
+                  className="px-3.5 py-2 rounded-full bg-[#0d0c14] hover:bg-white/[0.06] border border-white/[0.09] hover:border-violet-400/40 text-xs font-medium text-slate-200 inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 text-violet-400" />
+                  <span>Back to DSA Practice</span>
+                </button>
 
-              {isCurrentProblemSolved && (
-                <span className="inline-flex items-center gap-1 font-mono text-xs text-emerald-300 font-semibold">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Solved</span>
-                </span>
-              )}
-            </div>
-
-            {/* Prev / Next Problem Switcher */}
-            <div className="flex items-center gap-2 text-xs font-mono">
-              <button
-                type="button"
-                disabled={problem.id <= 1}
-                onClick={() => {
-                  const prevProb = DSA_300_PROBLEMS.find(
-                    (p) => p.id === problem.id - 1
-                  );
-                  if (prevProb) handleOpenProblem(prevProb);
-                }}
-                className="px-3 py-1.5 rounded-lg bg-[#07060d] hover:bg-white/[0.06] border border-white/[0.08] text-slate-300 disabled:opacity-40 cursor-pointer whitespace-nowrap"
-              >
-                Prev Problem
-              </button>
-              <button
-                type="button"
-                disabled={problem.id >= DSA_300_PROBLEMS.length}
-                onClick={() => {
-                  const nextProb = DSA_300_PROBLEMS.find(
-                    (p) => p.id === problem.id + 1
-                  );
-                  if (nextProb) handleOpenProblem(nextProb);
-                }}
-                className="px-3 py-1.5 rounded-lg bg-[#07060d] hover:bg-white/[0.06] border border-white/[0.08] text-slate-300 disabled:opacity-40 cursor-pointer whitespace-nowrap"
-              >
-                Next Problem
-              </button>
-            </div>
-          </div>
-
-          {/* Accepted Submission Toast Banner */}
-          {submissionBanner && (
-            <div
-              role="status"
-              className="rounded-xl bg-emerald-950/40 border border-emerald-500/50 px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm font-mono text-emerald-200 shadow-[0_0_25px_rgba(16,185,129,0.2)]"
-            >
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>{submissionBanner}</span>
-              </div>
-              <span className="text-amber-300 font-bold shrink-0">
-                +{problem.xpReward} XP
-              </span>
-            </div>
-          )}
-
-          {/* Split Screen Columns */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* LEFT PANE (5 Cols): Problem Description, Constraints, Sample Test Case & Get Gemini Hint */}
-            <div className="lg:col-span-5 rounded-2xl bg-[#0b101d] border border-slate-800/90 p-6 flex flex-col justify-between space-y-6">
-              <div className="space-y-5">
-                <div className="space-y-2 border-b border-slate-800/80 pb-4">
-                  <div className="flex items-center justify-between text-xs font-mono text-slate-400">
-                    <span>PROBLEM SPECIFICATION</span>
-                    <span className="text-amber-400 font-semibold">
-                      Reward: +{problem.xpReward} XP
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-display font-bold text-white">
-                    #{problem.id}. {problem.title}
-                  </h3>
-                </div>
-
-                {/* Problem Description */}
-                <div className="space-y-2">
-                  <div className="text-xs font-mono font-semibold text-cyan-400 uppercase tracking-wider">
-                    Problem Description
-                  </div>
-                  <p className="text-sm text-slate-200 leading-relaxed">
-                    {problem.description}
-                  </p>
-                </div>
-
-                {/* Sample Test Case */}
-                <div className="space-y-2">
-                  <div className="text-xs font-mono font-semibold text-slate-300 uppercase tracking-wider">
-                    Sample Test Case
-                  </div>
-                  <div className="rounded-xl bg-[#060911] border border-slate-800 p-4 font-mono text-xs space-y-2">
-                    <div>
-                      <span className="text-slate-400">Input: </span>
-                      <span className="text-cyan-300">
-                        {problem.sampleTestCase.input}
+                <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-400">
+                  <span>{problem.category}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono text-violet-300 tabular-nums">
+                    +{problem.xpReward} XP
+                  </span>
+                  {isCurrentProblemSolved && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1 text-emerald-300 font-medium">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Solved</span>
                       </span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400">Expected Output: </span>
-                      <span className="text-emerald-400">
-                        {problem.sampleTestCase.expectedOutput}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Constraints */}
-                <div className="space-y-2">
-                  <div className="text-xs font-mono font-semibold text-slate-300 uppercase tracking-wider">
-                    Constraints
-                  </div>
-                  <pre className="rounded-xl bg-[#060911] border border-slate-800 p-3.5 font-mono text-xs text-amber-300 whitespace-pre-wrap">
-                    {problem.constraints}
-                  </pre>
-                </div>
-
-                {/* Get Gemini Hint Section */}
-                <div className="pt-2 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                      <span>AI Algorithmic Assistant</span>
-                    </span>
-                    <button
-                      type="button"
-                      disabled={isLoadingHint}
-                      onClick={handleGetGeminiHint}
-                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-display font-bold text-xs inline-flex items-center gap-1.5 shadow-[0_0_20px_rgba(245,158,11,0.3)] cursor-pointer transition-all"
-                    >
-                      <Lightbulb className="w-3.5 h-3.5" />
-                      <span>
-                        {isLoadingHint
-                          ? 'Generating Hint...'
-                          : 'Get Gemini Hint'}
-                      </span>
-                    </button>
-                  </div>
-
-                  {hintMissingKey && (
-                    <MissingKeyPrompt
-                      featureName="DSA AI Hints"
-                      onOpenApiKeyModal={() => onOpenApiKeyModal?.()}
-                      onDismiss={() => setHintMissingKey(false)}
-                    />
-                  )}
-
-                  {hintError && (
-                    <ByokErrorBanner
-                      error={hintError}
-                      onOpenApiKeyModal={() => onOpenApiKeyModal?.()}
-                      onRetry={handleGetGeminiHint}
-                      onDismiss={() => setHintError(null)}
-                    />
-                  )}
-
-                  {geminiHint && (
-                    <div
-                      aria-label="Gemini Hint Output"
-                      className="rounded-xl bg-[#060911] border border-amber-500/40 p-4 space-y-2 text-xs text-slate-200 leading-relaxed"
-                    >
-                      <div className="flex items-center justify-between text-[11px] font-mono text-amber-400">
-                        <span className="font-semibold">
-                          GEMINI ALGORITHMIC HINT · {problem.category.toUpperCase()}
-                        </span>
-                        <span>{GEMINI_BYOK_MODEL}</span>
-                      </div>
-                      <pre className="whitespace-pre-wrap font-sans text-xs text-slate-200 leading-relaxed">
-                        {geminiHint}
-                      </pre>
-                    </div>
+                    </>
                   )}
                 </div>
               </div>
 
-              {/* Supported Languages Footer */}
-              <div className="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
-                <span>Supported Runtimes:</span>
-                <span>{problem.languages.join(' · ')}</span>
-              </div>
-            </div>
-
-            {/* RIGHT PANE (7 Cols): Monaco Editor (vs-dark) + Piston API Test Runner + Submit */}
-            <div className="lg:col-span-7 rounded-2xl bg-[#0b101d] border border-slate-800/90 overflow-hidden flex flex-col justify-between">
-              {/* Top Editor Toolbar */}
-              <div className="px-4 py-3 bg-[#070b14] border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <label htmlFor="dsa-lang-select" className="sr-only">
-                    Select Solution Language
-                  </label>
-                  <select
-                    id="dsa-lang-select"
-                    aria-label="Select Solution Language"
-                    value={dsaLang}
-                    onChange={(e) =>
-                      handleChangeDsaLanguage(e.target.value as DsaLanguageKey)
-                    }
-                    className="rounded-lg bg-[#0b101d] border border-slate-800 px-3 py-1.5 text-xs font-mono font-semibold text-white outline-none cursor-pointer"
-                  >
-                    {DSA_LANGUAGES.map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {l.label}
-                      </option>
-                    ))}
-                  </select>
-
-                  <div className="hidden sm:flex items-center gap-1 bg-[#060911] p-1 rounded-lg border border-slate-800">
-                    {DSA_LANGUAGES.map((l) => (
-                      <button
-                        key={l.id}
-                        type="button"
-                        onClick={() => handleChangeDsaLanguage(l.id)}
-                        className={`px-2.5 py-1 rounded text-xs font-mono font-semibold cursor-pointer ${
-                          dsaLang === l.id
-                            ? 'bg-cyan-500 text-slate-950'
-                            : 'text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        {l.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setCodeBuffer(getRunnableProblemTemplate(problem, dsaLang))
-                    }
-                    className="px-3 py-1.5 rounded-lg bg-[#0b101d] hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-mono inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Reset</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={isRunningCode}
-                    onClick={handleRunCodeOnly}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#161e2e] hover:bg-slate-800 text-cyan-300 border border-cyan-500/40 font-mono font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>{isRunningCode ? 'Running...' : 'Run Code'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={isRunningCode}
-                    onClick={handleSubmitSolution}
-                    className="px-4 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-display font-bold text-xs inline-flex items-center gap-1.5 shadow-[0_0_18px_rgba(16,185,129,0.35)] cursor-pointer"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>Submit</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Monaco Editor (vs-dark) */}
-              <div className="bg-[#1e1e1e] min-h-[320px]">
-                <Editor
-                  height="320px"
-                  theme="vs-dark"
-                  language={currentLangMeta.monacoLang}
-                  value={codeBuffer}
-                  onChange={(val) => setCodeBuffer(val ?? '')}
-                  loading={
-                    <textarea
-                      aria-label="DSA Solution Code Editor"
-                      value={codeBuffer}
-                      onChange={(e) => setCodeBuffer(e.target.value)}
-                      className="w-full h-[320px] bg-[#1e1e1e] text-slate-100 font-mono text-xs sm:text-sm p-4 outline-none border-none resize-none"
-                    />
-                  }
-                  options={{
-                    minimap: { enabled: false },
-                    fontSize: 13,
-                    fontFamily: 'JetBrains Mono, monospace',
-                    scrollBeyondLastLine: false,
-                    automaticLayout: true,
-                    padding: { top: 12, bottom: 12 },
-                  }}
+              {/* TOP OBSIDIAN CARD: Title + Difficulty + Prev/Next + 3-Column Spec Grid */}
+              <section
+                aria-label="Problem Specification"
+                className="relative rounded-[22px] bg-[#0d0c14]/95 border border-white/[0.08] shadow-[0_20px_60px_rgba(0,0,0,0.55)] overflow-hidden p-5 sm:p-7 space-y-6"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/45 to-transparent"
                 />
-              </div>
 
-              {/* Real Compiler & Runtime Test Runner & Output Console */}
-              <div className="p-4 bg-[#070b14] border-t border-slate-800/90 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-                    <Cpu className="w-4 h-4 text-cyan-400" />
-                    <span className="font-semibold">
-                      Real Code Test Runner (Pyodide Python 3 &amp; Wandbox Compilers)
-                    </span>
-                  </div>
-                  {testResult && (
+                {/* Problem Title Row */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-3 min-w-0">
+                    <h1 className="text-xl sm:text-[26px] font-display font-bold tracking-tight text-white leading-tight text-balance">
+                      <span className="tabular-nums text-slate-200">
+                        {paddedProblemId}
+                      </span>{' '}
+                      <span className="text-slate-500" aria-hidden="true">
+                        ·
+                      </span>{' '}
+                      {problem.title}
+                    </h1>
+
                     <span
-                      className={`text-xs font-mono font-semibold tabular-nums ${
-                        testResult.allPassed
-                          ? 'text-emerald-400'
-                          : 'text-rose-400'
-                      }`}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 ${problemDiffAccent.badgeClass}`}
                     >
-                      {testResult.passedCount} / {testResult.totalCount} Test Cases Passed · {testResult.runtimeMs}ms
+                      <span
+                        aria-hidden="true"
+                        className={`w-1.5 h-1.5 rounded-full ${problemDiffAccent.dotClass}`}
+                      />
+                      <span>{problem.difficulty}</span>
                     </span>
-                  )}
-                </div>
-
-                {/* Custom Test Input Row */}
-                <div className="flex items-center gap-2">
-                  <label
-                    htmlFor="dsa-custom-stdin"
-                    className="text-xs font-mono text-slate-400 shrink-0"
-                  >
-                    Test Input:
-                  </label>
-                  <input
-                    id="dsa-custom-stdin"
-                    type="text"
-                    value={customTestInput}
-                    onChange={(e) => setCustomTestInput(e.target.value)}
-                    className="flex-1 rounded-lg bg-[#0b101d] border border-slate-800 px-3 py-1.5 font-mono text-xs text-cyan-200 outline-none"
-                  />
-                </div>
-
-                {/* Test Results Output */}
-                {!testResult ? (
-                  <div className="rounded-xl bg-[#0b101d] border border-slate-800/80 p-3.5 text-xs font-mono text-slate-400">
-                    Click &quot;Run Code&quot; to test your solution with the real compiler/runtime or &quot;Submit&quot; to verify all test cases and mark Problem #{problem.id} as Solved.
                   </div>
-                ) : (
-                  <div className="space-y-2">
-                    {testResult.stderr && (
-                      <pre className="rounded-xl bg-rose-950/30 border border-rose-500/40 p-3 font-mono text-xs text-rose-300 whitespace-pre-wrap">
-                        {testResult.stderr}
-                      </pre>
-                    )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      {testResult.cases.map((c) => (
-                        <div
-                          key={c.caseNumber}
-                          className={`rounded-xl border p-3 font-mono text-xs space-y-1 ${
-                            c.passed
-                              ? 'bg-emerald-950/20 border-emerald-500/40 text-emerald-200'
-                              : 'bg-rose-950/20 border-rose-500/40 text-rose-200'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between font-semibold">
-                            <span>Case #{c.caseNumber}</span>
-                            <span>{c.passed ? 'PASSED ✓' : 'FAILED ✗'}</span>
-                          </div>
-                          <div className="text-[11px] text-slate-400 truncate">
-                            In: {c.input}
-                          </div>
-                          <div className="text-[11px] text-emerald-300 truncate">
-                            Out: {c.actualOutput}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* BYOK AI Explain Error / Debug Button for DSA IDE */}
-                <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-mono text-slate-400 inline-flex items-center gap-1.5">
-                      <Bug className="w-3.5 h-3.5 text-amber-400" />
-                      <span>BYOK AI Code Debugger</span>
-                    </span>
+                  {/* Prev / Next Problem Switcher Pills */}
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
-                      disabled={isLoadingDsaDebug}
-                      onClick={handleExplainDsaError}
-                      className="px-3 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 font-mono text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-55"
+                      disabled={problem.id <= 1}
+                      onClick={() => {
+                        const prevProb = DSA_300_PROBLEMS.find(
+                          (p) => p.id === problem.id - 1
+                        );
+                        if (prevProb) handleOpenProblem(prevProb);
+                      }}
+                      className="px-3.5 py-1.5 rounded-full bg-[#08070f] hover:bg-white/[0.06] border border-white/[0.09] hover:border-violet-400/40 text-xs font-medium text-slate-300 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      {isLoadingDsaDebug ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Debugging...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="w-3.5 h-3.5" />
-                          <span>AI Explain Error / Debug</span>
-                        </>
-                      )}
+                      ← Prev
+                    </button>
+                    <button
+                      type="button"
+                      disabled={problem.id >= DSA_300_PROBLEMS.length}
+                      onClick={() => {
+                        const nextProb = DSA_300_PROBLEMS.find(
+                          (p) => p.id === problem.id + 1
+                        );
+                        if (nextProb) handleOpenProblem(nextProb);
+                      }}
+                      className="px-3.5 py-1.5 rounded-full bg-[#08070f] hover:bg-white/[0.06] border border-white/[0.09] hover:border-violet-400/40 text-xs font-medium text-slate-300 hover:text-white disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Next →
                     </button>
                   </div>
+                </div>
 
-                  {dsaDebugMissingKey && (
-                    <MissingKeyPrompt
-                      featureName="DSA AI Debugger"
-                      onOpenApiKeyModal={() => onOpenApiKeyModal?.()}
-                      onDismiss={() => setDsaDebugMissingKey(false)}
-                    />
-                  )}
+                {/* 3-Column Specification Grid: Problem Statement | Example 1 | Constraints */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                  {/* Problem Statement */}
+                  <div className="lg:col-span-5 space-y-2.5 min-w-0">
+                    <div className="text-[11px] font-mono font-semibold tracking-[0.12em] text-violet-300/80 uppercase">
+                      Problem Statement
+                    </div>
+                    <p className="text-sm text-slate-200 leading-relaxed">
+                      {problem.description}
+                    </p>
+                  </div>
 
-                  {dsaDebugError && (
-                    <ByokErrorBanner
-                      error={dsaDebugError}
-                      onOpenApiKeyModal={() => onOpenApiKeyModal?.()}
-                      onRetry={handleExplainDsaError}
-                      onDismiss={() => setDsaDebugError(null)}
-                    />
-                  )}
+                  {/* Example 1 Inset Box */}
+                  <div className="lg:col-span-4 rounded-2xl bg-[#07060d] border border-white/[0.06] p-4 space-y-3 flex flex-col justify-between min-w-0">
+                    <div className="text-[11px] font-mono font-semibold tracking-[0.12em] text-slate-400 uppercase">
+                      Example 1
+                    </div>
+                    <div className="font-mono text-xs leading-relaxed space-y-1.5 break-words">
+                      <div>
+                        <span className="text-slate-500">Input: </span>
+                        <span className="text-slate-100">
+                          {problem.sampleTestCase.input}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500">Output: </span>
+                        <span className="text-violet-200 font-semibold">
+                          {problem.sampleTestCase.expectedOutput}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
 
-                  {dsaDebugOutput && (
-                    <div className="rounded-xl bg-[#0b101d] border border-cyan-500/35 p-3.5 text-xs text-slate-200 leading-relaxed space-y-1.5">
-                      <div className="flex items-center justify-between text-[10px] font-mono text-cyan-400 pb-1 border-b border-slate-800/80">
-                        <span>AI DEBUGGER · {GEMINI_BYOK_MODEL}</span>
+                  {/* Constraints Inset Box */}
+                  <div className="lg:col-span-3 rounded-2xl bg-[#07060d] border border-white/[0.06] p-4 space-y-3 flex flex-col justify-between min-w-0">
+                    <div className="text-[11px] font-mono font-semibold tracking-[0.12em] text-slate-400 uppercase">
+                      Constraints
+                    </div>
+                    <ul className="space-y-1.5 font-mono text-xs text-slate-300">
+                      {constraintLines.map((line, idx) => (
+                        <li key={idx} className="flex items-start gap-2 break-words">
+                          <span
+                            aria-hidden="true"
+                            className="text-violet-400 select-none"
+                          >
+                            •
+                          </span>
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </section>
+
+              {/* Accepted Submission Toast Banner */}
+              {submissionBanner && (
+                <div
+                  role="status"
+                  className="rounded-2xl bg-emerald-950/35 border border-emerald-500/45 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-mono text-emerald-200 shadow-[0_0_28px_rgba(16,185,129,0.18)]"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>{submissionBanner}</span>
+                  </div>
+                  <span className="text-violet-200 font-bold shrink-0 tabular-nums">
+                    +{problem.xpReward} XP
+                  </span>
+                </div>
+              )}
+
+              {/* LOWER SPLIT-PANE WORKSPACE: Left (Editor + Console) | Right (Test Cases / Hints / Approach) */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                {/* LEFT COLUMN (7 Cols): Code Editor + Execution Console */}
+                <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
+                  {/* Monaco Code Editor Card */}
+                  <section
+                    aria-label="Code Editor"
+                    className="rounded-[22px] bg-[#0d0c14] border border-white/[0.08] shadow-[0_18px_50px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col"
+                  >
+                    {/* Top Language Pills & Editor Actions */}
+                    <div className="px-4 sm:px-5 py-3 bg-[#090811] border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                        <label htmlFor="dsa-lang-select" className="sr-only">
+                          Select Solution Language
+                        </label>
+                        <select
+                          id="dsa-lang-select"
+                          aria-label="Select Solution Language"
+                          value={dsaLang}
+                          onChange={(e) =>
+                            handleChangeDsaLanguage(
+                              e.target.value as DsaLanguageKey
+                            )
+                          }
+                          className="sm:hidden rounded-full bg-[#131122] border border-violet-400/40 px-3 py-1.5 text-xs font-medium text-white outline-none cursor-pointer"
+                        >
+                          {DSA_LANGUAGES.map((l) => (
+                            <option key={l.id} value={l.id}>
+                              {l.label}
+                            </option>
+                          ))}
+                        </select>
+
+                        <div
+                          role="tablist"
+                          aria-label="Editor Language Selector"
+                          className="hidden sm:flex flex-wrap items-center gap-1.5"
+                        >
+                          {DSA_LANGUAGES.map((l) => {
+                            const active = dsaLang === l.id;
+                            return (
+                              <button
+                                key={l.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={active}
+                                onClick={() => handleChangeDsaLanguage(l.id)}
+                                className={`px-3.5 py-1 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                                  active
+                                    ? 'bg-violet-500/18 border border-violet-400/55 text-violet-100 shadow-[0_0_16px_rgba(139,92,246,0.25)]'
+                                    : 'bg-white/[0.02] border border-white/[0.08] text-slate-400 hover:text-white hover:border-white/[0.16]'
+                                }`}
+                              >
+                                {l.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
-                          onClick={() => setDsaDebugOutput(null)}
-                          className="text-slate-400 hover:text-white cursor-pointer"
+                          disabled={isLoadingDsaDebug}
+                          onClick={handleExplainDsaError}
+                          title="AI Explain Error / Debug (BYOK Gemini)"
+                          aria-label="AI Explain Error or Debug"
+                          className="w-8 h-8 rounded-full bg-white/[0.03] hover:bg-violet-500/15 border border-white/[0.09] hover:border-violet-400/45 text-slate-300 hover:text-violet-200 inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
                         >
-                          Clear
+                          {isLoadingDsaDebug ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-violet-300" />
+                          ) : (
+                            <Sparkles className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCodeBuffer(getDsaStarterCode(problem, dsaLang));
+                            setTestResult(null);
+                            setSubmissionBanner(null);
+                          }}
+                          title="Reset starter code"
+                          aria-label="Reset starter code"
+                          className="w-8 h-8 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.09] hover:border-violet-400/40 text-slate-300 hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                      <div className="whitespace-pre-wrap">{dsaDebugOutput}</div>
                     </div>
-                  )}
+
+                    {/* Monaco Editor Blended into Obsidian Surface */}
+                    <div className="bg-[#0d0c14] min-h-[340px]">
+                      <Editor
+                        height="350px"
+                        theme="edoc-obsidian"
+                        beforeMount={(monaco) => {
+                          monaco.editor.defineTheme('edoc-obsidian', {
+                            base: 'vs-dark',
+                            inherit: true,
+                            rules: [
+                              { token: 'keyword', foreground: 'c084fc' },
+                              { token: 'type', foreground: '67e8f9' },
+                              { token: 'string', foreground: '86efac' },
+                              { token: 'number', foreground: 'f9a8d4' },
+                              { token: 'comment', foreground: '645f7d', fontStyle: 'italic' },
+                              { token: 'identifier', foreground: 'e2e0f5' },
+                            ],
+                            colors: {
+                              'editor.background': '#0d0c14',
+                              'editor.foreground': '#e2e0f5',
+                              'editor.lineHighlightBackground': '#151324',
+                              'editorLineNumber.foreground': '#4e4966',
+                              'editorLineNumber.activeForeground': '#c4b5fd',
+                              'editor.selectionBackground': '#7c3aed44',
+                              'editorCursor.foreground': '#c084fc',
+                              'editorIndentGuide.background1': '#1f1c30',
+                            },
+                          });
+                        }}
+                        language={currentLangMeta.monacoLang}
+                        value={codeBuffer}
+                        onChange={(val) => setCodeBuffer(val ?? '')}
+                        loading={
+                          <textarea
+                            aria-label="DSA Solution Code Editor"
+                            value={codeBuffer}
+                            onChange={(e) => setCodeBuffer(e.target.value)}
+                            className="w-full h-[350px] bg-[#0d0c14] text-slate-100 font-mono text-xs sm:text-sm p-4 outline-none border-none resize-none"
+                          />
+                        }
+                        options={{
+                          minimap: { enabled: false },
+                          fontSize: 13,
+                          lineHeight: 22,
+                          fontFamily: 'JetBrains Mono, monospace',
+                          scrollBeyondLastLine: false,
+                          automaticLayout: true,
+                          padding: { top: 14, bottom: 14 },
+                          renderLineHighlight: 'line',
+                        }}
+                      />
+                    </div>
+
+                    {/* Bottom Editor Footer: UTF-8 Meta + Run & Test + Glowing Submit Solution */}
+                    <div className="px-4 sm:px-5 py-3 bg-[#090811] border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
+                      <span className="font-mono text-[11px] text-slate-500 tracking-wide">
+                        UTF-8 · SPACES: 4 · {currentLangMeta.label}
+                      </span>
+
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="button"
+                          disabled={isRunningCode}
+                          onClick={handleRunCodeOnly}
+                          className="px-4 py-2 rounded-full bg-[#151324] hover:bg-[#1e1b33] border border-white/[0.12] hover:border-violet-400/45 text-slate-100 text-xs font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        >
+                          <Play className="w-3.5 h-3.5 text-violet-300" />
+                          <span>
+                            {isRunningCode ? 'Running...' : 'Run & Test'}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isRunningCode}
+                          onClick={handleSubmitSolution}
+                          className="px-5 py-2 rounded-full bg-gradient-to-r from-[#8b5cf6] via-[#a855f7] to-[#c084fc] hover:from-[#9d68ff] hover:via-[#b66dff] hover:to-[#d8b4fe] text-white font-display font-semibold text-xs inline-flex items-center gap-1.5 shadow-[0_0_26px_rgba(168,85,247,0.48)] hover:shadow-[0_0_34px_rgba(192,132,252,0.65)] transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        >
+                          <Zap className="w-3.5 h-3.5 fill-current" />
+                          <span>Submit Solution</span>
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Execution Console Card */}
+                  <section
+                    aria-label="Execution Console"
+                    className="rounded-[22px] bg-[#0d0c14] border border-white/[0.08] overflow-hidden flex flex-col"
+                  >
+                    <div className="px-4 sm:px-5 py-2.5 bg-[#090811] border-b border-white/[0.07] flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.1em] text-slate-300 uppercase">
+                        <TerminalIcon className="w-3.5 h-3.5 text-violet-400" />
+                        <span>Execution Console</span>
+                      </div>
+
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono border tabular-nums ${
+                          isRunningCode
+                            ? 'bg-violet-500/15 border-violet-400/40 text-violet-200'
+                            : testResult
+                            ? testResult.allPassed
+                              ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
+                              : 'bg-rose-500/15 border-rose-400/35 text-rose-300'
+                            : 'bg-white/[0.03] border-white/[0.08] text-slate-400'
+                        }`}
+                      >
+                        {isRunningCode
+                          ? 'Running...'
+                          : testResult
+                          ? `${testResult.passedCount}/${testResult.totalCount} Passed · ${testResult.runtimeMs}ms`
+                          : 'Ready'}
+                      </span>
+                    </div>
+
+                    <div className="p-4 font-mono text-xs space-y-2 max-h-[210px] overflow-y-auto">
+                      {!testResult ? (
+                        <p className="text-slate-400 leading-relaxed">
+                          Run your {currentLangMeta.label} solution via Pyodide /
+                          real compilers to inspect live stdout, or click{' '}
+                          <span className="text-violet-300">Submit Solution</span>{' '}
+                          to verify all test cases and earn +{problem.xpReward}{' '}
+                          XP.
+                        </p>
+                      ) : (
+                        <>
+                          {testResult.stderr && (
+                            <pre className="rounded-xl bg-rose-950/30 border border-rose-500/35 p-3 text-rose-300 whitespace-pre-wrap break-words">
+                              {testResult.stderr}
+                            </pre>
+                          )}
+                          <div className="space-y-1.5">
+                            {testResult.cases.map((c) => (
+                              <div
+                                key={c.caseNumber}
+                                className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[12px] leading-relaxed"
+                              >
+                                <span className="text-violet-300 font-semibold">
+                                  [Case {c.caseNumber}]
+                                </span>
+                                <span className="text-slate-400">
+                                  Output:{' '}
+                                  <span className="text-slate-100">
+                                    {c.actualOutput || '(empty)'}
+                                  </span>
+                                </span>
+                                <span className="text-slate-600">|</span>
+                                <span className="text-slate-400">
+                                  Expected:{' '}
+                                  <span className="text-slate-200">
+                                    {c.expectedOutput}
+                                  </span>
+                                </span>
+                                <span className="text-slate-600">—</span>
+                                <span
+                                  className={
+                                    c.passed
+                                      ? 'text-violet-300 font-semibold'
+                                      : 'text-rose-400 font-semibold'
+                                  }
+                                >
+                                  {c.passed ? 'PASSED' : 'FAILED'}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </>
+                      )}
+
+                      {/* BYOK AI Debugger Feedback Inline in Console */}
+                      {dsaDebugMissingKey && (
+                        <div className="pt-2">
+                          <MissingKeyPrompt
+                            featureName="DSA AI Debugger"
+                            onOpenApiKeyModal={() => onOpenApiKeyModal?.()}
+                            onDismiss={() => setDsaDebugMissingKey(false)}
+                          />
+                        </div>
+                      )}
+
+                      {dsaDebugError && (
+                        <div className="pt-2">
+                          <ByokErrorBanner
+                            error={dsaDebugError}
+                            onOpenApiKeyModal={() => onOpenApiKeyModal?.()}
+                            onRetry={handleExplainDsaError}
+                            onDismiss={() => setDsaDebugError(null)}
+                          />
+                        </div>
+                      )}
+
+                      {dsaDebugOutput && (
+                        <div className="mt-2 rounded-xl bg-[#07060d] border border-violet-400/30 p-3.5 text-xs text-slate-200 leading-relaxed space-y-1.5">
+                          <div className="flex items-center justify-between text-[10px] font-mono text-violet-300 pb-1 border-b border-white/[0.07]">
+                            <span>AI DEBUGGER · {GEMINI_BYOK_MODEL}</span>
+                            <button
+                              type="button"
+                              onClick={() => setDsaDebugOutput(null)}
+                              className="text-slate-400 hover:text-white cursor-pointer"
+                            >
+                              Clear
+                            </button>
+                          </div>
+                          <div className="whitespace-pre-wrap font-sans text-xs text-slate-200">
+                            {dsaDebugOutput}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Interactive Custom Stdin Input Bar */}
+                    <div className="px-4 py-2.5 bg-[#07060d] border-t border-white/[0.06] flex items-center gap-2.5">
+                      <label
+                        htmlFor="dsa-custom-stdin"
+                        className="font-mono text-xs text-violet-400 font-semibold select-none shrink-0"
+                        title="Custom Test Input (stdin)"
+                      >
+                        $
+                      </label>
+                      <input
+                        id="dsa-custom-stdin"
+                        type="text"
+                        value={customTestInput}
+                        onChange={(e) => setCustomTestInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            void handleRunCodeOnly();
+                          }
+                        }}
+                        placeholder="Enter custom stdin and press Enter to run..."
+                        className="flex-1 min-w-0 bg-transparent font-mono text-xs text-slate-200 placeholder:text-slate-500 outline-none"
+                      />
+                    </div>
+                  </section>
                 </div>
+
+                {/* RIGHT COLUMN (5 Cols): Obsidian Tabbed Panel (Test Cases | Hints | Approach) */}
+                <aside
+                  aria-label="Test Cases, Hints, and Approach"
+                  className="lg:col-span-5 rounded-[22px] bg-[#0d0c14] border border-white/[0.08] shadow-[0_18px_50px_rgba(0,0,0,0.5)] p-5 flex flex-col justify-between gap-5 min-w-0"
+                >
+                  <div className="space-y-4 flex-1 flex flex-col min-h-0">
+                    {/* Top Segmented Tab Bar */}
+                    <div
+                      role="tablist"
+                      aria-label="Problem Solver Helper Tabs"
+                      className="grid grid-cols-3 gap-1.5 pb-4 border-b border-white/[0.07]"
+                    >
+                      {(
+                        [
+                          { id: 'cases', label: 'Test Cases' },
+                          { id: 'hints', label: 'Hints' },
+                          { id: 'approach', label: 'Solutions' },
+                        ] as const
+                      ).map((tab) => {
+                        const active = solverRightTab === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setSolverRightTab(tab.id)}
+                            className={`px-3 py-2 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+                              active
+                                ? 'bg-violet-500/18 border border-violet-400/50 text-violet-100 shadow-[0_0_16px_rgba(139,92,246,0.2)]'
+                                : 'text-slate-400 hover:text-white border border-transparent hover:bg-white/[0.04]'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* TAB 1: TEST CASES */}
+                    {solverRightTab === 'cases' && (
+                      <div className="space-y-3 flex-1 overflow-y-auto pr-0.5 max-h-[480px]">
+                        {previewTestCases.map((tc) => {
+                          const isPending =
+                            'pending' in tc && Boolean(tc.pending);
+                          return (
+                            <div
+                              key={tc.caseNumber}
+                              className={`rounded-2xl bg-[#07060d] border p-4 space-y-2.5 transition-colors ${
+                                isPending
+                                  ? 'border-white/[0.07]'
+                                  : tc.passed
+                                  ? 'border-violet-400/35'
+                                  : 'border-rose-500/40'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-display font-semibold text-base text-white">
+                                  Case {tc.caseNumber}
+                                </span>
+
+                                <span
+                                  className={`px-3 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap ${
+                                    isPending
+                                      ? 'bg-white/[0.04] border-white/[0.1] text-slate-400'
+                                      : tc.passed
+                                      ? 'bg-violet-500/18 border-violet-400/45 text-violet-200'
+                                      : 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                                  }`}
+                                >
+                                  {isPending
+                                    ? 'Pending'
+                                    : tc.passed
+                                    ? 'Passed ✓'
+                                    : 'Failed ✗'}
+                                </span>
+                              </div>
+
+                              <div className="font-mono text-xs space-y-1 break-words">
+                                <div>
+                                  <span className="text-slate-500">Input: </span>
+                                  <span className="text-slate-200">
+                                    {tc.input}
+                                  </span>
+                                </div>
+                                <div>
+                                  <span className="text-slate-500">
+                                    Expected:{' '}
+                                  </span>
+                                  <span className="text-slate-200">
+                                    {tc.expectedOutput}
+                                  </span>
+                                </div>
+                                {!isPending && (
+                                  <div>
+                                    <span className="text-slate-500">
+                                      Actual:{' '}
+                                    </span>
+                                    <span
+                                      className={
+                                        tc.passed
+                                          ? 'text-emerald-300'
+                                          : 'text-rose-300'
+                                      }
+                                    >
+                                      {tc.actualOutput || '(empty)'}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+
+                        {showCustomCaseComposer && (
+                          <div className="rounded-2xl bg-[#07060d] border border-violet-400/40 p-4 space-y-3">
+                            <div className="flex items-center justify-between text-xs font-medium text-violet-200">
+                              <span>Custom Test Input</span>
+                              <button
+                                type="button"
+                                onClick={() => setShowCustomCaseComposer(false)}
+                                className="text-slate-400 hover:text-white cursor-pointer"
+                                aria-label="Close custom test case input"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            <input
+                              type="text"
+                              value={customCaseDraft}
+                              onChange={(e) =>
+                                setCustomCaseDraft(e.target.value)
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  void handleApplyCustomTestCase();
+                                }
+                              }}
+                              placeholder={problem.sampleTestCase.input}
+                              className="w-full rounded-xl bg-[#0d0c14] border border-white/[0.1] focus:border-violet-400/55 px-3 py-2 font-mono text-xs text-white placeholder:text-slate-500 outline-none"
+                            />
+                            <div className="flex justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setShowCustomCaseComposer(false)}
+                                className="px-3 py-1.5 rounded-full text-xs text-slate-400 hover:text-white cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                disabled={!customCaseDraft.trim() || isRunningCode}
+                                onClick={() => void handleApplyCustomTestCase()}
+                                className="px-4 py-1.5 rounded-full bg-violet-500 hover:bg-violet-400 text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                              >
+                                Run Custom Case
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* TAB 2: HINTS & BYOK AI DEBUGGER */}
+                    {solverRightTab === 'hints' && (
+                      <div className="space-y-4 flex-1 overflow-y-auto pr-0.5 max-h-[480px]">
+                        <div className="rounded-2xl bg-[#07060d] border border-white/[0.07] p-4 space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-medium text-slate-200 inline-flex items-center gap-2">
+                              <Lightbulb className="w-4 h-4 text-violet-400" />
+                              <span>Algorithmic Hint (BYOK Gemini)</span>
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-400 leading-relaxed">
+                            Get a focused 3-point hint covering key intuition,
+                            data structure choice, and optimal complexity without
+                            spoiling the full solution.
+                          </p>
+                          <button
+                            type="button"
+                            disabled={isLoadingHint}
+                            onClick={handleGetGeminiHint}
+                            className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-[#8b5cf6] via-[#a855f7] to-[#c084fc] hover:from-[#9d68ff] hover:to-[#d8b4fe] text-white font-display font-semibold text-xs inline-flex items-center justify-center gap-2 shadow-[0_0_22px_rgba(168,85,247,0.4)] cursor-pointer disabled:opacity-55"
+                          >
+                            <Sparkles className="w-3.5 h-3.5" />
+                            <span>
+                              {isLoadingHint
+                                ? 'Generating Hint...'
+                                : 'Get Gemini Hint'}
+                            </span>
+                          </button>
+
+                          {hintMissingKey && (
+                            <MissingKeyPrompt
+                              featureName="DSA AI Hints"
+                              onOpenApiKeyModal={() => onOpenApiKeyModal?.()}
+                              onDismiss={() => setHintMissingKey(false)}
+                            />
+                          )}
+
+                          {hintError && (
+                            <ByokErrorBanner
+                              error={hintError}
+                              onOpenApiKeyModal={() => onOpenApiKeyModal?.()}
+                              onRetry={handleGetGeminiHint}
+                              onDismiss={() => setHintError(null)}
+                            />
+                          )}
+
+                          {geminiHint && (
+                            <div
+                              aria-label="Gemini Hint Output"
+                              className="rounded-xl bg-[#0d0c14] border border-violet-400/30 p-3.5 space-y-2 text-xs text-slate-200 leading-relaxed"
+                            >
+                              <div className="flex items-center justify-between text-[10px] font-mono text-violet-300 pb-1 border-b border-white/[0.06]">
+                                <span>
+                                  HINT · {problem.category.toUpperCase()}
+                                </span>
+                                <span>{GEMINI_BYOK_MODEL}</span>
+                              </div>
+                              <pre className="whitespace-pre-wrap font-sans text-xs text-slate-200 leading-relaxed">
+                                {geminiHint}
+                              </pre>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="rounded-2xl bg-[#07060d] border border-white/[0.07] p-4 space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-medium text-slate-200 inline-flex items-center gap-2">
+                              <Bug className="w-4 h-4 text-violet-400" />
+                              <span>AI Code Debugger</span>
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-400 leading-relaxed">
+                            Diagnose failing test cases or compiler errors in
+                            your current {currentLangMeta.label} implementation.
+                          </p>
+                          <button
+                            type="button"
+                            disabled={isLoadingDsaDebug}
+                            onClick={handleExplainDsaError}
+                            className="w-full py-2.5 px-4 rounded-full bg-white/[0.04] hover:bg-violet-500/15 border border-white/[0.1] hover:border-violet-400/45 text-slate-100 text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-55"
+                          >
+                            {isLoadingDsaDebug ? (
+                              <>
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-violet-300" />
+                                <span>Analyzing Code...</span>
+                              </>
+                            ) : (
+                              <>
+                                <Sparkles className="w-3.5 h-3.5 text-violet-300" />
+                                <span>AI Explain Error / Debug</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* TAB 3: SOLUTIONS & APPROACH (Explicit Reveal Only) */}
+                    {solverRightTab === 'approach' && (
+                      <div className="space-y-4 flex-1 overflow-y-auto pr-0.5 max-h-[480px]">
+                        <div className="rounded-2xl bg-[#07060d] border border-white/[0.07] p-4 space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="text-[11px] font-mono tracking-[0.12em] text-violet-300 uppercase">
+                              Reference Solution ({currentLangMeta.label})
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setShowReferenceSolution((prev) => !prev)
+                              }
+                              className="px-3 py-1 rounded-full bg-white/[0.04] hover:bg-violet-500/18 border border-white/[0.1] hover:border-violet-400/45 text-[11px] font-medium text-violet-200 transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              {showReferenceSolution
+                                ? 'Hide Solution'
+                                : 'Reveal Solution'}
+                            </button>
+                          </div>
+
+                          {!showReferenceSolution ? (
+                            <p className="text-xs text-slate-400 leading-relaxed">
+                              Reference solutions stay hidden while you code so
+                              you can solve{' '}
+                              <span className="text-slate-200 font-medium">
+                                {problem.title}
+                              </span>{' '}
+                              on your own first. Click{' '}
+                              <span className="text-violet-300">
+                                Reveal Solution
+                              </span>{' '}
+                              whenever you are ready to compare approaches.
+                            </p>
+                          ) : (
+                            <div className="space-y-3">
+                              <pre className="rounded-xl bg-[#0d0c14] border border-white/[0.08] p-3.5 font-mono text-[11.5px] leading-relaxed text-slate-200 overflow-x-auto max-h-[220px] overflow-y-auto">
+                                {getDsaReferenceSolution(problem, dsaLang)}
+                              </pre>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const sol = getDsaReferenceSolution(
+                                      problem,
+                                      dsaLang
+                                    );
+                                    navigator.clipboard
+                                      ?.writeText(sol)
+                                      .catch(() => {});
+                                    setCopiedReferenceSolution(true);
+                                    window.setTimeout(
+                                      () => setCopiedReferenceSolution(false),
+                                      1800
+                                    );
+                                  }}
+                                  className="px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-medium text-slate-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                                >
+                                  <Check className="w-3.5 h-3.5 text-violet-300" />
+                                  <span>
+                                    {copiedReferenceSolution
+                                      ? 'Copied'
+                                      : 'Copy Solution'}
+                                  </span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setCodeBuffer(
+                                      getDsaReferenceSolution(problem, dsaLang)
+                                    );
+                                    setTestResult(null);
+                                    setSubmissionBanner(null);
+                                  }}
+                                  className="px-3.5 py-1.5 rounded-full bg-violet-500/18 hover:bg-violet-500/28 border border-violet-400/45 text-xs font-medium text-violet-100 inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                                >
+                                  <Code2 className="w-3.5 h-3.5" />
+                                  <span>Load Solution into Editor</span>
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="rounded-2xl bg-[#07060d] border border-white/[0.07] p-4 space-y-2.5">
+                          <div className="text-[11px] font-mono tracking-[0.12em] text-violet-300 uppercase">
+                            Pattern Focus
+                          </div>
+                          <h3 className="text-sm font-display font-semibold text-white">
+                            {problem.category} · {problem.difficulty}
+                          </h3>
+                          <p className="text-xs text-slate-300 leading-relaxed">
+                            Identify the core invariant for{' '}
+                            <span className="text-white font-medium">
+                              {problem.title}
+                            </span>
+                            , verify edge cases against the listed constraints,
+                            and test with both default and custom inputs before
+                            submitting for +{problem.xpReward} XP.
+                          </p>
+                        </div>
+
+                        <div className="rounded-2xl bg-[#07060d] border border-white/[0.07] p-4 space-y-2.5">
+                          <div className="text-[11px] font-mono tracking-[0.12em] text-slate-400 uppercase">
+                            Supported Runtimes
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {problem.languages.map((lang) => (
+                              <span
+                                key={lang}
+                                className="px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.08] font-mono text-[11px] text-slate-300"
+                              >
+                                {lang}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="rounded-2xl bg-[#07060d] border border-white/[0.07] p-4 space-y-2.5">
+                          <div className="text-[11px] font-mono tracking-[0.12em] text-slate-400 uppercase">
+                            Need Guided Intuition?
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSolverRightTab('hints');
+                              if (!geminiHint && !isLoadingHint) {
+                                void handleGetGeminiHint();
+                              }
+                            }}
+                            className="w-full py-2.5 px-4 rounded-full bg-white/[0.04] hover:bg-violet-500/15 border border-white/[0.1] hover:border-violet-400/45 text-violet-200 text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                          >
+                            <Lightbulb className="w-3.5 h-3.5" />
+                            <span>Open AI Hints &amp; Complexity Guide</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Bottom Full-Width + Custom Test Case Action Pill */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSolverRightTab('cases');
+                      setCustomCaseDraft(customTestInput);
+                      setShowCustomCaseComposer((prev) => !prev);
+                    }}
+                    className="w-full py-2.5 px-4 rounded-full bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.09] hover:border-violet-400/45 text-xs font-medium text-slate-200 inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-violet-300" />
+                    <span>Custom Test Case</span>
+                  </button>
+                </aside>
               </div>
             </div>
-          </div>
-        </div>
+          );
+        })()
       )}
     </div>
   );

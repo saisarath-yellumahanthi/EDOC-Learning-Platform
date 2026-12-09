@@ -562,7 +562,15 @@ export async function runDsaProblemTests(params: {
     };
   }
 
+  const hasUnimplementedPlaceholder =
+    /(\/\/|#)\s*Write your (solution|code) here/i.test(trimmed) &&
+    ((language === 'python' && /\bpass\b/.test(trimmed)) ||
+      (language === 'javascript' && /return\s+null\s*;/.test(trimmed)) ||
+      ((language === 'c' || language === 'cpp' || language === 'java') &&
+        /return\s+0\s*;/.test(trimmed)));
+
   const isUnimplementedStub =
+    hasUnimplementedPlaceholder ||
     (language === 'python' &&
       trimmed.endsWith('pass') &&
       !trimmed.includes('return') &&
@@ -584,14 +592,14 @@ export async function runDsaProblemTests(params: {
       totalCount: 3,
       stdout: '',
       stderr:
-        'Test Case Failure: solveProblem() returned no output. Complete the implementation or click "Reset".',
+        'Test Case Failure: solveProblem() is still unimplemented starter code. Replace the placeholder with your solution and click "Run & Test".',
       runtimeMs: 11,
       cases: [
         {
           caseNumber: 1,
           input: customInput || problem.sampleTestCase.input,
           expectedOutput: problem.sampleTestCase.expectedOutput,
-          actualOutput: 'undefined / None',
+          actualOutput: 'Unimplemented starter template',
           passed: false,
         },
       ],

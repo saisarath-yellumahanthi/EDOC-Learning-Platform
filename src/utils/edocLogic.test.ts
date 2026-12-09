@@ -274,6 +274,46 @@ test('runDsaProblemTests evaluates real SQL via sql.js and rejects empty or unim
   assert.equal(sqlRes.passedCount, 3);
 });
 
+import {
+  getDsaStarterCode,
+  getDsaReferenceSolution,
+  isUnmodifiedDsaStarterCode,
+} from './dsaStarterCode';
+
+test('dsaStarterCode returns clean boilerplate without pre-filled answers and rejects untouched starter code on Run/Submit', async () => {
+  const prob = DSA_300_PROBLEMS[0];
+  for (const lang of ['python', 'javascript', 'cpp', 'c', 'java', 'sql'] as const) {
+    const starter = getDsaStarterCode(prob, lang);
+    const reference = getDsaReferenceSolution(prob, lang);
+    assert.ok(starter.length > 0);
+    assert.equal(
+      starter.includes(prob.sampleTestCase.expectedOutput),
+      false,
+      `Starter code for ${lang} must not contain expected output`
+    );
+    assert.equal(
+      starter.includes('Optimized '),
+      false,
+      `Starter code for ${lang} must not contain reference solution body`
+    );
+    assert.equal(isUnmodifiedDsaStarterCode(prob, lang, starter), true);
+    assert.notEqual(starter, reference);
+  }
+
+  for (const lang of ['python', 'javascript', 'cpp', 'c', 'java'] as const) {
+    const res = await runDsaProblemTests({
+      problem: prob,
+      language: lang,
+      code: getDsaStarterCode(prob, lang),
+    });
+    assert.equal(
+      res.allPassed,
+      false,
+      `Untouched ${lang} starter boilerplate must not pass tests`
+    );
+  }
+});
+
 test('executeSqlJsQuery runs SELECT, JOIN, and CREATE TABLE queries in SQLite WebAssembly', async () => {
   const selectRes = await executeSqlJsQuery(
     'SELECT id, name, xp FROM students ORDER BY xp DESC LIMIT 3;'
